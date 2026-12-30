@@ -243,6 +243,7 @@ erDiagram
     array otherNames "Le nom dans les autres langues"
     select otherNames_language "Langue · requis"
     text otherNames_form "Nom · requis"
+    text otherNames_shortForm "Nom court"
     text otherNames_id "ID"
     text wikidata "Wikidata"
     text colour "Couleur"

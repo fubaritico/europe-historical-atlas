@@ -148,7 +148,8 @@ export const Territories: CollectionConfig = {
       label: 'Nom court',
       hooks: { beforeValidate: [trimmedText] },
       admin: {
-        description: 'Écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ».',
+        description:
+          'Le nom court français, écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ». Le nom court anglais se saisit à côté du nom anglais, dans le tableau ci-dessous.',
       },
     },
     {
@@ -163,7 +164,7 @@ export const Territories: CollectionConfig = {
     },
     // CMS-495: one name a language (the dev, 2026-11-22) — the French one is the field above, which the elements and
     // the chains read; the others stand in this table, shared with the places.
-    otherNamesField('pour le comté de Champagne : anglais « County of Champagne »'),
+    otherNamesField('pour le comté de Champagne : anglais « County of Champagne »', true),
     wikidataField,
     // CMS-803: a block of the page, no column — what Wikidata says of that id, as in the Cartographer
     {

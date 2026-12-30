@@ -14,6 +14,7 @@ const CALABRIA: SyncTerritory = {
   id: 513,
   name: 'Calabre citérieure',
   shortName: null,
+  shortNameEn: null,
   kind: 'duchy',
   wikidata: null,
   existsFrom: null,

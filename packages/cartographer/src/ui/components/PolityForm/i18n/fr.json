@@ -1,8 +1,10 @@
 {
   "editTitle": "Modifier l’entité politique",
   "name": "Nom",
-  "shortName": "Nom court",
-  "shortNameHint": "Écrit sur la carte là où le nom complet ne tient pas.",
+  "shortName": "Nom court français",
+  "shortNameHint": "Écrit sur la carte en français, là où le nom complet ne tient pas. Vide : le nom court français du CMS, sinon le nom sans son titre.",
+  "shortNameEn": "Nom court anglais",
+  "shortNameEnHint": "Écrit sur la carte en anglais. Vide : le nom court anglais du CMS, sinon le nom anglais sans son titre.",
   "showName": "Afficher le nom",
   "showNameHint": "Décoché, l’atlas n’écrit pas son nom. Sa couleur et ses frontières ne changent pas.",
   "forceShortName": "Toujours le nom court sur la carte",

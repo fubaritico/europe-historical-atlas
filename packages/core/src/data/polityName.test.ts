@@ -73,33 +73,56 @@ describe('polityName', () => {
       expect(polityNaming(thuringia, TERRITORIES, 'de').name).toBe('Thuringe')
     })
 
-    it('renames the map’s countries in the reader’s language, an English short name set aside in French', () => {
-      const entered = { ...champagne, shortName: 'Champagne (en)' }
-      const kept = { ...friesland, shortName: 'Frisia' }
-      expect(politiesInLanguage([entered, kept], TERRITORIES, 'fr')).toEqual([
-        { id: 'county-of-champagne', name: 'Comté de Champagne', wikidata: 'Q546266' },
-        kept,
+    // CARTO-840, the dev's trial: « Périgordo » entered, « Périgord » written in the English atlas.
+    it('writes beside the name the short name entered in its language', () => {
+      const both = { ...champagne, shortName: 'La Champagne', shortNameEn: 'Champ' }
+      expect(politiesInLanguage([both], TERRITORIES, 'fr')).toEqual([
+        { ...champagne, name: 'Comté de Champagne', shortName: 'La Champagne' },
+      ])
+      expect(politiesInLanguage([both], TERRITORIES, 'en')).toEqual([
+        { ...champagne, shortName: 'Champ' },
       ])
     })
 
-    // CARTO-836, the dev: « même quand je le déclare dans le champ ».
-    it('keeps the short name entered when the map and the reader share the language', () => {
-      const cologne = { ...champagne, name: 'comté de Champagne', shortName: 'La Champagne' }
-      const [french] = politiesInLanguage([cologne], TERRITORIES, 'fr')
-      expect(french).toMatchObject({ name: 'Comté de Champagne', shortName: 'La Champagne' })
-      const [english] = politiesInLanguage([cologne], TERRITORIES, 'en')
-      expect(english).not.toHaveProperty('shortName')
-      expect(politiesInLanguage([{ ...champagne, shortName: 'Champ' }], TERRITORIES, 'en')).toEqual(
-        [{ ...champagne, shortName: 'Champ' }]
+    it('writes the CMS’s short name of the language where the map gives none, the map’s first', () => {
+      const territories = TERRITORIES.map((territory) => ({
+        ...territory,
+        shortNames: [
+          { language: 'fr' as const, form: 'Champagne fr' },
+          { language: 'en' as const, form: 'Champagne en' },
+        ],
+      }))
+      const short = (polity: typeof champagne & { shortNameEn?: string }, language: 'fr' | 'en') =>
+        politiesInLanguage([polity], territories, language)[0]
+      expect(short(champagne, 'fr')).toHaveProperty('shortName', 'Champagne fr')
+      expect(short(champagne, 'en')).toHaveProperty('shortName', 'Champagne en')
+      expect(short({ ...champagne, shortNameEn: 'Champ' }, 'en')).toHaveProperty(
+        'shortName',
+        'Champ'
       )
     })
 
-    it('reads a name its territory does not repeat as English on « of », as French otherwise', () => {
-      const renamed = { ...thuringia, name: 'pays de Thuringe', shortName: 'Thür.' }
-      const english = { ...thuringia, name: 'Land of Thuringia', shortName: 'Thuringia' }
-      const [kept, dropped] = politiesInLanguage([renamed, english], TERRITORIES, 'fr')
-      expect(kept).toHaveProperty('shortName', 'Thür.')
-      expect(dropped).not.toHaveProperty('shortName')
+    it('never writes a French short name beside an English name, nor the reverse', () => {
+      const [english] = politiesInLanguage([{ ...champagne, shortName: 'X' }], TERRITORIES, 'en')
+      const [french] = politiesInLanguage([{ ...champagne, shortNameEn: 'X' }], TERRITORIES, 'fr')
+      expect(english).not.toHaveProperty('shortName')
+      expect(french).not.toHaveProperty('shortName')
+    })
+
+    it('keeps the French short name beside a French name written for want of an English one', () => {
+      const [written] = politiesInLanguage(
+        [{ ...thuringia, shortName: 'Thür.' }],
+        TERRITORIES,
+        'en'
+      )
+      expect(written).toMatchObject({ name: 'Thuringe', shortName: 'Thür.' })
+    })
+
+    it('writes the one short name there is for a country tied to no territory', () => {
+      const [french] = politiesInLanguage([{ ...friesland, shortName: 'Frise' }], TERRITORIES, 'en')
+      const [english] = politiesInLanguage([{ ...friesland, shortNameEn: 'Frisia' }], [], 'fr')
+      expect(french).toHaveProperty('shortName', 'Frise')
+      expect(english).toEqual({ ...friesland, shortName: 'Frisia' })
     })
 
     it('writes the map’s own name for a country tied to no territory, and says so', () => {

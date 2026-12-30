@@ -85,15 +85,21 @@ export interface YearPolity {
   /** The name that year, as it was written — "Reaume de France" is period spelling, not a typo. */
   name: string
   /**
-   * The name the atlas writes on the map where the full one does not fit — « England » for « Kingdom of England »
+   * The French name the atlas writes on the map where the full one does not fit — « England » for « Kingdom of England »
    * (CARTO-307, the dev, 2026-10-29: a usage name entered with the polity, as in Crusader Kings). **Absent when the
-   * author has given none**, and then the atlas writes the name without its title and says so in the console.
+   * author has given none**: the atlas then writes the CMS's short name in the language of the name, else the name
+   * without its title, and says so in the console (`polityName.politiesInLanguage`).
    *
    * **The one optional field of the registry**: the others are written `null` when empty, but a required field would
    * have made every year saved before it invalid — a new format version and 1100's 137 polities to convert. Absent,
    * older files read as they are, and a polity carries it from the first save that gives it one.
    */
   shortName?: string
+  /**
+   * The same short name in English (CARTO-840, the dev, 2026-12-30: one a language, on the map and in the CMS alike).
+   * {@link YearPolity.shortName} is the French one. Absent when none was given.
+   */
+  shortNameEn?: string
   /**
    * The short name written everywhere, even where the full one fits — the dev, 2026-10-29, for the Obotrites, whose
    * full name fits and makes *« un super gros nom »*: *« je veux avoir le choix […] forcer le nom court »*. **Absent
@@ -167,6 +173,7 @@ export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1)),
   shortName: z.exactOptional(z.string().check(z.minLength(1))),
+  shortNameEn: z.exactOptional(z.string().check(z.minLength(1))),
   forceShortName: z.exactOptional(z.literal(true)),
   rank: z.nullable(z.string()),
   status: z.nullable(z.string()),

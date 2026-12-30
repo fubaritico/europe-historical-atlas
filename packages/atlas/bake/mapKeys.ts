@@ -41,9 +41,9 @@ import type { YearBakePaths } from './yearBake'
  * triangle fills' files are no longer baked, so a store's folders that still hold them are left behind. **3**
  * (2026-12-16, ATLAS-735): the tiles' bands measured against each polity's displayed suzerain, not its colour. **4**
  * (2026-12-29, CARTO-836): the short names entered are written for the countries tied to the CMS, and more titles come
- * off where the short name is forced.
+ * off where the short name is forced. **5** (2026-12-30, CARTO-840): the short name written is the one of the language.
  */
-export const BAKE_VERSION = 4
+export const BAKE_VERSION = 5
 
 /** A map's two fingerprints. */
 export interface MapKeys {

@@ -7,7 +7,7 @@
   "reading": "Reading the CMS…",
   "search": "{name} is tied to no territory of the CMS yet. Find its territory, or create it.",
   "searchAgain": "Another territory…",
-  "field": "{field, select, name {Name} shortName {Short Name} rank {Rank} existsFrom {Exists from} existsTo {Exists to} suzerain {Suzerain} colour {Colour} wikidata {Wikidata id} territory {CMS territory} other {{field}}}",
+  "field": "{field, select, name {Name} shortName {French short name} shortNameEn {English short name} rank {Rank} existsFrom {Exists from} existsTo {Exists to} suzerain {Suzerain} colour {Colour} wikidata {Wikidata id} territory {CMS territory} other {{field}}}",
   "side": "{field} — {side, select, map {the map} cms {the CMS} other {{side}}}: {value}",
   "select": "Select a value",
   "empty": "no value",

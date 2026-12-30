@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { down, up } from '../migrations/20261122_004948_territory_other_names'
 import { down as plainDown, up as plainUp } from '../migrations/20261123_173436_plain_french_names'
+import { up as shortNamesUp } from '../migrations/20261230_020458_territory_short_names'
 
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
@@ -39,7 +40,7 @@ function rows(query: ReturnType<typeof sql>): Promise<Record<string, unknown>[]>
  * @param way - `up` or `down`
  */
 async function migrate(
-  way: typeof up | typeof down | typeof plainUp | typeof plainDown
+  way: typeof up | typeof down | typeof plainUp | typeof plainDown | typeof shortNamesUp
 ): Promise<void> {
   await payload.db.drizzle.transaction(async (tx) => {
     await way({ db: tx } as unknown as MigrateUpArgs & MigrateDownArgs)
@@ -109,6 +110,7 @@ describe('territory_other_names', () => {
       expect(await rows(sql`SELECT count(*) AS n FROM territories_locales`)).toEqual(before)
       // The base back to today's schema, for Payload to read it
       await migrate(plainUp)
+      await migrate(shortNamesUp)
     })
 
     it('hands the copied name to Payload as a line of the territory', async () => {

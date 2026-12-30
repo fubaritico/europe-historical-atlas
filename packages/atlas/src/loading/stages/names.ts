@@ -57,15 +57,12 @@ export function unplacedNote(
  * CARTO-599) **is a choice, not a lack**: it is left out of every count.
  * @param placed - the year's names, every level
  * @param polities - the year's countries as written — named in the page's language (ATLAS-448)
- * @param entered - the year's registry as its author entered it: whether a short name was entered is read there, a
- *   country named from the contribution having its entered short name set aside when it is in another language than the
- *   one written (`polityName.politiesInLanguage`)
+ *   and the short name of that language beside it (`polityName.politiesInLanguage`)
  * @returns the warnings, in that order; none when nothing is missing
  */
 export function missingNotes(
   placed: Pick<YearNames, 'levels' | 'unnamed'>,
-  polities: readonly NamedPolity[],
-  entered: readonly NamedPolity[]
+  polities: readonly NamedPolity[]
 ): string[] {
   const named = polities.filter(isNameShown)
   const hidden = new Set(polities.filter((polity) => !isNameShown(polity)).map(({ id }) => id))
@@ -74,7 +71,7 @@ export function missingNotes(
     unnamed.length === 0
       ? null
       : `[atlas] ${String(unnamed.length)} countries have no name to write.`,
-    unshortenedNote(entered.filter(isNameShown)),
+    unshortenedNote(named),
     unplacedNote(placed, named),
   ].filter((note) => note !== null)
 }
@@ -305,9 +302,7 @@ async function placeNames(
   try {
     const cached = await namesOf(context, loaded, placement)
     if (cached === null || context.isDisposed() || !isCurrent()) return
-    // The registry as entered — never absent here: the named year was made from it (`namedAuthored`)
-    const entered = loaded.authored?.year.registry.polities ?? []
-    for (const note of missingNotes(cached.placed, authored.year.registry.polities, entered))
+    for (const note of missingNotes(cached.placed, authored.year.registry.polities))
       console.warn(note)
     layNames(context, cached)
   } catch (error: unknown) {

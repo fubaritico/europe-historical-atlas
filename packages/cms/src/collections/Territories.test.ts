@@ -48,6 +48,7 @@ describe('Territories', () => {
       expect(field.fields.map((inner) => ('name' in inner ? inner.name : ''))).toEqual([
         'language',
         'form',
+        'shortForm',
       ])
       expect(field.validate).toBe(validateOtherNames)
     })

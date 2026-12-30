@@ -235,8 +235,8 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
 - **A territory's colour field sets the design system's colour roles a second time** (2026-12-23, CMS-796): `components/ColourField/colourField.css`
   repeats part of `citySheet.css`, whose names a test checks against Payload's; the copy has none. **Remedy**: one shared sheet, and the test on
   it, at the third component of the design system in the admin. **Severity: cosmétique.**
-- **The export does not carry the short name, the colour nor « proposé »** (2026-12-23, CARTO-794): `export/toContentTerritory.ts` and
-  `toContentElements.ts` are unchanged, so a proposed suzerain would leave the base as one read. **Trigger**: the next export, already blocked by the
+- **The export does not carry the colour nor « proposé »** (2026-12-23, CARTO-794; the short names are carried since CARTO-840): `export/toContentTerritory.ts` and
+  `toContentElements.ts` leave them out, so a proposed suzerain would leave the base as one read. **Trigger**: the next export, already blocked by the
   cities without a territory (first entry). **Severity: gênant at the export.**
 - **A territory's kind has no date** (2026-12-25, met on Poland): one « Sorte » a record, while a land changes rank — the record 942, 1138 to 1320, says
   « Royaume » and was held by dukes in 1200. A map keeps its own rank, so 1200 can write a duchy; a synchronisation of « Rang » would then show the two as different.

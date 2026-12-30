@@ -12,7 +12,8 @@ import type { PolityFieldsProps } from '../polityFieldsProps'
 import type { ChangeEvent } from 'react'
 
 /**
- * The name the map writes (CARTO-307), the box that writes it at all (CARTO-599, the dev, 2026-11-29: the names shown
+ * The names the map writes where the full one does not fit (CARTO-307), one a language — the French, the English
+ * (CARTO-840) —, the box that writes it at all (CARTO-599, the dev, 2026-11-29: the names shown
  * are chosen by hand) and the box that writes the short one everywhere, even where the full one fits (the dev,
  * 2026-10-29: *« je veux pouvoir, dans certains cas, forcer le nom court »*).
  *
@@ -20,7 +21,7 @@ import type { ChangeEvent } from 'react'
  * else greys a box**: a polity folded into its suzerain keeps both free (the dev, 2026-11-29, on the greying the ticket
  * asked for: a rule that *« restreint, qui contraint »* — the box alone decides, whatever « Montrer dans l'atlas » says).
  * @param props - the form's props: the draft read, `onField`, `onShowName` and `onForceShortName` called
- * @returns the field and its boxes, as a fragment
+ * @returns the two fields and their boxes, as a fragment
  */
 export function ShortNameFields(props: PolityFieldsProps) {
   // Context
@@ -40,7 +41,7 @@ export function ShortNameFields(props: PolityFieldsProps) {
   // Render
   return (
     <>
-      {/* Left empty, it shows greyed what the atlas writes instead — the rule's fallback, never the typed text. */}
+      {/* Left empty, it shows greyed the last fallback, the name without its title — the CMS's own short name passes before it. */}
       <Input
         label={t('shortName')}
         placeholder={shortNameOf({
@@ -49,6 +50,11 @@ export function ShortNameFields(props: PolityFieldsProps) {
         })}
         message={t('shortNameHint')}
         {...textField('shortName', props)}
+      />
+      <Input
+        label={t('shortNameEn')}
+        message={t('shortNameEnHint')}
+        {...textField('shortNameEn', props)}
       />
       {/* A field's row with no label, as « Montrer dans l'atlas »: the line under the box says what unticking does. */}
       <div className="ui-field">

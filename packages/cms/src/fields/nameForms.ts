@@ -41,6 +41,23 @@ export function nameForms(value: unknown): NameForm[] {
 }
 
 /**
+ * A territory's short names, one a language (CARTO-840): the French one is its own field, the others stand beside its
+ * names in the other languages.
+ * @param french - its field « Nom court »
+ * @param otherNames - its table of names in the other languages
+ * @returns the short names given, French first
+ */
+export function shortNameForms(french: unknown, otherNames: unknown): NameForm[] {
+  const others = Array.isArray(otherNames)
+    ? (otherNames as { language?: unknown; shortForm?: unknown }[])
+    : []
+  return nameForms([
+    { language: 'fr', form: french },
+    ...others.map(({ language, shortForm }) => ({ language, form: shortForm })),
+  ])
+}
+
+/**
  * The languages a place or a territory must be named in, beside French: every language the site is read in
  * (CMS-495, the dev, 2026-11-22: _"a translation field that exists is never left empty"_). The others of the table
  * stay facultative until the site speaks them.

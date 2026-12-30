@@ -522,6 +522,11 @@ export interface ContentTerritory {
    * absent from an export written before it.
    */
   names?: NameForm[]
+  /**
+   * Its short names, one a language, French included (CARTO-840) — what a map writes where its own gives none. Absent
+   * when the CMS holds none, and from an export written before it.
+   */
+  shortNames?: NameForm[]
 }
 
 /** {@link ContentTerritory}. */
@@ -533,6 +538,7 @@ const territorySchema: z.ZodMiniType<ContentTerritory> = z.strictObject({
   existsFrom: z.exactOptional(z.nullable(z.int())),
   existsTo: z.exactOptional(z.nullable(z.int())),
   names: z.exactOptional(z.array(nameFormSchema)),
+  shortNames: z.exactOptional(z.array(nameFormSchema)),
 })
 
 /** A list of the CMS's territories. */

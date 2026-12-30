@@ -20,6 +20,7 @@ import type { YearPolity } from './yearFormat'
 export const SYNC_FIELDS = [
   'name',
   'shortName',
+  'shortNameEn',
   'rank',
   'existsFrom',
   'existsTo',
@@ -64,8 +65,10 @@ export interface SyncRow {
 
 /** A territory of the CMS, with what the dialogue compares beyond the export's shape. */
 export interface SyncTerritory extends ContentTerritory {
-  /** Its short name, or `null`. */
+  /** Its French short name, or `null`. */
   readonly shortName: string | null
+  /** Its English short name, or `null` (CARTO-840). */
+  readonly shortNameEn: string | null
   /** Its colour as a map holds one — a hex string, or « no colour » —, or `null`. */
   readonly colour: string | null
   /** The number of its suzerain in the map's year, « sovereign », or `null` when the CMS does not know. */
@@ -158,6 +161,7 @@ export function syncRows(
   const cells: Record<SyncField, readonly [SyncCell, SyncCell]> = {
     name: [cell(polity.name), cell(territory.name)],
     shortName: [cell(polity.shortName), cell(territory.shortName)],
+    shortNameEn: [cell(polity.shortNameEn), cell(territory.shortNameEn)],
     rank: [cell(polity.rank), cell(territory.kind)],
     existsFrom: [cell(polity.existsFrom), cell(territory.existsFrom)],
     existsTo: [cell(polity.existsTo), cell(territory.existsTo)],

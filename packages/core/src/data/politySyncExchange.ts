@@ -43,6 +43,7 @@ const text = z.nullable(z.string())
 const values: z.ZodMiniType<SyncValues> = z.strictObject({
   name: z.exactOptional(text),
   shortName: z.exactOptional(text),
+  shortNameEn: z.exactOptional(text),
   rank: z.exactOptional(text),
   existsFrom: z.exactOptional(z.nullable(year)),
   existsTo: z.exactOptional(z.nullable(year)),
@@ -74,6 +75,7 @@ export const syncTerritorySchema: z.ZodMiniType<SyncTerritory> = z.strictObject(
   existsFrom: z.exactOptional(z.nullable(z.int())),
   existsTo: z.exactOptional(z.nullable(z.int())),
   shortName: z.nullable(z.string()),
+  shortNameEn: z.nullable(z.string()),
   colour: z.nullable(z.string()),
   suzerain: z.nullable(z.union([number, z.literal('sovereign')])),
   suzerainName: z.nullable(z.string()),
@@ -103,6 +105,22 @@ export function mapLinksAbove(polity: YearPolity, polities: readonly YearPolity[
 }
 
 /**
+ * A short name of the polity once synchronised, absent when it has none: the format never holds an empty one.
+ * @param field - the short name's field
+ * @param picked - the value picked, `null` to empty it, `undefined` when not picked
+ * @param held - what the polity held
+ * @returns the field, or nothing
+ */
+function given(
+  field: 'shortName' | 'shortNameEn',
+  picked: SyncValues[SyncField],
+  held: string | undefined
+): Partial<YearPolity> {
+  const kept = picked === undefined ? held : picked
+  return typeof kept === 'string' ? { [field]: kept } : {}
+}
+
+/**
  * The polity with the values picked in the CMS written on it, and tied to its territory: a polity that carries no number
  * yet takes the territory's, for that number is how the two find each other again.
  * @param polity - the polity
@@ -117,14 +135,14 @@ export function syncedPolity(
   values: SyncValues,
   territory: number
 ): YearPolity {
-  const { suzerain, shortName, name, territory: picked, ...plain } = values
-  const { shortName: held, ...rest } = polity
-  const short = shortName === undefined ? held : shortName
+  const { suzerain, shortName, shortNameEn, name, territory: picked, ...plain } = values
+  const { shortName: heldFr, shortNameEn: heldEn, ...rest } = polity
   return {
     ...rest,
     ...(plain as Partial<YearPolity>),
     ...(typeof name === 'string' ? { name } : {}),
-    ...(typeof short === 'string' ? { shortName: short } : {}),
+    ...given('shortName', shortName, heldFr),
+    ...given('shortNameEn', shortNameEn, heldEn),
     ...(suzerain === undefined
       ? {}
       : { suzerain: polities.find((one) => one.territory === suzerain)?.id ?? null }),

@@ -15,7 +15,7 @@ describe('Places', () => {
     })
 
     // CMS-495, the dev's choice of 2026-11-23: a place's names in the other languages as a territory's.
-    it('holds its names in the other languages in the territories’ table, checked by the same rule', () => {
+    it('holds its names in the other languages in the territories’ table less its short names, checked by the same rule', () => {
       const field = Places.fields.find(
         (candidate: Field) => 'name' in candidate && candidate.name === 'otherNames'
       )
@@ -24,7 +24,9 @@ describe('Places', () => {
         (candidate: Field) => 'name' in candidate && candidate.name === 'otherNames'
       )
       expect(field.validate).toBe(validateOtherNames)
-      expect(field.fields).toEqual(territories?.type === 'array' ? territories.fields : null)
+      expect(field.fields).toEqual(
+        territories?.type === 'array' ? territories.fields.slice(0, 2) : null
+      )
     })
   })
 

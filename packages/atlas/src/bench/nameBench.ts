@@ -10,6 +10,7 @@
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import { polityColours } from '@europe-historical-atlas/core/data/polityColours'
+import { politiesInLanguage } from '@europe-historical-atlas/core/data/polityName'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 import { rasteriseRegions } from '@europe-historical-atlas/core/data/regionRaster'
 import { fullNameOf, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
@@ -154,7 +155,9 @@ async function prepare(): Promise<Prepared> {
     raster: rasteriseRegions(set.regions, GRID_WIDTH, height),
     homage: homageLevels(year.registry.polities),
     colours: polityColours(openYearDocument(year), AUTOMATIC_PALETTE),
-    names: new Map(year.registry.polities.map((polity) => [polity.id, polity])),
+    names: new Map(
+      politiesInLanguage(year.registry.polities, [], 'en').map((polity) => [polity.id, polity])
+    ),
     height,
   }
 }

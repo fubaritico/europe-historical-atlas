@@ -360,7 +360,7 @@
     {
       "id": "hoysala-kingdom",
       "name": "Hoysala Empire",
-      "shortName": "Hoysala",
+      "shortNameEn": "Hoysala",
       "rank": "distant",
       "status": "country",
       "suzerain": null,
@@ -489,7 +489,7 @@
     {
       "id": "kakatiya-dynasty",
       "name": "Kakatiya dynasty",
-      "shortName": "Kakatiya",
+      "shortNameEn": "Kakatiya",
       "forceShortName": true,
       "rank": "distant",
       "status": "country",
@@ -586,7 +586,7 @@
     {
       "id": "chola-empire",
       "name": "Chola Empire",
-      "shortName": "Chola",
+      "shortNameEn": "Chola",
       "forceShortName": true,
       "rank": "distant",
       "status": "country",
@@ -799,7 +799,7 @@
     {
       "id": "zagwe-dynasty",
       "name": "Zagwe dynasty",
-      "shortName": "Zagwe",
+      "shortNameEn": "Zagwe",
       "forceShortName": true,
       "rank": "distant",
       "status": "country",
@@ -942,7 +942,7 @@
     {
       "id": "empire-of-kanem",
       "name": "Kanem-Bornu Empire",
-      "shortName": "Kanem-Bornu",
+      "shortNameEn": "Kanem-Bornu",
       "forceShortName": true,
       "rank": "distant",
       "status": "country",
@@ -1393,7 +1393,7 @@
     {
       "id": "viscounty-of-carcassonne",
       "name": "Viscounty of Carcassonne",
-      "shortName": "Carcassonne",
+      "shortNameEn": "Carcassonne",
       "forceShortName": true,
       "rank": "viscounty",
       "status": "country",
@@ -1698,7 +1698,7 @@
     {
       "id": "principality-of-bremen",
       "name": "Prince-Archbishopric of Bremen",
-      "shortName": "Bremen",
+      "shortNameEn": "Bremen",
       "forceShortName": true,
       "rank": "archiepiscopal_lordship",
       "status": "country",
@@ -1800,7 +1800,7 @@
     {
       "id": "bishopric-of-munster",
       "name": "Prince-Bishopric of Münster",
-      "shortName": "Münster",
+      "shortNameEn": "Münster",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -1942,7 +1942,7 @@
     {
       "id": "prince-bishopric-of-naumburg",
       "name": "Prince-Bishopric of Naumburg",
-      "shortName": "Naumburg",
+      "shortNameEn": "Naumburg",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2273,7 +2273,7 @@
     {
       "id": "electorate-of-trier",
       "name": "Electorate of Trier",
-      "shortName": "Trier",
+      "shortNameEn": "Trier",
       "forceShortName": true,
       "rank": "archiepiscopal_lordship",
       "status": "country",
@@ -2287,7 +2287,7 @@
     {
       "id": "prince-bishopric-of-wurzburg",
       "name": "Prince-Bishopric of Würzburg",
-      "shortName": "Würzburg",
+      "shortNameEn": "Würzburg",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2301,7 +2301,7 @@
     {
       "id": "prince-bishopric-of-verdun",
       "name": "Prince-Bishopric of Verdun",
-      "shortName": "Verdun",
+      "shortNameEn": "Verdun",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2315,7 +2315,7 @@
     {
       "id": "prince-bishopric-of-metz",
       "name": "Prince-Bishopric of Metz",
-      "shortName": "Metz",
+      "shortNameEn": "Metz",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2367,7 +2367,7 @@
     {
       "id": "prince-bishopric-of-liege",
       "name": "Prince-Bishopric of Liège",
-      "shortName": "Liège",
+      "shortNameEn": "Liège",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2490,7 +2490,7 @@
     {
       "id": "prince-bishopric-of-eichstatt",
       "name": "Prince-Bishopric of Eichstätt",
-      "shortName": "Eichstätt",
+      "shortNameEn": "Eichstätt",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2555,7 +2555,7 @@
     {
       "id": "prince-bishopric-of-utrecht",
       "name": "Prince-Bishopric of Utrecht",
-      "shortName": "Utrecht",
+      "shortNameEn": "Utrecht",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2593,7 +2593,7 @@
     {
       "id": "prince-archbishopric-of-salzburg",
       "name": "Prince-Archbishopric of Salzburg",
-      "shortName": "Salzburg",
+      "shortNameEn": "Salzburg",
       "rank": "archiepiscopal_lordship",
       "status": "country",
       "suzerain": "kingdom-of-germany",
@@ -2646,7 +2646,7 @@
     {
       "id": "prince-bishopric-of-brixen",
       "name": "Prince-Bishopric of Brixen",
-      "shortName": "Brixen",
+      "shortNameEn": "Brixen",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2660,7 +2660,7 @@
     {
       "id": "prince-bishopric-of-trento",
       "name": "Prince-Bishopric of Trento",
-      "shortName": "Trento",
+      "shortNameEn": "Trento",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -2687,7 +2687,7 @@
     {
       "id": "prince-bishopric-of-basel",
       "name": "Prince-Bishopric of Basel",
-      "shortName": "Basel",
+      "shortNameEn": "Basel",
       "rank": "principality",
       "status": "country",
       "suzerain": "kingdom-of-germany",
@@ -2869,7 +2869,7 @@
     {
       "id": "commune-of-cremona",
       "name": "Commune of Cremona",
-      "shortName": "Cremona",
+      "shortNameEn": "Cremona",
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
@@ -2883,7 +2883,7 @@
     {
       "id": "commune-of-mantua",
       "name": "Commune of Mantua",
-      "shortName": "Mantua",
+      "shortNameEn": "Mantua",
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
@@ -2897,7 +2897,7 @@
     {
       "id": "commune-of-reggio",
       "name": "Commune of Reggio",
-      "shortName": "Reggio",
+      "shortNameEn": "Reggio",
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
@@ -3352,7 +3352,7 @@
     {
       "id": "prince-bishopric-of-meissen",
       "name": "Prince-Bishopric of Meissen",
-      "shortName": "Meissen",
+      "shortNameEn": "Meissen",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -3379,7 +3379,7 @@
     {
       "id": "prince-bishopric-of-havelberg",
       "name": "Prince-Bishopric of Havelberg",
-      "shortName": "Havelberg",
+      "shortNameEn": "Havelberg",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",
@@ -3393,7 +3393,7 @@
     {
       "id": "prince-bishopric-of-ratzeburg",
       "name": "Prince-Bishopric of Ratzeburg",
-      "shortName": "Ratzeburg",
+      "shortNameEn": "Ratzeburg",
       "forceShortName": true,
       "rank": "principality",
       "status": "country",

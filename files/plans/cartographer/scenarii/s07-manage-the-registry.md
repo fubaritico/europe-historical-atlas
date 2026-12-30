@@ -245,7 +245,7 @@ Scenario: a name in French
 ```gherkin
 Scenario: the form suggests the short name, and keeps the one typed
   Given the polity form is open for "Kingdom of France"
-  Then under Name a field "Short name" reads "Written on the map where the full name does not fit."
+  Then under Name a field "French short name" says "Written on the French map where the full name does not fit."
   And left empty, it shows "France" greyed — the name without its title, what the atlas writes instead
   When I type "France" and press [OK]
   Then the registry of the year holds "shortName": "France" beside "name": "Kingdom of France"
@@ -271,7 +271,7 @@ Scenario: the atlas writes the short name
 ```gherkin
 Scenario: the short name forced everywhere
   Given the polity form is open for "Obotrites Tribes Confederation", short name "Obotrites"
-  Then under Short name a box reads "Always the short name on the map" (« Toujours le nom court sur la carte »)
+  Then under the short names a box reads "Always the short name on the map" (« Toujours le nom court sur la carte »)
   When I tick it and press [OK]
   Then the registry of the year holds "forceShortName": true for it
   And the atlas writes "Obotrites" everywhere, even where "Obotrites Tribes Confederation" would fit
@@ -283,6 +283,15 @@ Scenario: the short name forced on a country tied to the CMS (CARTO-836, 2026-12
   Then the atlas writes « Cologne » — with the box, titles such as « électorat », « marche » or « sandjak » come off too
   When I type « Köln » as its short name
   Then the atlas writes « Köln »: a short name entered is kept, unless the reader reads the map in another language
+
+Scenario: a short name in French and one in English (CARTO-840, 2026-12-30)
+  Given the 1500 map holds « comté de Périgord », tied to its territory of the CMS
+  When I type « Périgord » as its French short name and « Perigord » as its English one, and press [OK]
+  Then the registry of the year holds "shortName": "Périgord" and "shortNameEn": "Perigord"
+  And the atlas writes the first in French, the second in English
+  When I empty the English one
+  Then the atlas in English writes the CMS's English short name, else the English name without its title — never the French one
+  And [Synchronize…] offers each short name as a line of its own; the CMS holds the English one beside the English name
 
 Scenario: the box unticked
   Given the box is ticked

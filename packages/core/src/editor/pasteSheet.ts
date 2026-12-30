@@ -21,6 +21,7 @@ type Sheet = Pick<CopiedPolity, 'polity' | 'suzerainName'>
 export const SHEET_FIELDS = [
   'name',
   'shortName',
+  'shortNameEn',
   'forceShortName',
   'rank',
   'status',
@@ -64,6 +65,8 @@ function valueOf(polity: YearPolity, field: SheetField, suzerainName: string | n
       return suzerainName
     case 'shortName':
       return polity.shortName ?? null
+    case 'shortNameEn':
+      return polity.shortNameEn ?? null
     case 'forceShortName':
       return polity.forceShortName === true
     case 'territory':
@@ -137,7 +140,12 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
     if (found === undefined)
       throw new Error(`[Cartographer] the suzerain "${String(name)}" is not in the map.`)
     next.suzerain = found === null ? null : found.id
-  } else if (field === 'shortName' || field === 'forceShortName' || field === 'territory') {
+  } else if (
+    field === 'shortName' ||
+    field === 'shortNameEn' ||
+    field === 'forceShortName' ||
+    field === 'territory'
+  ) {
     takeOptional(next, source, field)
   } else {
     Object.assign(next, { [field]: source[field] })
@@ -154,13 +162,14 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
 function takeOptional(
   next: YearPolity,
   source: YearPolity,
-  field: 'shortName' | 'forceShortName' | 'territory'
+  field: 'shortName' | 'shortNameEn' | 'forceShortName' | 'territory'
 ): void {
   if (source[field] !== undefined) {
     Object.assign(next, { [field]: source[field] })
     return
   }
   if (field === 'shortName') delete next.shortName
+  else if (field === 'shortNameEn') delete next.shortNameEn
   else if (field === 'forceShortName') delete next.forceShortName
   else delete next.territory
 }

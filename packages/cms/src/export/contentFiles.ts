@@ -23,11 +23,17 @@ export interface ContentFiles {
  * A territory as the atlas reads it: what a country is tied to it by, and its names — not its kind nor its dates, which
  * the Cartographer reads.
  * @param territory - the territory, whole
- * @returns its number, its Wikidata id and its names
+ * @returns its number, its Wikidata id, its names and its short names
  */
 function namesOnly(territory: ContentTerritory): ContentTerritory {
-  const { id, name, wikidata, names } = territory
-  return names === undefined ? { id, name, wikidata } : { id, name, wikidata, names }
+  const { id, name, wikidata, names, shortNames } = territory
+  return {
+    id,
+    name,
+    wikidata,
+    ...(names === undefined ? {} : { names }),
+    ...(shortNames === undefined ? {} : { shortNames }),
+  }
 }
 
 /**

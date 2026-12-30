@@ -1,8 +1,10 @@
 {
   "editTitle": "Edit polity",
   "name": "Name",
-  "shortName": "Short name",
-  "shortNameHint": "Written on the map where the full name does not fit.",
+  "shortName": "French short name",
+  "shortNameHint": "Written on the French map where the full name does not fit. Empty: the CMS’s French short name, else the name without its title.",
+  "shortNameEn": "English short name",
+  "shortNameEnHint": "Written on the English map. Empty: the CMS’s English short name, else the English name without its title.",
   "showName": "Show the name",
   "showNameHint": "Unticked, the atlas does not write its name. Its colour and its borders do not change.",
   "forceShortName": "Always the short name on the map",

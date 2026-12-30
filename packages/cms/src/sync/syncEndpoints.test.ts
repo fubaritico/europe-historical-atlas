@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { sql } from '@payloadcms/db-sqlite'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readSyncHandler, writeSyncHandler } from './syncEndpoints'
@@ -107,7 +108,13 @@ describe('the Cartographer’s synchronisation', () => {
   describe('happy path', () => {
     it('writes the values picked and answers the territory as the base now holds it', async () => {
       const { status, body } = await write(sicily, {
-        values: { shortName: 'Sicile', colour: '#0768f0', existsFrom: 1130, rank: 'duchy' },
+        values: {
+          shortName: 'Sicile',
+          shortNameEn: 'Sicily',
+          colour: '#0768f0',
+          existsFrom: 1130,
+          rank: 'duchy',
+        },
       })
       expect(status).toBe(200)
       expect(body).toEqual({
@@ -118,6 +125,7 @@ describe('the Cartographer’s synchronisation', () => {
         existsFrom: 1130,
         existsTo: null,
         shortName: 'Sicile',
+        shortNameEn: 'Sicily',
         colour: '#0768f0',
         suzerain: null,
         suzerainName: null,
@@ -263,6 +271,22 @@ describe('the Cartographer’s synchronisation', () => {
       ])
     })
 
+    it('writes the English short name beside the English name, the other lines as they were', async () => {
+      const otherNames = [
+        { language: 'en' as const, form: 'Kingdom of Sicily' },
+        { language: 'de' as const, form: 'Königreich Sizilien', shortForm: 'Sizilien' },
+      ]
+      await payload.update({ collection: 'territories', id: sicily, data: { otherNames } })
+      await write(sicily, { values: { shortNameEn: 'Sicily' } })
+      const written = await payload.findByID({ collection: 'territories', id: sicily, depth: 0 })
+      expect(written.otherNames).toMatchObject([
+        { ...otherNames[0], shortForm: 'Sicily' },
+        otherNames[1],
+      ])
+      const { body } = await write(sicily, { values: { shortNameEn: null } })
+      expect(body.shortNameEn).toBeNull()
+    })
+
     it('empties a value', async () => {
       await write(sicily, { values: { existsTo: 1816, colour: '#0768f0' } })
       const { body } = await write(sicily, { values: { existsTo: null, colour: null } })
@@ -342,6 +366,15 @@ describe('the Cartographer’s synchronisation', () => {
     it('refuses a suzerain sent as a text, never read as « sovereign »', async () => {
       expect((await write(sicily, { values: { suzerain: String(aragon) } })).status).toBe(400)
       expect(await elementsOf(sicily)).toEqual([])
+    })
+
+    it('refuses an English short name on a record with no English name, and says what to do', async () => {
+      await payload.db.drizzle.run(
+        sql`DELETE FROM territories_other_names WHERE _parent_id = ${sicily}`
+      )
+      const { status, body } = await write(sicily, { values: { shortNameEn: 'Sicily' } })
+      expect(status).toBe(400)
+      expect(JSON.stringify(body)).toContain('pas de nom anglais')
     })
 
     it('says a request it cannot read', async () => {

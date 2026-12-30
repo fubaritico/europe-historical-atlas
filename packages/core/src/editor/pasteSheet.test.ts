@@ -135,6 +135,16 @@ describe('pasteSheet', () => {
       expect(doc.polities[0]).not.toHaveProperty('forceShortName')
     })
 
+    it('takes the English short name alone, then drops it when the copied sheet has none', () => {
+      const doc = sharedBorderDocument()
+      const sheet = franceElsewhere({ shortName: 'La France', shortNameEn: 'France' })
+      expect(pasteSheet(doc, sheet, 'fr-couronne', ['shortNameEn'])).toBe(true)
+      expect(doc.polities[0]).toHaveProperty('shortNameEn', 'France')
+      expect(doc.polities[0]).not.toHaveProperty('shortName')
+      expect(pasteSheet(doc, franceElsewhere(), 'fr-couronne', ['shortNameEn'])).toBe(true)
+      expect(doc.polities[0]).not.toHaveProperty('shortNameEn')
+    })
+
     it('takes a name no other polity of the map bears', () => {
       const doc = sharedBorderDocument()
 

@@ -10,6 +10,7 @@ const SICILY: SyncTerritory = {
   id: 2,
   name: 'royaume de Sicile',
   shortName: 'Sicile',
+  shortNameEn: null,
   kind: 'kingdom',
   wikidata: 'Q188586',
   existsFrom: 1130,

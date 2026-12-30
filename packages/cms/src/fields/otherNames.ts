@@ -6,7 +6,22 @@ import {
 } from './nameForms'
 import { trimmedText } from './trimmedText'
 
-import type { ArrayField } from 'payload'
+import type { ArrayField, Field } from 'payload'
+
+/**
+ * The column a table gains where the records have a short name (CARTO-840, the territories): one a language, beside the
+ * name — the French one is the record's own field « Nom court ».
+ */
+const SHORT_FORM: Field = {
+  name: 'shortForm',
+  type: 'text',
+  label: 'Nom court',
+  hooks: { beforeValidate: [trimmedText] },
+  admin: {
+    description:
+      'Écrit sur la carte dans cette langue, là où le nom complet ne tient pas : « Aquitaine ». Facultatif.',
+  },
+}
 
 /**
  * A record's name in the languages other than French, one line a language (CMS-495, the dev, 2026-11-22: _"a name is
@@ -16,9 +31,10 @@ import type { ArrayField } from 'payload'
  * is read in is required, the others optional (`validateOtherNames`).
  * @param example - a sentence of example for the table's help, in French: « pour le comté de Champagne : anglais «
  *   County of Champagne » »
+ * @param withShort - whether each line carries a short name too
  * @returns the field
  */
-export function otherNamesField(example: string): ArrayField {
+export function otherNamesField(example: string, withShort = false): ArrayField {
   const required = REQUIRED_OTHER_LANGUAGES.map((language) =>
     LANGUAGE_LABELS[language].toLowerCase()
   ).join(', ')
@@ -49,6 +65,7 @@ export function otherNamesField(example: string): ArrayField {
         hooks: { beforeValidate: [trimmedText] },
         admin: { description: 'Le nom tel que cette langue l’écrit.' },
       },
+      ...(withShort ? [SHORT_FORM] : []),
     ],
   }
 }

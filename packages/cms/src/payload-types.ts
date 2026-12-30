@@ -761,7 +761,7 @@ export interface Territory {
    */
   cmsName?: string | null;
   /**
-   * Écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ».
+   * Le nom court français, écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ». Le nom court anglais se saisit à côté du nom anglais, dans le tableau ci-dessous.
    */
   shortName?: string | null;
   /**
@@ -807,6 +807,10 @@ export interface Territory {
          * Le nom tel que cette langue l’écrit.
          */
         form: string;
+        /**
+         * Écrit sur la carte dans cette langue, là où le nom complet ne tient pas : « Aquitaine ». Facultatif.
+         */
+        shortForm?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1478,6 +1482,7 @@ export interface TerritoriesSelect<T extends boolean = true> {
     | {
         language?: T;
         form?: T;
+        shortForm?: T;
         id?: T;
       };
   wikidata?: T;

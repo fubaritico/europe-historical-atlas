@@ -81,6 +81,13 @@ describe('syncedPolity', () => {
     expect(emptied.existsFrom).toBeNull()
     expect(syncedPolity(named, MAP, {}, 2).shortName).toBe('Sicile')
   })
+
+  it('writes and empties the English short name apart from the French one', () => {
+    const named = { ...SICILY, shortName: 'Sicile' }
+    const both = syncedPolity(named, MAP, { shortNameEn: 'Sicily' }, 2)
+    expect(both).toEqual({ ...named, shortNameEn: 'Sicily' })
+    expect(syncedPolity(both, MAP, { shortNameEn: null }, 2)).toEqual(named)
+  })
 })
 
 describe('syncRequestSchema', () => {

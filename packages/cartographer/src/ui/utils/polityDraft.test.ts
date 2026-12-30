@@ -267,6 +267,16 @@ describe('draftOf', () => {
       ])
     })
 
+    // CARTO-840: one a language, never one for the other
+    it('reads back the French and the English short names, each in its field', () => {
+      const original = { ...polity('fr'), shortName: 'Bavière', shortNameEn: 'Bavaria' }
+      const filled = draftOf(original)
+      expect([filled.shortName, filled.shortNameEn]).toEqual(['Bavière', 'Bavaria'])
+      expect(readDraft(filled, NONE)).toEqual({ ok: true, polity: original })
+      const emptied = readDraft({ ...filled, shortNameEn: '  ' }, NONE)
+      expect(emptied.ok && 'shortNameEn' in emptied.polity).toBe(false)
+    })
+
     it('reads back a polity whose short name is forced, its box ticked', () => {
       const original = { ...polity('fr'), shortName: 'France', forceShortName: true as const }
       expect([draftOf(original).forceShortName, readDraft(draftOf(original), NONE)]).toEqual([

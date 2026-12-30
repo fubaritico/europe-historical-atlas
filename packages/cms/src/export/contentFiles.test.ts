@@ -66,6 +66,15 @@ describe('contentFiles', () => {
       ])
     })
 
+    // CARTO-840: what a map writes where its own registry gives no short name
+    it('gives the atlas a territory’s short names, and no key for one that has none', () => {
+      const shortNames = [{ language: 'en' as const, form: 'Hungary' }]
+      const territories = [{ ...TERRITORY, shortNames }, TERRITORY]
+      const written = contentFiles({ ...CONTENT, territories }).atlas.territories
+      expect(written?.[0]?.shortNames).toEqual(shortNames)
+      expect(written?.[1]).not.toHaveProperty('shortNames')
+    })
+
     it('gives the atlas no territories from a content that has none', () => {
       const { territories: _none, ...withoutTerritories } = CONTENT
       expect('territories' in contentFiles(withoutTerritories).atlas).toBe(false)

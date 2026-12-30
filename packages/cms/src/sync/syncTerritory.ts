@@ -1,3 +1,6 @@
+import { APIError } from 'payload'
+
+import { formIn } from '@europe-historical-atlas/core/data/periodName'
 import {
   authorityElementIndex,
   elementsInForce,
@@ -5,6 +8,7 @@ import {
 
 import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
 import { FOLLOWED_NATURE } from '../fields/linkNature'
+import { shortNameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
 
 import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/politySync'
@@ -91,6 +95,7 @@ export async function readSyncTerritory(
     existsFrom: doc.existsFrom?.year ?? null,
     existsTo: doc.existsTo?.year ?? null,
     shortName: doc.shortName ?? null,
+    shortNameEn: formIn(shortNameForms(null, doc.otherNames), 'en'),
     // A colour emptied by a batch may be stored as an empty text, which a map refuses
     colour: doc.colour === '' ? null : (doc.colour ?? null),
     ...(await suzerainAt(req, id, year)),
@@ -107,18 +112,46 @@ function momentOf(year: unknown): Record<string, unknown> {
 }
 
 /**
- * The fields of the territory's record the values write — its suzerain is an element of its own, its number the base's.
+ * The fields of the territory's record the values write — its suzerain is an element of its own, its number the base's,
+ * its English short name a line of its table ({@link withEnglishShortName}).
  * @param values - the values picked
  * @returns the fields, by the names the collection gives them
  */
 export function recordOf(values: SyncValues): Record<string, unknown> {
-  const { suzerain: _element, territory: _number, rank, existsFrom, existsTo, ...plain } = values
+  const {
+    suzerain: _element,
+    territory: _number,
+    shortNameEn: _line,
+    rank,
+    existsFrom,
+    existsTo,
+    ...plain
+  } = values
   return {
     ...plain,
     ...(rank === undefined ? {} : { kind: rank }),
     ...(existsFrom === undefined ? {} : { existsFrom: momentOf(existsFrom) }),
     ...(existsTo === undefined ? {} : { existsTo: momentOf(existsTo) }),
   }
+}
+
+/**
+ * A territory's names in the other languages, its English short name written beside its English name (CARTO-840).
+ * @param req - the request
+ * @param id - its number
+ * @param short - the short name, or `null` to empty it
+ * @returns the whole table, the other lines as they were
+ * @throws {APIError} when the record has no English name to write it beside: said to the author, nothing written
+ */
+async function withEnglishShortName(req: SyncBase, id: number, short: string | null) {
+  const { otherNames } = await recordAt(req, id)
+  const lines = otherNames ?? []
+  if (!lines.some(({ language }) => language === 'en'))
+    throw new APIError(
+      'La fiche n’a pas de nom anglais : saisissez-le dans le CMS, puis synchronisez le nom court anglais.',
+      400
+    )
+  return lines.map((line) => (line.language === 'en' ? { ...line, shortForm: short } : line))
 }
 
 /** Where a suzerain comes from: the map's year and its name. */
@@ -271,7 +304,7 @@ async function writePicked(
   asked: SyncRequest,
   back: WayBack
 ): Promise<void> {
-  const { suzerain } = asked.values
+  const { suzerain, shortNameEn } = asked.values
   if (suzerain !== undefined) {
     // The suzerain's own place in the year, from the highest down: an element is refused under a territory that has none
     for (const link of asked.above)
@@ -279,7 +312,18 @@ async function writePicked(
         await enter(req, link.territory, link.above, asked, back)
     await putUnder(req, id, typeof suzerain === 'number' ? suzerain : 'sovereign', asked, back)
   }
-  const data = recordOf(asked.values)
+  const data = {
+    ...recordOf(asked.values),
+    ...(shortNameEn === undefined
+      ? {}
+      : {
+          otherNames: await withEnglishShortName(
+            req,
+            id,
+            shortNameEn === null ? null : String(shortNameEn)
+          ),
+        }),
+  }
   if (Object.keys(data).length === 0) return
   await req.payload.update({ collection: 'territories', id, data, locale: 'fr', depth: 0, req })
 }

@@ -1,4 +1,4 @@
-import { nameForms } from '../fields/nameForms'
+import { nameForms, shortNameForms } from '../fields/nameForms'
 
 import type { DocId } from './docRecords'
 import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
@@ -19,6 +19,8 @@ export interface DocTerritoryEntry {
   existsTo?: { year?: number | null } | null
   /** Its names in the other languages, as the register's table holds them (CMS-495). */
   otherNames?: unknown
+  /** Its French short name (CARTO-794). */
+  shortName?: string | null
 }
 
 /**
@@ -55,7 +57,7 @@ export function territoryNumberOf(id: DocId, where: string): number {
 /**
  * Every territory of the CMS, as the Cartographer offers them to a polity of the map (CARTO-450): its number, its name,
  * its Wikidata id — and its kind and the years it exists between, which the polity's form proposes (CARTO-488), and
- * its names in the languages other than French (CMS-495).
+ * its names in the languages other than French (CMS-495), its short names when it has some (CARTO-840).
  * @param docs - the territories, in French
  * @returns the territories
  * @throws {Error} when one has no name, no number or no kind — the register requires the three
@@ -69,6 +71,7 @@ export function toContentTerritories(docs: readonly DocTerritoryEntry[]): Conten
     if (typeof doc.kind !== 'string' || doc.kind === '') {
       throw new Error(`[CMS] ${where}: no kind`)
     }
+    const shortNames = shortNameForms(doc.shortName, doc.otherNames)
     return {
       id: territoryNumberOf(doc.id, where),
       name: doc.name,
@@ -77,6 +80,7 @@ export function toContentTerritories(docs: readonly DocTerritoryEntry[]): Conten
       existsFrom: yearOf(doc.existsFrom, `${where}, exists from`),
       existsTo: yearOf(doc.existsTo, `${where}, exists to`),
       names: nameForms(doc.otherNames),
+      ...(shortNames.length === 0 ? {} : { shortNames }),
     }
   })
 }

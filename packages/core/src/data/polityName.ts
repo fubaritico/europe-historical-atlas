@@ -11,7 +11,7 @@
  * capital on the map, whatever its case in the base (« royaume de Hongrie » → « Royaume de Hongrie »).
  */
 
-import { capitalised, nameIn } from './periodName'
+import { capitalised, formIn, nameIn } from './periodName'
 import { sameTerritory } from './territoryMatch'
 
 import type { ContentTerritory } from './contentFormat'
@@ -89,47 +89,60 @@ export function polityNaming(
   }
 }
 
-/** What tells a formal name written in English — « Prince-Bishopric of Trento » — where its territory does not say so. */
-const ENGLISH_NAME = ' of '
+/** The short names a country's author entered, one a language. */
+type ShortNames = Pick<YearPolity, 'shortName' | 'shortNameEn'>
 
 /**
- * The language a country's name is written in on its map, and so the short name entered beside it: the language of the
- * territory's name it repeats; failing that, English for a name built on « of », else French, the register's own.
- * @param polity - the country
- * @param territory - its territory
- * @returns the language
+ * The short name entered in the language a country's name is written in — **never the other one beside it**: an English
+ * map writes no French short name next to an English name (CARTO-840, the dev's trial on Périgord).
+ * @param polity - the country's short names
+ * @param language - the language of the name written
+ * @returns the short name, or `undefined` when none was entered in that language
  */
-function languageOnMap(polity: NamedPolity, territory: ContentTerritory): NameLanguage {
-  const written = polity.name.toLowerCase()
-  const same = territoryForms(territory).find(({ form }) => form.toLowerCase() === written)
-  return same?.language ?? (polity.name.includes(ENGLISH_NAME) ? 'en' : 'fr')
+function shortNameIn(polity: ShortNames, language: NameLanguage): string | undefined {
+  if (language === 'en') return polity.shortNameEn
+  return language === 'fr' ? polity.shortName : undefined
+}
+
+/**
+ * A country with the one short name the map writes.
+ * @param polity - the country, without its short names
+ * @param short - the short name, or nothing when there is none
+ * @returns the country, its `shortName` absent when there is none
+ */
+function withShortName<P extends object>(
+  polity: P,
+  short: string | null | undefined
+): P & Pick<YearPolity, 'shortName'> {
+  return typeof short === 'string' ? { ...polity, shortName: short } : polity
 }
 
 /**
  * A map's countries as a reader is shown them: each one's formal name the contribution's in their language
- * ({@link polityNaming}). **The short name its author entered is kept when it is in the language written**: a French map
- * read in French writes « Cologne » as entered (CARTO-836 — it was dropped for every country tied to the CMS, and the
- * box « Toujours le nom court » then wrote the full one); read in English, a French short name gives way to the English
- * name without its title (`shortName.shortNameOf`).
+ * ({@link polityNaming}), and beside it **the short name entered in the language of that name**, the map's before the
+ * CMS's — none entered, the map writes the name without its title (`shortName.shortNameOf`). A country tied to no territory keeps the map's own name,
+ * whose language nothing says: its short name is the reader's, else the one there is.
  * @param polities - the map's countries
  * @param territories - every territory of the export
  * @param language - the reader's language
- * @returns the countries, renamed — the other fields as they were
+ * @returns the countries, renamed, their one short name in `shortName` — the other fields as they were
  */
-export function politiesInLanguage<P extends NamedPolity & { readonly shortName?: string }>(
+export function politiesInLanguage<P extends NamedPolity & ShortNames>(
   polities: readonly P[],
   territories: readonly ContentTerritory[],
   language: NameLanguage
 ): P[] {
   return polities.map((polity) => {
+    const { shortName: french, shortNameEn: english, ...rest } = polity
     const territory = territoryOf(polity, territories)
     const named = territory === null ? null : nameIn(territoryForms(territory), language)
-    if (territory === null || named === null) return polity
-    const name = capitalised(named.form, named.language)
-    if (polity.shortName !== undefined && languageOnMap(polity, territory) === named.language)
-      return { ...polity, name }
-    const { shortName: _entered, ...rest } = polity
-    return { ...rest, name } as P
+    if (territory === null || named === null) {
+      return withShortName(rest, shortNameIn(polity, language) ?? french ?? english) as P
+    }
+    return withShortName(
+      { ...rest, name: capitalised(named.form, named.language) },
+      shortNameIn(polity, named.language) ?? formIn(territory.shortNames ?? [], named.language)
+    ) as P
   })
 }
 

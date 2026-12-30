@@ -4,7 +4,8 @@
  * Kings), **and where none was entered, the formal name without its title** — « Kingdom of France » becomes « France »
  * (the dev, 2026-10-29: *« son nom sans titre »*, never an abbreviation). One rule for the atlas that writes it, the
  * Cartographer's form that previews it, and the bench and spikes that measure it — in `data/`, so the document model
- * can read it too.
+ * can read it too. **Which short name is « the one entered »**, by the reader's language and with the CMS's behind the
+ * map's, is settled before, by `polityName.politiesInLanguage` (CARTO-840).
  */
 
 import type { YearPolity } from './yearFormat'

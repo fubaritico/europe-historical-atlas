@@ -71,6 +71,23 @@ describe('toContentTerritories', () => {
       ])
     })
 
+    it('gives its short names, one a language, French first (CARTO-840)', () => {
+      const champagne = {
+        id: 130,
+        name: 'comté de Champagne',
+        kind: 'county',
+        shortName: 'Champagne',
+        otherNames: [
+          { language: 'en', form: 'County of Champagne', shortForm: ' Champ ' },
+          { language: 'de', form: 'Grafschaft Champagne', shortForm: null },
+        ],
+      }
+      expect(toContentTerritories([champagne])[0]?.shortNames).toEqual([
+        { language: 'fr', form: 'Champagne' },
+        { language: 'en', form: 'Champ' },
+      ])
+    })
+
     it('reads a Wikidata id left out as none', () => {
       expect(toContentTerritories([{ id: 42, name: 'Thuringe', kind: 'county' }])).toEqual([
         {
