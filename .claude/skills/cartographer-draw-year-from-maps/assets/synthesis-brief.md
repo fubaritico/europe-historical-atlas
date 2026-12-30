@@ -43,8 +43,13 @@ knowledge serves to read a map and to name things, never to add a territory or a
 - **Reuse the {from} id** whenever it is the same entity, even if it grew, shrank or changed master. A new id (lower case,
   ASCII, hyphens) only for an entity that did not exist on the {from} map.
 - A border that runs along a river runs **on** it: put `R` before the point that ends a stretch following a river; `M`
-  before a point that ends a stretch following a mountain crest. Otherwise points are joined by straight segments, so
-  give a point every 30 to 60 km on a border that is not a river or a crest.
+  before a point that ends a stretch following a mountain crest. Otherwise points are joined by straight segments.
+- **No border runs straight on land** (the dev, 2026-12-30). `R` only knows the large rivers: for any other stream, or
+  when in doubt, make the ring dense yourself before writing it —
+  `{disk}/outils/py {disk}/workspaces/cartographer-draw/planches/suivre.py "<ring>"`, run from the repository's root,
+  where `H` before a point follows the real river (every stream) and `M` the crest; it prints the dense ring to paste
+  in your action, and the length followed: over three times the straight distance, it took another river — move the
+  end points. A straight segment is only for the sea, or for ground the action does not touch.
 - Peoples without known limits: a small people is its name alone (rank `people`, colour `none`), placed with `BLOB`.
   Peoples that pay tribute to a State: status `tributary`, suzerain that State.
 - Coordinates are `lon,lat` in decimal degrees, longitude first. The frame is about −30…58 E, 17…70 N.
