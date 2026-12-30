@@ -9,15 +9,18 @@ import type { ListedElement } from '../utils/sequenceClient'
  * A territory's dated sequence « sous l'autorité de »: the frieze, and its elements one by one.
  * @param props - the sequence
  * @param props.elements - its elements
- * @param props.onChange - called once an element is saved or removed
+ * @param props.onChange - called once an element is saved or removed from its drawer
+ * @param props.onRemove - called once an element is put in the bin from its line
  * @returns the sequence, or the sentence that says there is none
  */
 export function ElementSequence({
   elements,
   onChange,
+  onRemove,
 }: {
   elements: readonly ListedElement[]
   onChange: () => void
+  onRemove: () => void
 }) {
   if (elements.length === 0)
     return (
@@ -34,7 +37,7 @@ export function ElementSequence({
   // Render
   return (
     <>
-      <SequenceFrieze frieze={frieze} />
+      <SequenceFrieze frieze={frieze} onChange={onChange} />
       <ol className="territory-sequence__elements" aria-label="Ses éléments, dans l’ordre">
         {bands.map((band) => (
           <ElementLine
@@ -43,6 +46,7 @@ export function ElementSequence({
             label={listed.get(band.element.id)?.label ?? `n° ${String(band.element.id)}`}
             persons={listed.get(band.element.id)?.persons ?? 0}
             onChange={onChange}
+            onRemove={onRemove}
           />
         ))}
       </ol>

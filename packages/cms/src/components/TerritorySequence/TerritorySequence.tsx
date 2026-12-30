@@ -1,7 +1,7 @@
 'use client'
 
 import { useDocumentInfo } from '@payloadcms/ui'
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 import { useTerritorySequence } from './hooks/useTerritorySequence'
 import { AddElement } from './internal/AddElement'
@@ -16,7 +16,7 @@ import './territorySequence.css'
 
 /** What the sequence is and how it works, said under its title (the dev, 2026-12-23). */
 const ABOUT =
-  'Les suzerains de ce territoire au fil du temps : un élément par suzerain, avec son année de début et, si on la connaît, son année de fin. Sans fin connue, un élément dure jusqu’au début du suivant. Un espace vide sur la frise est une période où l’on ne sait pas. Cliquez sur un nom pour ouvrir l’élément et le corriger.'
+  'Les suzerains de ce territoire au fil du temps : un élément par suzerain, avec son année de début et, si on la connaît, son année de fin. Sans fin connue, un élément dure jusqu’au début du suivant. Un espace vide sur la frise est une période où l’on ne sait pas. Cliquez sur une barre, ou sur « Modifier », pour ouvrir l’élément et le corriger.'
 
 /**
  * What a read shows: that it runs, its failure, or its rows.
@@ -48,6 +48,22 @@ function SavedTerritory({ territory }: { territory: number | string }) {
   const { elements, cities, reload } = useTerritorySequence(territory)
   // One set of ids a block: a territory opened in a drawer over its own page renders it twice (review A11Y-001)
   const ids = useId()
+  const title = useRef<HTMLHeadingElement>(null)
+  const removed = useRef(false)
+
+  // Effects
+  // The line removed held the focus: once the list is read again without it, the focus goes to the block's title
+  useEffect(() => {
+    if (!removed.current) return
+    removed.current = false
+    title.current?.focus()
+  }, [elements])
+
+  // Handlers
+  const handleRemove = () => {
+    removed.current = true
+    reload()
+  }
 
   // Derived
   const proposedYear = cities?.ok === true ? (cities.rows.at(-1)?.year ?? null) : null
@@ -56,10 +72,12 @@ function SavedTerritory({ territory }: { territory: number | string }) {
   return (
     <div className="field-type territory-sequence">
       <section aria-labelledby={`${ids}-sequence`}>
-        <h3 id={`${ids}-sequence`}>Sous l’autorité de</h3>
+        <h3 id={`${ids}-sequence`} ref={title} tabIndex={-1}>
+          Sous l’autorité de
+        </h3>
         <p className="field-description territory-sequence__about">{ABOUT}</p>
         {shown(elements, (rows) => (
-          <ElementSequence elements={rows} onChange={reload} />
+          <ElementSequence elements={rows} onChange={reload} onRemove={handleRemove} />
         ))}
         {elements?.ok === true && <UnreadableElements ids={elements.unreadable} />}
         <AddElement territory={territory} onCreate={reload} />

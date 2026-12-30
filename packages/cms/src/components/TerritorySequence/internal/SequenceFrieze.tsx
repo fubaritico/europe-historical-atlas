@@ -1,53 +1,37 @@
-import { bandAbove, bandYears } from '../utils/bandWords'
-import { placeOnAxis } from '../utils/sequenceLanes'
-
+import { FriezeBand } from './FriezeBand'
 import { SequenceAxis } from './SequenceAxis'
 
-import type { SequenceFrieze as Frieze, SequenceBand } from '../utils/sequenceLanes'
+import type { SequenceFrieze as Frieze } from '../utils/sequenceLanes'
+import type { CSSProperties } from 'react'
 
 /**
- * Where a band stands on the axis, in percent.
- * @param band - the band
- * @param frieze - the frieze, for its axis
- * @returns its left edge and its width
- */
-function placeOf(band: SequenceBand, frieze: Frieze): { left: string; width: string } {
-  const left = placeOnAxis(frieze, band.from)
-  return {
-    left: `${String(left * 100)}%`,
-    width: `${String((placeOnAxis(frieze, band.to + 1) - left) * 100)}%`,
-  }
-}
-
-/**
- * The frieze of a territory's sequence « sous l'autorité de »: a band per element, on a second lane where two overlap,
- * an interregnum left empty. Hidden from a screen reader: the list under it says the same, element by element.
+ * The frieze of a territory's sequence « sous l'autorité de »: a band per element, which opens it, on a second lane where
+ * two overlap, an interregnum left empty. Its axis is hidden from a screen reader: each band says its years.
  * @param props - the frieze
  * @param props.frieze - its axis and its lanes
+ * @param props.onChange - called once an element is saved or removed
  * @returns the frieze
  */
-export function SequenceFrieze({ frieze }: { frieze: Frieze }) {
+export function SequenceFrieze({ frieze, onChange }: { frieze: Frieze; onChange: () => void }) {
   return (
-    <div className="territory-sequence__frieze" aria-hidden="true">
-      {frieze.lanes.map((lane) => (
-        <div className="territory-sequence__lane" key={lane[0]?.element.id}>
-          {lane.map((band) => (
-            <div
+    <div className="territory-sequence__frieze" role="group" aria-label="La frise">
+      {/* One parent for every band: a band that changes lane at a save keeps its drawer open */}
+      <div
+        className="territory-sequence__lanes"
+        style={{ '--lanes': frieze.lanes.length } as CSSProperties}
+      >
+        {frieze.lanes.flatMap((lane, index) =>
+          lane.map((band) => (
+            <FriezeBand
               key={band.element.id}
-              className={[
-                'territory-sequence__band',
-                `territory-sequence__band--${band.element.answersTo}`,
-                ...(band.element.nature === 'homage' ? ['territory-sequence__band--homage'] : []),
-                ...(band.open ? ['territory-sequence__band--open'] : []),
-              ].join(' ')}
-              style={placeOf(band, frieze)}
-              title={`${bandAbove(band)}, ${bandYears(band)}`}
-            >
-              {bandAbove(band)}
-            </div>
-          ))}
-        </div>
-      ))}
+              band={band}
+              lane={index}
+              frieze={frieze}
+              onChange={onChange}
+            />
+          ))
+        )}
+      </div>
       <SequenceAxis frieze={frieze} />
     </div>
   )

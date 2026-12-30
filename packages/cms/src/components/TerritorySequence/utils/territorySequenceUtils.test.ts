@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { attachUnderClient } from './attachUnderClient'
 import { bandAbove, bandYears } from './bandWords'
 import { readCitiesUnder, readElements } from './sequenceClient'
+import { trashElement } from './trashElement'
 import { underSentence } from './underSentence'
 import { unreadableSentence } from './unreadableSentence'
 
@@ -204,6 +205,34 @@ describe('attachUnderClient', () => {
       message:
         'La réponse de l’outil de contribution n’est pas arrivée : réessayez — une ville déjà rattachée ne le sera pas deux fois.',
     })
+    expect(error).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('trashElement', () => {
+  const NOW = new Date('2026-12-30T16:00:00Z')
+
+  it('writes when the element went to the bin, and deletes nothing', async () => {
+    const fetchFile = answering(200, {})
+    expect(await trashElement(4, NOW, fetchFile)).toEqual({ ok: true })
+    expect(fetchFile).toHaveBeenCalledWith('/api/authority-elements/4', {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"deletedAt":"2026-12-30T16:00:00.000Z"}',
+    })
+  })
+
+  it('says the CMS’s refusal, an answer with no words, and an unreachable server, all logged', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const refused = answering(403, { errors: [{ message: 'Non autorisé.' }] })
+    expect(await trashElement(4, NOW, refused)).toEqual({ ok: false, message: 'Non autorisé.' })
+    expect(await trashElement(4, NOW, answering(500, null))).toEqual({
+      ok: false,
+      message: 'L’élément n’a pas été supprimé (500).',
+    })
+    const down = vi.fn().mockRejectedValue(new TypeError('x'))
+    expect(await trashElement(4, NOW, down)).toMatchObject({ ok: false })
     expect(error).toHaveBeenCalledTimes(3)
   })
 })

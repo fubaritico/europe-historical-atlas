@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -7,6 +7,7 @@ import { TerritorySequence } from './TerritorySequence'
 
 import type { UnderAnswer } from './utils/attachUnderClient'
 import type { CityUnder, ElementsAnswer, ListedElement, ReadAnswer } from './utils/sequenceClient'
+import type { TrashAnswer } from './utils/trashElement'
 import type { ReactNode } from 'react'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
@@ -16,7 +17,13 @@ const reads = vi.hoisted(() => ({
   readCitiesUnder: vi.fn<() => Promise<ReadAnswer<CityUnder>>>(),
 }))
 const attachUnderClient = vi.hoisted(() => vi.fn<() => Promise<UnderAnswer>>())
-const drawers = vi.hoisted(() => ({ opened: [] as unknown[], saves: [] as (() => void)[] }))
+const trashElement = vi.hoisted(() => vi.fn<(element: number) => Promise<TrashAnswer>>())
+const asked = vi.hoisted(() => ({ slug: '' }))
+const drawers = vi.hoisted(() => ({
+  opened: [] as unknown[],
+  saves: [] as (() => void)[],
+  deletes: [] as (() => void)[],
+}))
 
 vi.mock('@payloadcms/ui', () => ({
   toast,
@@ -24,14 +31,24 @@ vi.mock('@payloadcms/ui', () => ({
   useConfig: () => ({ config: { routes: { admin: '/admin' } } }),
   // Payload's drawer, reduced to its toggler; its `onSave` kept, so a test can say an element was saved
   useDocumentDrawer: (options: unknown) => [
-    ({ onSave }: { onSave: () => void }) => {
+    ({ onSave, onDelete }: { onSave: () => void; onDelete?: () => void }) => {
       drawers.saves.push(onSave)
+      if (onDelete !== undefined) drawers.deletes.push(onDelete)
       return null
     },
-    ({ children, className }: { children: ReactNode; className?: string }) => (
+    ({
+      children,
+      className,
+      'aria-label': ariaLabel,
+    }: {
+      children: ReactNode
+      className?: string
+      'aria-label'?: string
+    }) => (
       <button
         type="button"
         className={className}
+        aria-label={ariaLabel}
         onClick={() => {
           drawers.opened.push(options)
         }}
@@ -39,7 +56,12 @@ vi.mock('@payloadcms/ui', () => ({
         {children}
       </button>
     ),
-    { closeDrawer: vi.fn() },
+    {
+      closeDrawer: vi.fn(),
+      openDrawer: () => {
+        drawers.opened.push(options)
+      },
+    },
   ],
   RelationshipInput: ({
     label,
@@ -60,22 +82,49 @@ vi.mock('@payloadcms/ui', () => ({
       }}
     />
   ),
+  useModal: () => ({
+    openModal: (slug: string) => {
+      asked.slug = slug
+    },
+  }),
+  // Payload's question, reduced to its sentence and its answer; always there, told apart by its slug
+  ConfirmationModal: ({
+    modalSlug,
+    body,
+    confirmLabel,
+    onConfirm,
+  }: {
+    modalSlug: string
+    body: string
+    confirmLabel: string
+    onConfirm: () => Promise<void>
+  }) => (
+    <div role="dialog" data-slug={modalSlug}>
+      <p>{body}</p>
+      <button type="button" onClick={() => void onConfirm()}>
+        {confirmLabel}
+      </button>
+    </div>
+  ),
   Button: ({
     children,
     disabled,
     onClick,
+    extraButtonProps,
   }: {
     children: ReactNode
     disabled?: boolean
     onClick?: () => void
+    extraButtonProps?: { 'aria-label'?: string }
   }) => (
-    <button type="button" disabled={disabled} onClick={onClick}>
+    <button type="button" disabled={disabled} onClick={onClick} {...extraButtonProps}>
       {children}
     </button>
   ),
 }))
 vi.mock('./utils/sequenceClient', () => reads)
 vi.mock('./utils/attachUnderClient', () => ({ attachUnderClient }))
+vi.mock('./utils/trashElement', () => ({ trashElement }))
 
 /** The duché de Bretagne: sovereign, then under the royaume de France. */
 const BRETAGNE: ListedElement[] = [
@@ -113,12 +162,25 @@ afterEach(() => {
   page.id = 9
   drawers.opened = []
   drawers.saves = []
+  drawers.deletes = []
 })
 
 /** Both reads answer the Bretagne. */
 function bretagne() {
   reads.readElements.mockResolvedValue({ ok: true, rows: BRETAGNE, unreadable: [] })
   reads.readCitiesUnder.mockResolvedValue({ ok: true, rows: CITIES })
+}
+
+/**
+ * Click « Supprimer » on the royaume de France's line.
+ * @returns the question it opened
+ */
+async function askToRemove(): Promise<HTMLElement> {
+  const name = 'Supprimer : royaume de France, depuis 1213'
+  await userEvent.click(await screen.findByRole('button', { name }))
+  const question = screen.getAllByRole('dialog').find((each) => each.dataset.slug === asked.slug)
+  if (question === undefined) throw new Error('no question opened')
+  return question
 }
 
 describe('TerritorySequence', () => {
@@ -129,7 +191,7 @@ describe('TerritorySequence', () => {
       const list = await screen.findByRole('list', { name: 'Ses éléments, dans l’ordre' })
       // Years, what is above, the nature — the territory's own name not repeated on its page
       expect(
-        [...list.children].map((line) => [...line.children].map((c) => c.textContent))
+        [...list.children].map((line) => [...line.children].slice(0, 3).map((c) => c.textContent))
       ).toEqual([
         ['de 939 à 1212', 'souverain', '3 personnes'],
         ['depuis 1213', 'royaume de France', 'de fait'],
@@ -177,11 +239,81 @@ describe('TerritorySequence', () => {
       })
     })
 
-    it('opens an element of the list in its drawer', async () => {
+    // CMS-845: the bar of the frieze and « Modifier » of the line open the same element
+    it.each(['Ouvrir', 'Modifier'])(
+      'opens an element by « %s », in its drawer',
+      async (gesture) => {
+        bretagne()
+        render(<TerritorySequence />)
+        const name = `${gesture} : royaume de France, depuis 1213`
+        await userEvent.click(await screen.findByRole('button', { name }))
+        expect(drawers.opened).toEqual([{ collectionSlug: 'authority-elements', id: 2 }])
+      }
+    )
+
+    it('asks before it removes an element, then puts it in the bin and reads again', async () => {
+      bretagne()
+      trashElement.mockResolvedValue({ ok: true })
+      render(<TerritorySequence />)
+      const question = await askToRemove()
+      expect(question.textContent).toContain('duché de Bretagne → royaume de France')
+      // Mutation: removed at the first click, the question never waited for
+      expect(trashElement).not.toHaveBeenCalled()
+      reads.readElements.mockResolvedValue({
+        ok: true,
+        rows: BRETAGNE.slice(0, 1),
+        unreadable: [],
+      })
+      await userEvent.click(within(question).getByRole('button', { name: 'Supprimer' }))
+      expect(trashElement).toHaveBeenCalledWith(2)
+      await waitFor(() => {
+        expect(reads.readElements).toHaveBeenCalledTimes(2)
+      })
+      expect(toast.success).toHaveBeenCalledWith('L’élément est à la corbeille.')
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe('Sous l’autorité de')
+      })
+    })
+
+    it('reads again once an element is removed from its own drawer', async () => {
       bretagne()
       render(<TerritorySequence />)
-      await userEvent.click(await screen.findByRole('button', { name: 'souverain' }))
-      expect(drawers.opened).toEqual([{ collectionSlug: 'authority-elements', id: 1 }])
+      await screen.findByRole('list', { name: 'Ses éléments, dans l’ordre' })
+      drawers.deletes.at(-1)?.()
+      await waitFor(() => {
+        expect(reads.readElements).toHaveBeenCalledTimes(2)
+      })
+    })
+
+    // Review QUAL-001: a band remounted at a save loses the drawer it was opened in
+    it('keeps the same bar when a save moves its element to another lane', async () => {
+      bretagne()
+      const { container } = render(<TerritorySequence />)
+      const name = 'Ouvrir : royaume de France, depuis 1213'
+      const before = (await screen.findByRole('button', { name })).parentElement
+      const [sovereign, france] = BRETAGNE
+      if (sovereign === undefined || france === undefined) throw new Error('fixture: two elements')
+      // The first lasts past the second's start: the second goes to the lane below
+      const homage: ListedElement = { ...sovereign, nature: 'homage' }
+      reads.readElements.mockResolvedValue({ ok: true, rows: [homage, france], unreadable: [] })
+      drawers.saves.at(-1)?.()
+      await waitFor(() => {
+        const lanes = container.querySelector<HTMLElement>('.territory-sequence__lanes')
+        expect(lanes?.style.getPropertyValue('--lanes')).toBe('2')
+      })
+      expect(screen.getByRole('button', { name }).parentElement).toBe(before)
+    })
+
+    it('says why an element was not removed, and leaves the list as it is', async () => {
+      bretagne()
+      trashElement.mockResolvedValue({ ok: false, message: 'Refusé.' })
+      render(<TerritorySequence />)
+      const question = await askToRemove()
+      await userEvent.click(within(question).getByRole('button', { name: 'Supprimer' }))
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith('Refusé.')
+      })
+      expect(reads.readElements).toHaveBeenCalledOnce()
     })
   })
 

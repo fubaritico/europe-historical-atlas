@@ -18,8 +18,11 @@
   margin: 0;
 }
 
-/* A paragraph to read, not a line across the whole page */
-.territory-sequence__about {
+/* One width to read (CMS-845): the paragraph, the frieze and the elements end at the same edge */
+.territory-sequence__about,
+.territory-sequence__frieze,
+.territory-sequence__elements {
+  width: 100%;
   max-width: 760px;
 }
 
@@ -57,17 +60,21 @@
   gap: 6px;
 }
 
-.territory-sequence__lane {
+.territory-sequence__lanes {
+  --lane-height: 36px;
+  --lane-step: 42px;
+
   position: relative;
-  height: 36px;
+  height: calc(var(--lanes) * var(--lane-step) - 6px);
 }
 
 .territory-sequence__band {
   box-sizing: border-box;
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: calc(var(--lane) * var(--lane-step));
+  height: var(--lane-height);
   min-width: 4px;
+  margin: 0;
   overflow: hidden;
   padding: 0 calc(var(--base) * 0.6);
   border: 1px solid var(--theme-elevation-400);
@@ -76,8 +83,19 @@
   color: var(--theme-text);
   font-size: 13px;
   line-height: 34px;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.territory-sequence__band:hover {
+  border-color: var(--theme-elevation-800);
+}
+
+.territory-sequence__band:focus-visible {
+  outline: 2px solid var(--theme-text);
+  outline-offset: 2px;
 }
 
 .territory-sequence__band--sovereign {
@@ -97,12 +115,11 @@
   border-style: dashed;
 }
 
-/* No end known: the band fades out at its right */
+/* No end known: the band stops on a thick dotted edge, apart from the thin dashes of a homage */
 .territory-sequence__band--open {
-  border-right: 0;
+  border-right: 4px dotted var(--theme-elevation-650);
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
-  mask-image: linear-gradient(to right, #000 max(50%, calc(100% - 140px)), transparent);
 }
 
 .territory-sequence__axis {
@@ -147,10 +164,10 @@
   font-style: italic;
 }
 
-/* The elements, in columns: the years, what is above, the nature */
+/* The elements, in columns: the years, what is above, the nature, the two buttons */
 .territory-sequence__elements {
   display: grid;
-  grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr) max-content;
   padding: 0;
   list-style: none;
 }
@@ -160,7 +177,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   column-gap: calc(var(--base) * 1.2);
-  align-items: baseline;
+  align-items: center;
   padding: calc(var(--base) * 0.5) 0;
   border-bottom: 1px solid var(--theme-elevation-100);
 }
@@ -174,16 +191,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.territory-sequence__element {
-  padding: 0;
-  border: 0;
-  background: none;
+.territory-sequence__above {
   color: var(--theme-text);
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+}
+
+.territory-sequence__actions {
+  display: flex;
+  gap: calc(var(--base) * 0.4);
 }
 
 .territory-sequence__details {

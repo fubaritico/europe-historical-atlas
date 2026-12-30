@@ -12,7 +12,7 @@ import type { SequenceFrieze } from '../utils/sequenceLanes'
 export function SequenceAxis({ frieze }: { frieze: SequenceFrieze }) {
   const open = frieze.lanes.some((lane) => lane.some((band) => band.open))
   return (
-    <div className="territory-sequence__axis">
+    <div className="territory-sequence__axis" aria-hidden="true">
       {axisYears(frieze).map((year) => {
         const place = placeOnAxis(frieze, year)
         return (
