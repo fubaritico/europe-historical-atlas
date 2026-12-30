@@ -76,6 +76,9 @@
 ## The borders
 
 - **No straight line left by an old drawing or by a cut of ours**: look for them before showing the map.
+  **Said again** (the dev, 2026-12-30, on the limits laid by script). A limit of ours is traced on the ground from the start, and the map is measured before it is
+  installed. The tools, in `workspaces/cartographer-draw/planches/`: `suivre.py` (a real river, every stream of HydroRIVERS, or a crest), `droites.py` (lists the
+  land borders straight over 25 km), `assouplir.py` (redraws them along the relief, on a copy, once for the two neighbours; a softened line, not a source).
 - The map is pinned on its own towns, so that each town falls on the right side of its border.
 - **A border that was a river follows the river itself** (the dev, 2026-12-28, on the Danube and the Rhine of 200): the atlas's own river line, never a line drawn
   beside it. Coder's extension: a border on a mountain follows its crest, read on the relief; the Roman limes follows its forts.
