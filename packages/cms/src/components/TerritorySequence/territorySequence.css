@@ -18,11 +18,8 @@
   margin: 0;
 }
 
-/* One width to read (CMS-845): the paragraph, the frieze and the elements end at the same edge */
-.territory-sequence__about,
-.territory-sequence__frieze,
-.territory-sequence__elements {
-  width: 100%;
+/* A paragraph to read, not a line across the whole page; the frieze and the elements take the page's width */
+.territory-sequence__about {
   max-width: 760px;
 }
 
@@ -111,55 +108,25 @@
   );
 }
 
-.territory-sequence__band--homage {
-  border-style: dashed;
-}
-
-/* No end known: the band stops on a thick dotted edge, apart from the thin dashes of a homage */
-.territory-sequence__band--open {
-  border-right: 4px dotted var(--theme-elevation-650);
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
+/* The years, in words alone under the bands: a band is a plain rectangle, and no other line is drawn (CMS-845) */
 .territory-sequence__axis {
   position: relative;
-  height: 30px;
-  border-top: 1px solid var(--theme-elevation-250);
+  height: 18px;
   color: var(--theme-elevation-650);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   line-height: 18px;
 }
 
-/* A year, under a tick at its place */
-.territory-sequence__tick {
+/* A year, under the edge of the band it starts or ends */
+.territory-sequence__year-mark {
   position: absolute;
   top: 0;
-  padding: 8px 0 0 6px;
-}
-
-.territory-sequence__tick::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  border-left: 1px solid var(--theme-elevation-400);
-}
-
-.territory-sequence__tick--late {
-  padding: 8px 6px 0 0;
-}
-
-.territory-sequence__tick--late::before {
-  right: 0;
-  left: auto;
 }
 
 .territory-sequence__no-end {
   position: absolute;
-  top: 8px;
+  top: 0;
   right: 0;
   font-style: italic;
 }

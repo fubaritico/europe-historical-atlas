@@ -18,7 +18,7 @@ export function SequenceAxis({ frieze }: { frieze: SequenceFrieze }) {
         return (
           <span
             key={year}
-            className={`territory-sequence__tick${place > LATE ? ' territory-sequence__tick--late' : ''}`}
+            className="territory-sequence__year-mark"
             style={place > LATE ? { right: 0 } : { left: `${String(place * 100)}%` }}
           >
             {year}

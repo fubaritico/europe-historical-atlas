@@ -49,12 +49,7 @@ export function FriezeBand({
   return (
     <>
       <ElementToggler
-        className={[
-          'territory-sequence__band',
-          `territory-sequence__band--${band.element.answersTo}`,
-          ...(band.element.nature === 'homage' ? ['territory-sequence__band--homage'] : []),
-          ...(band.open ? ['territory-sequence__band--open'] : []),
-        ].join(' ')}
+        className={`territory-sequence__band territory-sequence__band--${band.element.answersTo}`}
         style={placeOf(band, lane, frieze)}
         title={described}
         aria-label={`Ouvrir : ${described}`}
