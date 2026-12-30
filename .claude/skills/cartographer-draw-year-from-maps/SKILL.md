@@ -4,7 +4,7 @@ description: Draw the whole map of a year (1700 to −100) in the Cartographer f
 allowed-tools: Read Write Bash
 metadata:
   author: europe-map
-  version: "2.2"
+  version: "2.3"
 ---
 
 # Draw a year's map from existing maps
@@ -42,3 +42,20 @@ metadata:
 | a dispute | his page or map is used first; say what the sources say, even against his guess; **replace the whole region**, then steps 7 to 9 again | « The rules » |
 
 The details are in [references/details.md](references/details.md): read only the part named.
+
+## The flowchart — the same steps, chained by n8n
+
+Since 2026-12-30 (REPO-847, `files/plans/cartographer/maps-by-transition.md`) a map is **declined from its neighbour**: a
+copy of the nearest map, changed only where the maps of the year show a change, the books afterwards. One pass:
+`scripts/run_flow.sh <year> <starting year>` (n8n in the disk image on Acer, nobody at the keyboard).
+
+| script | does |
+| --- | --- |
+| `scripts/flow.py <box> <year>` | one box; prints `{"ok": …}`; the pass's state is `draw-from-plate/<year>/organigramme/etat.json` |
+| `scripts/count_maps.py <year>` | boxes 2 and 3: the maps a region, and the gate (two general maps by different authors, one a region) |
+| `assets/synthesis-regions.json` | box 5: the five regions, one agent each; their brief is `draw-from-plate/<year>/synthese/CONSIGNE.md` |
+| `scripts/apply_synthesis.py` | box 6: the regions' actions → `trace.txt` and `fiches.json` for the year's `dess.py`, then the registry completed |
+| `scripts/build_workflow.py` | writes `assets/map-flowchart.n8n.json` — generated, never edited by hand |
+
+The boxes that draw, check, date, validate and install are the year's own scripts, `organigramme/<box>.sh`: copy those of
+900 (`draw-from-plate/900/organigramme/`) and change the year.

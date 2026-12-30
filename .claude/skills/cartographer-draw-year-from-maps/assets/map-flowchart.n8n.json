@@ -1,0 +1,501 @@
+[
+ {
+  "id": "mapFlowchart0001",
+  "name": "Une carte, déclinée de sa voisine",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {},
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     0
+    ],
+    "id": "start",
+    "name": "Départ"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" entree $(cat \"$FLOW_RUN/year\") $(cat \"$FLOW_RUN/from\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     220,
+     0
+    ],
+    "id": "box-entree",
+    "name": "1 Entrée"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" compter $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     440,
+     0
+    ],
+    "id": "box-compter",
+    "name": "2 Compter les cartes"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" chercher $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     660,
+     0
+    ],
+    "id": "box-chercher",
+    "name": "4 Chercher les cartes qui manquent"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" synthese $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     880,
+     0
+    ],
+    "id": "box-synthese",
+    "name": "5 Synthèse des cartes"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" dessiner $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     1100,
+     0
+    ],
+    "id": "box-dessiner",
+    "name": "6 Dessiner"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" controler $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     1320,
+     0
+    ],
+    "id": "box-controler",
+    "name": "7 Contrôler"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" dates $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     1540,
+     0
+    ],
+    "id": "box-dates",
+    "name": "8 Territoires et dates"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" valider $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     1760,
+     0
+    ],
+    "id": "box-valider",
+    "name": "9 Valider par les livres"
+   },
+   {
+    "parameters": {
+     "command": "\"$FLOW_PY\" \"$FLOW_SCRIPTS/flow.py\" sortir $(cat \"$FLOW_RUN/year\")"
+    },
+    "type": "n8n-nodes-base.executeCommand",
+    "typeVersion": 1,
+    "position": [
+     1980,
+     0
+    ],
+    "id": "box-sortir",
+    "name": "11 Sortie"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "conditions": [
+       {
+        "id": "cond-51-32-65-115-115-101-122-32-100-101-32-99-97-114-116-101-115-32-63",
+        "leftValue": "={{ JSON.parse($json.stdout).ok === true }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     440,
+     220
+    ],
+    "id": "gate-51-32-65-115-115-101-122-32-100-101-32-99-97-114-116-101-115-32-63",
+    "name": "3 Assez de cartes ?"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "conditions": [
+       {
+        "id": "cond-55-32-80-114-111-112-114-101-32-63",
+        "leftValue": "={{ JSON.parse($json.stdout).ok === true }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     660,
+     220
+    ],
+    "id": "gate-55-32-80-114-111-112-114-101-32-63",
+    "name": "7 Propre ?"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "conditions": [
+       {
+        "id": "cond-55-32-69-110-99-111-114-101-32-117-110-32-116-111-117-114-32-100-101-32-100-101-115-115-105-110-32-63",
+        "leftValue": "={{ JSON.parse($json.stdout).again === true }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     880,
+     220
+    ],
+    "id": "gate-55-32-69-110-99-111-114-101-32-117-110-32-116-111-117-114-32-100-101-32-100-101-115-115-105-110-32-63",
+    "name": "7 Encore un tour de dessin ?"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "conditions": [
+       {
+        "id": "cond-49-48-32-65-117-99-117-110-32-108-105-118-114-101-32-110-101-32-99-111-110-116-114-101-100-105-116-32-63",
+        "leftValue": "={{ JSON.parse($json.stdout).ok === true }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1100,
+     220
+    ],
+    "id": "gate-49-48-32-65-117-99-117-110-32-108-105-118-114-101-32-110-101-32-99-111-110-116-114-101-100-105-116-32-63",
+    "name": "10 Aucun livre ne contredit ?"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "conditions": [
+       {
+        "id": "cond-49-48-32-69-110-99-111-114-101-32-117-110-32-116-111-117-114-32-100-101-32-100-101-115-115-105-110-32-63",
+        "leftValue": "={{ JSON.parse($json.stdout).again === true }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1320,
+     220
+    ],
+    "id": "gate-49-48-32-69-110-99-111-114-101-32-117-110-32-116-111-117-114-32-100-101-32-100-101-115-115-105-110-32-63",
+    "name": "10 Encore un tour de dessin ?"
+   }
+  ],
+  "connections": {
+   "Départ": {
+    "main": [
+     [
+      {
+       "node": "1 Entrée",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "1 Entrée": {
+    "main": [
+     [
+      {
+       "node": "2 Compter les cartes",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "2 Compter les cartes": {
+    "main": [
+     [
+      {
+       "node": "3 Assez de cartes ?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "3 Assez de cartes ?": {
+    "main": [
+     [
+      {
+       "node": "5 Synthèse des cartes",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "4 Chercher les cartes qui manquent",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "4 Chercher les cartes qui manquent": {
+    "main": [
+     [
+      {
+       "node": "2 Compter les cartes",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "5 Synthèse des cartes": {
+    "main": [
+     [
+      {
+       "node": "6 Dessiner",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "6 Dessiner": {
+    "main": [
+     [
+      {
+       "node": "7 Contrôler",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "7 Contrôler": {
+    "main": [
+     [
+      {
+       "node": "7 Propre ?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "7 Propre ?": {
+    "main": [
+     [
+      {
+       "node": "8 Territoires et dates",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "7 Encore un tour de dessin ?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "7 Encore un tour de dessin ?": {
+    "main": [
+     [
+      {
+       "node": "6 Dessiner",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "8 Territoires et dates",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "8 Territoires et dates": {
+    "main": [
+     [
+      {
+       "node": "9 Valider par les livres",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "9 Valider par les livres": {
+    "main": [
+     [
+      {
+       "node": "10 Aucun livre ne contredit ?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "10 Aucun livre ne contredit ?": {
+    "main": [
+     [
+      {
+       "node": "11 Sortie",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "10 Encore un tour de dessin ?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "10 Encore un tour de dessin ?": {
+    "main": [
+     [
+      {
+       "node": "6 Dessiner",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "11 Sortie",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  }
+ }
+]
