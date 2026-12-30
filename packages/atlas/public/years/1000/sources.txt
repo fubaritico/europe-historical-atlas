@@ -1,65 +1,236 @@
-SOURCES ET LICENCES DE LA CARTE de 1000
-Écrit le 22/12/2026. Pour l'historien : ce qui est à saisir dans le CMS (collection « Sources »).
+Carte de l'an 1000 — premier jet, 30/12/2026 (CARTO-850). Déclinée de la carte de 900 : une copie, changée seulement là où les cartes de 970 à 1030 montrent un changement. Les livres viennent après (CARTO-851).
 
-CALQUE    : le tracé a été repris de cette source. Sa licence s'applique à la carte.
-RÉFÉRENCE : la source a été lue, son tracé n'a pas été repris.
+Chaque changement est écrit dans les fichiers de synthèse, région par région, avec les cartes qui le montrent : Acer, workspaces/draw-from-plate/1000/synthese/. Ce qui suit en est tiré tel quel (en anglais).
 
-À SAISIR DANS LE CMS : rien, tout y est depuis le 22/12/2026.
+=== FRANCS
+--- Maps looked at
+- cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg — about 1000 — general: France with Normandy, Brittany, Flanders, Champagne, Vermandois, Francia, Burgundy, Aquitaine, Gascony, Toulouse, Barcelona; one kingdom of Burgundy; the Empire with the two Lorraines, Saxony, Franconia, Swabia, Bavaria, Carinthia with the march of Verona, Italy, Venice apart
+- cartes/cartotheque/1000/europe/commons-europe_en_1000-tuile-10.png, -tuile-11.png, -tuile-01.png (Gourmaud) — 1000 — general: Normandy, Brittany independent, Gascony, Toulouse, one kingdom of Burgundy with Provence, duchy of Carinthia, march of Verona, Ostmark, Venice apart, Papal State reduced to Rome
+- cartes/cartotheque/1100/europe/europe-1004-subdivisions-commons.png (Alphathon) — 1004 — general, no names: the outline of France, Burgundy and the Empire and their dotted subdivisions
+- cartes/cartotheque/1000/france/mackay-p0040.jpg — about 1000 — the principalities of France and the royal domain, the most detailed for France
+- cartes/cartotheque/1000/france/duby-atlas-historique-mondial-p029.png (map B) — end of the 10th century — the principalities of France, the royal domain in 987, the kingdom of Burgundy, the two Lorraines
+- cartes/cartotheque/1000/france/muir-1911-plate14.jpg — about 987 — France and Burgundy, the limit of the kingdom, Normandy, Brittany, Flanders, Blois, Champagne, the royal domain
+- cartes/cartotheque/1000/empire-ouest/commons-holy_roman_empire_1000_map-fr.png (Sémhur) — about 1000, limits of 972 and 1032 — the duchies and marches of the Empire, Italy, Burgundy; cartes/cartotheque/1000/empire-ouest/lotharingie-1000-commons.png is the same map in German
+- cartes/cartotheque/1000/empire-ouest/commons-c._1000_holy_roman_empire_(northern).jpg (Droysen 1886) — about 1000 — the most detailed for Germany: each duchy with its Gaue, the limit between the two Lorraines, Frisia, Carinthia and its marches
+- cartes/cartotheque/1000/italie/italie-1000-commons.png (MapMaster) — 1000 — northern Italy: Lombardy, the march of Verona, Tuscany, Romagna, Pentapolis, Spoleto, the Papal States, Venice, Carinthia
 
-Licence de l'ensemble : aucune obligation, toutes les sources sont du domaine public.
+--- Disagreements between maps
+- Brittany : Gourmaud says independent since 888 ; MacKay, Duby, Muir and Shepherd put it inside the kingdom of France ; the most detailed is MacKay ; drawn here as a duchy under the kingdom of France
+- Forez and the land west of Lyon : Duby and MacKay put Forez in France ; Muir and Sémhur leave it to the kingdom of Burgundy ; the most detailed is Duby ; drawn here as in 900, in the kingdom of Burgundy
+- Uzès : Muir runs the limit of France west of it, by Nîmes ; Duby and Sémhur run it on the Rhône ; the most detailed is Duby ; drawn here in France, under Gothie
+- The Papal States : Gourmaud keeps only the land around Rome, and gives Ravenna and the Pentapolis to Italy ; Sémhur and MapMaster keep Rome, the Pentapolis and Romagna ; the most detailed is Sémhur ; drawn here as in 900
+- The Nordgau and the Eastern march : Droysen colours both as parts of Bavaria ; Sémhur and Shepherd draw them apart ; the most detailed is Droysen ; drawn here as in 900, directly under the kingdom
+- Aosta : Sémhur runs the limit of Italy on the Great St Bernard, Aosta in Italy ; Droysen and Muir leave it to Burgundy ; the most detailed is Droysen ; drawn here as in 900, in Burgundy
+- The county of Barcelona : MacKay, Duby, Muir and Shepherd name the whole Spanish March « county of Barcelona », inside France ; Gourmaud names it « marche d'Espagne », autonomous ; drawn here as in 900, the march and its counties
+- Touraine : MacKay draws a county of Touraine apart from Blois ; Muir and Duby draw one block from Chartres to Tours ; the most detailed is MacKay ; drawn here under the count of Blois
+- Maine : Gourmaud writes « Maine-Anjou » as one ; MacKay, Duby and Muir draw two ; drawn here as two counties
 
-=== A. LES SOURCES EMPLOYÉES ===
+--- Weak points
+- No limit was redrawn: every action is a sheet or a change of master, so each principality has the outline of its counties of 900. Normandy stops at the old limits of the pagi (the Vexin is left whole to the duchy of France, the Norman Vexin is not cut out), and the two Lorraines are split along the counties, the Ardenne whole to the lower one.
+- Left to the region of the east: Pannonia and the Slavs of Pannonia (lost to the Magyars), the marches east of the Elbe, Bohemia. The Eastern march keeps its outline of 900, which may reach too far east.
+- The Burgundian part of Alemannia (Basel, the Aargau west of the Aare: Sémhur and Droysen) is not cut out; Basel stays where 900 has it.
+- The lordship of Bourbon and La Marche (MacKay, Duby) are not drawn: no county of 900 matches them and their limits are approximate on both maps.
+- The Agenais under Gascony rests on the reading of two lines (MacKay, Duby), neither names it.
+- The counties given to Troyes (Omois, Vertus, Perthois, Brenois) and the Melunais in the royal domain rest on MacKay's and Muir's outlines, read by eye against the counties of 900.
+- « Duché de France » for the rest of Neustria rests on Droysen (« Herzogtum Francia ») and Shepherd (« Francia »); MacKay and Duby show only counties there (Ponthieu, Amiens, Beauvais, Vexin, Dreux, the bishops' lands of Reims, Laon, Châlons, Langres), not moved one by one.
+- Frisia: Droysen draws it wider than the 900 map (Holland, Zeeland); not redrawn. Hamaland left under Frisia.
+- Berry left under Aquitaine; MacKay shows a viscounty of Bourges apart.
+- The three « blank map » sheets of Commons (France 1000, Germany 1004, Italy 1000) were not used: same author and same base as the 1004 map.
+- Wikidata ids: only the Holy Roman Empire is given.
 
-1. Europe about A.D. 1000
-   Auteur         : dessiné et imprimé pour Alfred A. Knopf (New York) par la Kartographische Anstalt von F. A. Brockhaus (Leipzig)
-   Ouvrage        : Wikimedia Commons, File:Europe About A.D. 1000.jpg
-   Date           : date d’impression non donnée par la page
-   Adresse        : https://commons.wikimedia.org/wiki/File:Europe_About_A.D._1000.jpg
-   Licence        : domaine public, selon la page Commons
-   Emploi         : CALQUE
-   A servi à      : tous les pays, sauf l’est et le nord
-   Fichier        : /Volumes/Acer/atlas-historien/cartes/cartotheque/1000/europe/commons-europe_about_a.d._1000.jpg
-   Dans la base   : déjà en base, n° 8382
-   Mention        : « Europe about A.D. 1000 », Alfred A. Knopf / F. A. Brockhaus, Wikimedia Commons, domaine public. Tracé adapté.
-   À savoir       : l’année d’impression est à trouver : la page Commons ne donne que la date de mise en ligne (22/01/2023).
+=== NORD
+--- Maps looked at
+- cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg — about 1000 — general: one Anglo-Saxon kingdom with Cornwall, up to the Tweed; kingdom of Scotland with Lothian (Edinburgh), Strathclyde and Cumbria; Wales one colour; Ireland one colour; kingdoms of Norway (to the far north, the inner highlands included), Denmark (with Scania) and Sweden (with Götaland)
+- cartes/cartotheque/1000/europe/commons-europe_en_1000-tuile-00.png, -tuile-01.png (Gourmaud) — 1000 — general, the most names: Anglo-Saxon kingdom (Northumbrie, Bernicie, Mercie, Wessex, Kent) up to the Forth; Strathclyde named apart, in the colour of the Scots; duchy of the Orkneys with Caithness and Sutherland; kingdom of the Hebrides; Man; Norse Dublin, Waterford, Limerick; Gwynedd, Powys, Dyfed/Demetia; Norway with Hålogaland, Jemtland, Värmland, and Oslo–Skiringssal in the Danish red; Denmark with Halland and Scania; Sweden with Götaland
+- cartes/cartotheque/1000/europe/mcevedy-medieval-p0048.jpg — 998 — general, coarse: earldom of Orkney over the north and west of Scotland and the Hebrides; kingdom of Scotland with Strathclyde and Cumbria; England; Welsh; Irish; kingdoms of Norway, Sweden (with Götaland), Denmark (with Scania)
+- cartes/cartotheque/1100/europe/europe-1004-subdivisions-commons.png (Alphathon) — 1004 — general, no names: England one unit with Cornwall; a separate wedge Strathclyde–Cumbria; south-west Wales one unit, small units in the south-east, Gwynedd and Powys one unit; Ireland's kingdoms and five Norse enclaves (Dublin, Wexford, Waterford, Cork, Limerick); Norway, Sweden (one unit), Denmark with Scania
+- cartes/cartotheque/1000/iles-britanniques/haywood-vikings-p0109.jpg — 997 (Æthelred's kingdom) — the most detailed for England: one kingdom, Northumbria (Bamburgh to the Humber), Mercia, East Anglia, Wessex, Kent; its limit reaches the Tweed, leaves Cumbria outside; « Welsh Principalities »
+- cartes/cartotheque/800/iles-britanniques/haywood-vikings-p0067.jpg — the line « Earldom of Orkney c. 1000 » — Orkney, Caithness, Sutherland, the Hebrides and the western seaboard down to Kintyre in one earldom; Shetland under direct rule from Norway; Strathclyde (Britons), Lothian
+- cartes/cartotheque/900/iles-britanniques/haywood-vikings-p0065.jpg — 874–1014 — Ireland: Norse settlement certain at Dublin, Limerick, Waterford, Wexford; probable at Cork and south of Dublin; Ulster, Connacht, Meath, Leinster, Munster
+- cartes/cartotheque/1100/iles-britanniques/angleterre-comtes-1025-commons.png — 1025 — the earldoms of England: Northumbria (York and Bernicia in one), Five Boroughs, Mercia, East Anglia, Wessex, Kent; used only as a second witness, 25 years late
+- cartes/cartotheque/1000/scandinavie/norvege-apres-svolder-1000-commons.png — 1000, after Svolder — Norway shared: Viken under Svein Forkbeard of Denmark; the west coast, Opplandene, Hålogaland under earl Eirik; inner Trøndelag, Møre, Ranrike and a lobe east of the Keel under earl Svein
+- cartes/cartotheque/1000/scandinavie/norvege-1000-commons.png (Tokle) — 1000 — the same division (the previous map derives from it): Viken Danish, down the coast to Agder
+- cartes/cartotheque/1000/scandinavie/royaume-harald-dent-bleue-commons.png — 958–986 — Denmark and « Vik » in the king's red, Norway a vassal, Jamtland and Scania named; earlier, used for Viken and Jämtland only
+- /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1000/actuelle-1000/ — the existing 1000 map — England up to the Tweed, Scotland with Lothian, Strathclyde and Cumbria; Sweden with Götaland; one Norway to the far north
 
-2. Europe and the Byzantine Empire about 1000
-   Auteur         : William R. Shepherd
-   Ouvrage        : William R. Shepherd, Historical Atlas, 1923/1926 edition (New York, Henry Holt) — scans de la Perry-Castañeda Library
-   Date           : 1923/1926
-   Adresse        : https://maps.lib.utexas.edu/maps/historical/shepherd/europe_byzantine_empires.jpg
-   Licence        : domaine public
-   Emploi         : CALQUE
-   A servi à      : l’est et le nord : Rus’ de Kiev, Petchénègues, Anatolie byzantine, Bulgares de la Volga, Mordves, émirat hamdanide, Norvège, Levant
-   Fichier        : /Volumes/Acer/atlas-historien/cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg
-   Dans la base   : déjà en base, n° 8409
-   Mention        : William R. Shepherd, Historical Atlas (1923/1926), Perry-Castañeda Library, domaine public. Tracé adapté.
+--- Disagreements between maps
+- Lothian (between the Tweed and the Forth) : Gourmaud and the 1004 map say English, up to the Forth ; Shepherd 1926, McEvedy and the existing 1000 map say Scottish ; the most detailed is Haywood p0109, whose limit of Æthelred's kingdom in 997 stops at the Tweed ; drawn here as Scottish, the limit on the Tweed and the Cheviot crest
+- Strathclyde : Gourmaud names it apart and the 1004 map draws it as a separate unit ; Shepherd 1926, McEvedy and the existing 1000 map put it inside Scotland ; none is detailed ; drawn here as a kingdom kept, under the king of Alba
+- Cumbria south of the Solway : Shepherd 1926, McEvedy, Haywood p0109 and the existing 1000 map leave it outside England ; Gourmaud and perhaps the 1004 map put it in England ; the most detailed is Haywood p0109 ; drawn here as in 900, in Strathclyde
+- The Hebrides : Gourmaud says a « royaume des Îles Hébrides » of its own ; Haywood p0067 and McEvedy say inside the earldom of Orkney about 1000 ; the most detailed is Haywood ; drawn here as under the earldom of Orkney
+- Norway in 1000 : the two maps « after Svolder » say there is no king, the land shared between two earls holding of the kings of Denmark and Sweden ; Shepherd 1926, Gourmaud, McEvedy and the 1004 map say a kingdom of Norway ; the most detailed are the maps after Svolder ; drawn here as the kingdom kept, only the Viken moved to the Danes
+- Ranrike (alvheim) : the maps after Svolder say earl Svein, holding of the king of Sweden ; the map of Harald's kingdom says Danish ; Gourmaud leaves « Alvheim » to Norway ; drawn here as in 900, in Norway
+- The south coast from Vestfold to Agder : Tokle and Gourmaud carry the Danish red down the coast to Agder ; the map of Harald's kingdom stops at the Vik ; drawn here as Vingulmark and Vestfold only
+- The Five Boroughs : the map of 1025 draws them as an earldom of their own ; Haywood p0109 and Gourmaud write only « Mercia » there ; drawn here as kept, a division of England
 
-3. Natural Earth 1:10m — terres
-   Auteur         : Natural Earth
-   Ouvrage        : Natural Earth, données vectorielles
-   Date           : sans date
-   Adresse        : https://www.naturalearthdata.com/
-   Licence        : domaine public (https://www.naturalearthdata.com/about/terms-of-use/)
-   Emploi         : CALQUE (données)
-   A servi à      : les côtes et les îles
-   Fichier        : files/spikes/fetch-land/out/ne_10m_land.geojson
-   Dans la base   : en base, n° 10113
-   Mention        : « Made with Natural Earth » (facultative)
+--- Weak points
+- The limit of the Lothian is placed by hand on the Tweed and the Cheviot ; the existing 1000 map confirms its end at the mouth of the Tweed, but its points run 30 km too far east further south (through the middle of Northumberland), so they are not taken.
+- The name « Deheubarth » is on no map looked at : the merging rests on the 1004 map (one unit, no name) and on Gourmaud, who no longer names Seisyllwg ; the name is mine.
+- The ring of Limerick is placed by hand around the town (10 to 15 km). Wexford, shown by Haywood p0065 and the 1004 map, already lies inside the southern ring of `dublin` on the 900 map (Waterford to Wexford), so nothing is added for it. Cork, a fifth enclave on the 1004 map, is only « probable » on Haywood p0065 : not drawn.
+- The ring of Jämtland is placed by hand, from the modern province ; no map looked at draws its limits (Gourmaud and the map of Harald's kingdom only name it, the map after Svolder shows a lobe). It overshoots Trøndelag by a few kilometres on the west, harmless under `NEW`.
+- The ranks of the English divisions (« province ») and of Götaland are a choice : the list of ranks has no « earldom ».
+- The names of the kingdoms of the Danes and of the Swedes, and « royaume d’Alba », are left as in 900 ; the maps write « Kingdom of Denmark », « of Sweden », « of Scotland ».
+- Gotland : only Gourmaud says it (« Varègues Suédois ») ; left as in 900.
+- The earls of Lade in Trøndelag (Gourmaud « comté de Lade 1000–1020 », the maps after Svolder) : no action, the sheet of Trøndelag is unchanged.
+- The Irish kingdoms : the 1004 map draws two more units (one between Connacht and Mide, one between Leinster and Munster) that no other map names ; not drawn.
+- finnois, careliens and the Baltic peoples are left to the region `est` ; sames and kvenes are kept unchanged here.
+- Iceland appears on none of the maps looked at (out of their frame) : left as in 900.
+- Wales was not read on a detailed map of its own : the cartothèque list has none for about 1000.
 
-4. Natural Earth 1:10m — divisions administratives (admin 1)
-   Auteur         : Natural Earth
-   Ouvrage        : Natural Earth, données vectorielles
-   Date           : sans date
-   Adresse        : https://www.naturalearthdata.com/
-   Licence        : domaine public (https://www.naturalearthdata.com/about/terms-of-use/)
-   Emploi         : CALQUE (données)
-   A servi à      : des limites administratives ACTUELLES, employées faute de mieux
-   Fichier        : /Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne_10m_admin_1.geojson
-   Dans la base   : en base, n° 10113
-   Mention        : « Made with Natural Earth » (facultative)
+=== SUD-OUEST
+--- Maps looked at
+- cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg (Shepherd) — about 1000 — general: kingdom of León down to Salamanca with Castile inside, kingdom of Navarre with Aragon, Ribagorza, county of Barcelona, caliphate of Córdova with the Balearics, « Dominion of the Fatimites » over the whole Maghreb, Sicily Saracen, Benevento, Salerno, Naples, Gaeta, themes of Lombardy and Calabria
+- cartes/cartotheque/1000/europe/commons-europe_en_1000.png, -tuile-10.png, -tuile-11.png (Gourmaud) — 1000 — general: León with Castile and Portugal down to Ávila and Segovia, Navarre with Aragon, caliphate of Cordoue with Ceuta, Tanger and the Balearics, emirate of Nakour, « R. zénète », Zirides (and Hammadites, dated 1015 on the map itself), emirate of Sicily with the east coast left Byzantine, Sardinia Arab, Bénévent, Lucanie, Calabre, Apulie
+- cartes/cartotheque/1000/europe/mcevedy-medieval-p0048.jpg (McEvedy) — 998 — general: kingdom of León stopping at the Duero, Navarre, county of Barcelona, Umayyad caliphate over northern Morocco, Fatimid caliphate from the central Maghreb to Egypt with Sicily, Naples, Amalfi, Lombard principalities, Sardinia and Corsica left blank
+- cartes/cartotheque/1100/europe/europe-1004-subdivisions-commons.png (Alphathon) — 1004 — general, no names: León down to the Central System, Castile, Navarre with Aragon, Barcelona, Capua, Benevento, Salerno, Naples, Gaeta apart
+- cartes/cartotheque/1000/iberie/commons-caliphate_of_cordoba_under_almanzor_-_1000_ce.png (DaniCBP) — 1000 — the most detailed for al-Andalus: the three marches and the inner kuwar, the frontier on the Duero with garrisons at Zamora, Toro and Simancas, Coimbra, Viseu and Lamego in the caliphate, Calahorra and Tudela in the caliphate, counties of Ribagorza and Pallars, the Eastern Islands in the caliphate, Ceuta and Tanger in the caliphate, the Maghrawa vassals of Córdoba
+- cartes/cartotheque/1100/iberie/iberie-1002-commons.png (Elryck) — 1002 — the most detailed for the Christian north: kingdom of León-Galicia, county of Portugal between Minho and Duero, county of Castile from the coast to the Duero at Aranda, kingdom of Pamplona with the Rioja and Jaca, Ribagorza, Pallars, the Catalan counties; the land between the Duero and the Central System and the land of Coimbra and Viseu marked « retaken by Almanzor »
+- cartes/cartotheque/1000/iberie/commons-iberian_peninsula_fr_1000_es.png — 1000 — León down to the Central System with Salamanca, county of Castile, Navarre up to Ribagorza, county of Ribagorza, county of Barcelona, the Balearics in the caliphate
+- cartes/cartotheque/1000/iberie/comte-de-castille-1000-commons.png — 1000 — the county of Castile alone, from the coast to the Duero
+- cartes/cartotheque/1000/iberie/atlas-historia-espana-p007.png (García de Cortázar) — about 1000 — the Catalan counties, Ribagorza from Aínsa to the Noguera Ribagorzana, Pallars with Sort, Urgell with Seo de Urgel, the frontier of the year 1000 south of Aínsa and Roda
+- cartes/cartotheque/1000/maghreb/ruthven-islam-p0051.jpg, -p0052.jpg (Ruthven, Nanji) — about 1000 — the Fatimid empire from the central Maghreb to Egypt with Barqa, Tripoli, Kairouan and Sicily; the Umayyad emirate over al-Andalus and the western Maghreb down to Agadir
+- cartes/cartotheque/1000/maghreb/atlas-historia-espana-p003.png (García de Cortázar) — 10th century — Ceuta (931), Tanger (951), Tétouan, Asilah and Melilla taken by Córdoba; the Zenata principalities of Fès, Sijilmassa and Aghmat, the kingdoms of Nakur and of the Barghawata, pacts of vassalage to Córdoba; the stable limit of the Fatimid domain just east of Tlemcen
+- cartes/cartotheque/1100/maghreb/duby-atlas-historique-mondial-p070.png (Duby, map D) — 11th century — the Zirid kingdom of Ifriqiya, from Bône to Gabès
+- cartes/cartotheque/1100/maghreb/banu-khazrun-1002-commons.png — 1002 — the Banu Khazrun holding Tripoli and the coast up to Gabès
+- cartes/cartotheque/1000/italie/italie-1000-commons.png (MapMaster) — 1000 — principalities of Capua, Benevento and Salerno, duchy of Amalfi, Naples, the Byzantine south, emirate of Sicily over the whole island, Sardinia and Corsica « disputed »
+- cartes/cartotheque/1000/italie/italie-du-sud-1000-commons.png (Classical geographer) — about 1000 — the most detailed for southern Italy: Capua, Gaeta, Naples, Amalfi, Benevento, Salerno, the themes of Longobardia, Lucania and Calabria, Sicily Arab
+- cartes/cartotheque/1000/italie/sicile-kalbide-1000-commons.png (MrsColdArrow) — about 1000 — the whole of Sicily under the Kalbids, with Messina, Taormina, Syracuse, the Aeolian islands and Malta
 
-=== B. SANS SOURCE, À NE PAS CITER COMME PROUVÉ ===
+--- Disagreements between maps
+- The southern limit of León and Castile : Shepherd, Gourmaud, Alphathon and the map of the peninsula in 1000 say the Central System, with Salamanca, Ávila and Segovia in León ; DaniCBP, Elryck and McEvedy say the Duero, the land south of it empty or retaken by Almanzor ; the most detailed are DaniCBP and Elryck ; drawn here as the Duero, which is already the limit of 900 (the existing map of 1000 puts it between the two)
+- Eastern Sicily : Gourmaud leaves the coast from Messina to Syracuse to Byzantium ; MapMaster, the Kalbid map, Classical geographer, Shepherd, McEvedy and Ruthven give the whole island to the emirate ; the most detailed is the Kalbid map ; drawn here as the whole island in the emirate
+- Sardinia : Gourmaud says Arab (825–1028), Shepherd colours it with the Saracen possessions, MapMaster says « giudicato, disputed », McEvedy leaves it blank, the existing map of 1000 gives it to the Fatimids ; the most detailed is MapMaster ; drawn here as in 900, on its own
+- The Maghreb east of the Moulouya : Ruthven, McEvedy and Shepherd show one Fatimid domain ; Gourmaud names the Zirides in Ifriqiya, the Hammadites (1015) in the central Maghreb and a « R. zénète » around Tahert ; Duby names the Zirid kingdom ; drawn here as one Zirid emirate under the Fatimid caliphate, from the old Idrissid limit to Tripolitania
+- Tripoli : the Banu Khazrun map gives Tripoli and the coast up to Gabès to the Banu Khazrun in 1002 ; Ruthven, McEvedy and Shepherd leave it Fatimid ; drawn here in the Zirid emirate, the Banu Khazrun not drawn
+- Tlemcen : García de Cortázar puts it at the western edge of the Fatimid domain ; Ruthven and McEvedy put the limit of the Umayyad sphere about there without naming the town ; drawn here on the Maghraoua side, the limit of 900 between the Idrissides and the Rustamides kept as it is
+- The western Maghreb : García de Cortázar shows separate Zenata principalities (Fès, Sijilmassa, Aghmat) with pacts of vassalage ; DaniCBP names the Maghrawa vassals of Córdoba ; McEvedy and Ruthven show one Umayyad domain down to Agadir ; drawn here as one tributary confederation, the Barghawata and Nekour kept apart as in 900
+- Ribagorza and Pallars : the map of the peninsula in 1000 colours Ribagorza with Francia, Shepherd with Navarre, DaniCBP and Elryck show both as counties of their own ; drawn here without suzerain
+- The theme of Lucania : Classical geographer shows it as « probable » between Longobardia and Calabria ; Gourmaud writes « Lucanie » on the land of Salerno ; MapMaster and Shepherd show no such theme ; not drawn
+- Navarre and the Ebro : Shepherd brings Navarre down to the Ebro, DaniCBP keeps Calahorra and Tudela in the caliphate, Elryck stops Navarre north of Calahorra ; the most detailed is DaniCBP ; drawn here with Calahorra and Tudela in the Upper March
 
-- Le nord de la Norvège, la Libye, l'Égypte et le bas des côtes d'Afrique : hors des deux cartes, complétés avec les limites d'aujourd'hui.
-- Les noms français et les rangs des pays : donnés par l’IA d’après les deux cartes. Les couleurs : celles des autres cartes (29/12/2026).
+--- Weak points
+- `coimbra` is in `avant-900/territories.json` and `registry.json` but not in `arbre-de-900.txt` ; if the id is absent from the starting map, the line `REMOVE coimbra` is to drop
+- `califat-fatimide` is created here because Barqa, the Zirids and Sicily need it ; the region « orient » holds Egypt and will create it too : keep one `NEWSHEET` only ; its colour is borrowed from `egypte`
+- The Zirid emirate as a vassal named apart from the Fatimid caliphate rests on Gourmaud for 1000 and on Duby for the 11th century ; the three other maps show the Fatimid domain undivided
+- The western limit of the Zirid emirate is the old limit between the Idrissides and the Rustamides of the 900 map, not read on a map of 1000 ; no map looked at draws it finely
+- Every ring is placed by hand from towns read on the maps (Aranda, Clunia, Osma, Nájera, Logroño, Calahorra, Aínsa, Roda, Graus, Sort, Tremp, Capua, Teano, Alife, Telese, Isernia, Ceuta, Tanger, Asilah) ; none is taken from the existing map of 1000, too coarse here and drawn on the Central-System reading for León and Castile
+- The eastern limit of Capua against Benevento rests on Classical geographer alone for its course ; MapMaster and Alphathon only confirm that the two are apart
+- The limit between Pallars and Urgell and the southern frontier of Ribagorza and Pallars rest on García de Cortázar alone for their course
+- The limit of Sebta south of Tanger and Tétouan rests on DaniCBP alone for its course ; its name « Sebta » is the Arabic name of Ceuta, chosen by me
+- The name « Maghraouas » and the status of tributary for the whole western Maghreb rest on DaniCBP ; the Midrarid land of Sijilmassa is merged into it on McEvedy and Ruthven, which show no separate State there
+- Nekour is kept independent as in 900 on Gourmaud ; García de Cortázar marks a pact of vassalage to Córdoba there, not drawn
+- The name of `asturies` (the land of Asturias and León inside the kingdom) is left as in 900 ; Shepherd writes both « Asturias » and « León » on it
+- The Catalan counties, Corsica and everything north of Capua and Benevento are left to the region « francs »
+- Spruner-Menke, Poole, Muir and Droysen for Italy, and the maps of Almanzor's campaigns by García de Cortázar, were not looked at
+
+=== EST
+--- Maps looked at
+- cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg — about 1000 — general: March of the Billungs, North March, March Lausitz, March of Meissen inside the German kingdom; Duchy of Bohemia with a March of Moravia inside the Empire; Duchy of Poland with Pomerania (« to Poland »), Mazovia, Silesia, Chrobatia (Cracow), its west « tributary to the German kingdom »; Kingdom of Hungary up to the Carpathians, Pressburg included, Transylvania « in dispute between Hungary and the Petchenegs »; Russia from Lake Ladoga to the Dniester, Belz and Halicz inside; Prussians, Lithuanians, Livonians, Esthonians apart; Petchenegs from the lower Danube to beyond the Don; Bulgars and Mordvins on the Volga; no Khazars
+- cartes/cartotheque/1000/europe/commons-europe_en_1000.png and its tiles -tuile-01, -02, -11, -12 (Gourmaud) — 1000 — general, the most names: Obodrites and « Slaves (ind. : 982) » outside the Empire as far as the Oder; Meissen and the Sorabes in the German colour, Lusace; Bohême apart (« Tchèques »); duché de Pologne with Poméranie (Pol. : 972–1033), Mazovie (Pol. : 992), Silésie (Pol. : 999), Vislanes; royaume de Hongrie with « Slovaques », « Transylvanie (Gyula) », « Ajtony »; Slavonie to the Croats; royaume de Kiev with Polotsk, Smolensk, Novgorod, Tchernigov, the Volhyniens, « Croates rouges / Galicie (R. : 981–1015) », Tivertses, Oulitches, Viatitches inside; khanat des Petchénègues, Petchénègues and Valaques north of the lower Danube, « Moldaves »; Pays baltes (Lituaniens, Iatvinges, Lettons, Koures, Estes)
+- cartes/cartotheque/1000/europe/mcevedy-medieval-p0048.jpg — 998 — general, coarse: P. of Poland to the Baltic; Duchy of Hungary to the Carpathians; Principality of Russia; Volga Bulgars apart; Patzinaks from the Dnieper to the Volga; Khazar Khanate reduced to the steppe between the Sea of Azov, the Caucasus and the Caspian; P. of Tmutorokan; Goths in Crimea; Ghuzz east of the Volga
+- cartes/cartotheque/1000/europe/mackay-p0038.jpg — about 1000 — general, no limits: the names Poland, Bohemia, Hungary, Russia, Prussians, and the towns (Tmutorakan, Cherson, Perejaslavl); used for names only
+- cartes/cartotheque/1100/europe/europe-1004-subdivisions-commons.png — 1004 — general, no names: Poland to the Baltic and to the Bug; Bohemia with Moravia inside the Empire's dotted lines; Hungary to the Carpathians, its south limit on the Drava, Transylvania a dashed unit apart
+- cartes/cartotheque/1000/europe/freeman-1903-map50.jpg — about 1000 — Obotrites, Wilzi, Sorabi, Pomerania, Silesia, Chrobatia, Bohemia, Moravia as « Western Slavonic » around Poland; Prussia, Lithuania, Jadvingi; Russia with « Red Russia »; Patzinaks; Chazars south of the Don; Cumans east of the Volga; Mordwins; Bulgaria on the Volga
+- cartes/cartotheque/1000/europe/freeman-1903-map21.jpg — about 980 — Meissen, Bohemia and Moravia inside the Western Empire; Austria a small march; Hungary to the Drava, Chrobatia south of it; earlier than 983, used for Meissen, Bohemia and the Drava only
+- cartes/cartotheque/1000/europe/droysen-1886-p23.jpg — 919–1125 — Abodriten, Liutizen, Heveller outside the German colour; Meissen, Bautzen inside; Bohemia « seit 928 zu Deutschland »; Hzm. Polen with Silesia and Chrobatien « seit 999 zu Polen », Mazowien; Pommern apart; Preussen, Litauer, Jazwingen, Kuren, Liven; Pressburg Hungarian, Hainburg on the limit
+- cartes/cartotheque/1000/hongrie-pologne/pologne-992-1025-commons.png — 992–1025, the darkest red is Poland at the start of the reign (992) — the most detailed for Poland: Pomorze (« do ok. 1005 »), Wielkopolska, Mazowsze, Śląsk, Małopolska; the east limit west of the Bug, Brześć and the Czerwień towns outside (« od 1018 »); Łużyce and Milsko « od 1002 », Morawy « od 1003 », Słowaczyzna « pol. 1003–1018 »: none of them Polish in 1000; Związek Wielecki (Lucice) and Obodryci apart; Marchia Miśnieńska
+- cartes/cartotheque/1000/hongrie-pologne/pologne-1000-ketrzynski-commons.jpg — 1000 — Poland by its bishoprics (Gniezno, Poznań, Kołobrzeg, Wrocław, Kraków, « morawskie »): Pomerania, Silesia, Kraków inside; Moravia and the whole of Slovakia inside too; « Grody Czerwieńskie, w roku 981 utracone »; Łużyce and Milczany outside
+- cartes/cartotheque/1000/hongrie-pologne/commons-civitas_schinesghe_1000.png — 1000 — Poland from the Baltic (Pomerania) to the Carpathians, east limit west of the Bug; no Moravia, no Slovakia
+- cartes/cartotheque/1000/hongrie-pologne/commons-kingdom_of_hungary_1000.png — 1000 — Hungary to the Carpathian crest, Pressburg and the Váh inside, west limit on the Leitha, south limit on the Drava; Transylvania in a lighter green, dependent
+- cartes/cartotheque/1000/hongrie-pologne/mna-comitats-hongrie-vers-1000.jpg — 997–1010 — the most detailed for Hungary: counties and sees from Pozsony, Nyitra and Zemplén to Bács; the land of Gyula (Transylvania, joined in 1003) and the land of Ajtony (between the Maros, the Tisza and the Danube, joined in 1008) hatched apart; Croatian kingdom south-west of the Drava; Kievan Rus beyond the crest
+- cartes/cartotheque/1000/empire-est/boheme-1000-commons.png — 1000 — the duchy of Bohemia with Moravia, as far as the White Carpathians
+- cartes/cartotheque/1000/rus/dvornik-slaves-990.jpg — about 990 — Poland (Poljane, Kujavy, Mazovjane, Slenzane, Visljane, Pomorjane), Czechs, Moravians, Slovaks, Hungary, Pechenegs on the lower Danube, the East Slavic tribes; names only
+- cartes/cartotheque/1000/rus/rus-972-1054-lesson-history.gif — 972 and 1054 — the Rus of 972 with the Viatitches, Volhynians, Oulitches and Tivertses down to the Black Sea; added under Vladimir I: Berestye, Vladimir, Peremyshl, the White Croats, Tmutarakan; Belaya Vezha (Sarkel) Rus; Pechenegs, Volga Bulgars (« Bulgar »), Mordva, Kasogi, Alans, Valakhi
+- cartes/cartotheque/1000/rus/haywood-vikings-p0099.jpg — 912, 972, 1054 — the Rus limits of 972 and 1054 take in Murom, Ryazan and the Viatitches, left out in 912; Pechenegs on the lower Dnieper, Khazars between Don and Caspian (« permanently destroying Khazar power », 971), Tmutorokan
+- cartes/cartotheque/1100/rus/commons-khazarfall1.png — about 1015 — Rus' states (Novgorod, Polotsk, Smolensk, Turov, Kiev, Volyn, Galicia), Tmutorakan, Pecheneg khanates from the Dnieper beyond the Volga, « Khazars ? » on the Caspian shore only, Volga Bulgars, Alans, Kassogs, Oghuz, Kimak and Kipchak khanates
+- cartes/cartotheque/1100/rus/commons-pechenegs_c.1030.bg.png — about 1030 — Pechenegs from the lower Danube to the Don, Crimean steppe included; Alania a State; Kasogi; Khazars and Oghuz as names; Cumans east of the Volga; Tmutarakan Rus; used as a second witness, thirty years late
+- cartes/cartotheque/1000/rus/commons-volga_bulgaria_map.png — 1000 — Volga Bulgaria as a State with its towns (Bulgar, Bilär, Suar), far wider than the 900 shape, up to the Vyatka and the Kama
+- cartes/cartotheque/1000/rus/commons-kievanrus1000.png — 1000 — one coarse shape of the Rus, no detail; not used for a limit
+- /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1000/actuelle-1000/ — the existing 1000 map — its east limit of Poland (west of the Bug, Przemyśl outside) agrees with Poland 992–1025, Shepherd and Civitas Schinesghe: taken for the cut of the Lendians; its north-west limit of Hungary (Nitra outside) is contradicted by Shepherd, Hungary 1000 and the county map: not taken
+
+--- Disagreements between maps
+- The Slavs between the Elbe and the Oder (Obodrites, Lutici, Hevelli) : Shepherd 1926 draws a March of the Billungs and a North March inside the German kingdom ; Gourmaud (« ind. : 982 »), Droysen, Poland 992–1025 and Freeman map 50 leave them outside ; the most detailed is Poland 992–1025 ; drawn here as in 900, independent
+- Bohemia : Gourmaud and the Commons map of Bohemia in 1000 draw it apart from the Empire ; Shepherd 1926, Freeman map 21, Droysen and the 1004 map put it inside ; the most detailed is Droysen ; drawn here as a duchy under the kingdom of Germany
+- Moravia : Kętrzyński puts it in Poland in 1000, with the whole of Slovakia ; Poland 992–1025 makes it Polish only from 1003 ; Shepherd 1926, Freeman and the Commons map of Bohemia give it to Bohemia ; the most detailed is Poland 992–1025 ; drawn here under the duke of Bohemia
+- The land of Nitra (Slovakia) : Kętrzyński says Polish in 1000 ; the existing 1000 map leaves it outside Hungary ; Shepherd 1926, Hungary 1000, the county map and Gourmaud say Hungarian (Poland 992–1025 : Polish only 1003–1018) ; the most detailed is the county map ; drawn here in Hungary
+- Pomerania : Droysen draws it apart, Freeman map 50 in a lighter tone ; Shepherd 1926 (« to Poland »), Kętrzyński, Poland 992–1025 (« do ok. 1005 »), Gourmaud and Civitas Schinesghe put it in Poland ; the most detailed is Poland 992–1025 ; drawn here under Poland
+- The name of the land of Cracow : Shepherd 1926, Freeman and Droysen write « Chrobatia » ; Gourmaud and Dvornik « Vislanes » ; Poland 992–1025 « Małopolska » ; drawn here under its 900 name, Vislanes
+- Transylvania : Shepherd 1926 says in dispute between Hungary and the Pechenegs ; the county map says joined to Hungary only in 1003 ; Gourmaud and the existing 1000 map put it inside Hungary ; Hungary 1000 draws it dependent ; the most detailed is the county map ; drawn here as a principality under Hungary
+- Slavonia : Shepherd 1926 gives its east to Hungary, down to the Sava ; Gourmaud, Hungary 1000, the 1004 map and Freeman map 21 stop Hungary on the Drava ; the most detailed is the county map (Croatian kingdom south-west of the Drava) ; drawn here under Croatia, whole
+- The Tivertsy and the land between Dniester and Prut : Gourmaud, Rus' 972–1054 and Haywood put it in the Rus down to the sea ; Shepherd 1926, Dvornik, the Pechenegs of 1030 and the existing 1000 map give it to the Pechenegs ; Gourmaud adds « Moldaves » ; none is detailed ; drawn here as in 900, an independent tribe
+- The Khazars : McEvedy keeps a Khazar Khanate between Azov and the Caspian in 998 ; Shepherd 1926 draws none ; the steppe of 1015 keeps « Khazars ? » on the Caspian shore only ; Haywood says their power destroyed in 971 ; drawn here as McEvedy, reduced, under its 900 name
+- The Crimean Goths : McEvedy names them apart ; Shepherd 1926 and the Pechenegs of 1030 put the south coast of Crimea in the Byzantine theme of Cherson ; drawn here as in 900, without the Khazar suzerain
+- Volga Bulgaria : the Commons map of 1000 draws it three times wider than the 900 shape ; the existing 1000 map puts it west of the Volga ; Shepherd 1926 and McEvedy only name it ; drawn here with its 900 outline
+
+--- Weak points
+- The limit between Moravia and Hungary (Morava, then the White Carpathians) and the limit of the Eastern march (Morava, Leitha) are placed by hand: the maps agree on Pressburg Hungarian and Vienna German, none is detailed there.
+- The land of Ajtony rests on the county map for its limits (Gourmaud only names it); its outline follows the Maros, the Tisza and the Danube, its east side is by hand. It is drawn independent; Gourmaud puts it inside Hungary.
+- The two marches of Meissen and Lusatia keep the outlines of the Sorbs and the Lusatians of 900; the Milzeni (Bautzen) are not cut out.
+- The cut of the Khazar land (Don, Volga) is by hand from coarse maps; the Crimean steppe and Kerch go to the Pechenegs on two maps only (Pechenegs of 1030, Shepherd 1926 by default), the steppe of 1015 says otherwise.
+- Tmutarakan is a hand-drawn ring over the Taman peninsula, limited by the Khazar ground of 900.
+- The Kipchaks are a name without limits, placed on empty ground east of the Volga; their place is read on three coarse maps.
+- The Burtas given to the Mordvins: no map of 1000 names them, three draw the Mordvins there; it is an absence, not a statement.
+- « Novgorod » and « principauté de Polotsk » are names on the shapes of the Slovenes and the Polochans of 900; Smolensk, Turov, Chernigov and Pereyaslavl (Gourmaud, steppe of 1015) have no shape of 900 to carry them and are not drawn.
+- Not drawn, though two maps show them: Belaya Vezha (Sarkel) as a Rus enclave on the Don (Haywood, Rus' 972–1054) ; the Vlachs north of the Danube (Gourmaud, Rus' 972–1054) ; the Yotvingians apart from the other Balts (Droysen, Freeman, Gourmaud, Poland 992–1025): a name over ground already held, which `BLOB` may not allow.
+- Syrmia and Belgrade, and Bulgaria south of the Danube, are left to the region of the Balkans; `croatie`, `bulgarie` and `empire-byzantin` are named here by their 900 ids.
+- Wikidata: only Q171150 (kingdom of Hungary) is given; the others are `none`.
+- The Alans, the Zikhs and the Crimean Goths lie on the edge of the region of the Orient: if it also writes them, its lines win.
+
+=== ORIENT
+--- Maps looked at
+- cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg (Shepherd) — about 1000 — general: Bulgaria reduced to the west (Vidin, Sofia, Skopje, Ohrid, Kastoria), the east of it Byzantine; Servia apart, with Dioclea and Bosnia; K. of Croatia; themes of Crete, Cyprus, Cilicia, Antioch (Aleppo inside), Lycandos, Sebastea, Seleucia, Mesopotamia; « Dominion of the Hamdanids » in northern Syria; Philippopolis and Thrace Byzantine.
+- cartes/cartotheque/1000/europe/commons-europe_en_1000.png and its tile -tuile-12.png (Gourmaud) — 1000 — general: « khanat des Bulgares » from Sirmium and Belgrade to the Black Sea and down to Thebes, with Epirus and Thessaly; Serbes « (Bulg. : 991, 1018) » and Zeta « (Bulg. : 997, 1018) » enclosed in it; R. de Croatie; Crete « (Byz. : 961, 1204) »; Plovdiv on the limit, Hadrianopolis Byzantine.
+- cartes/cartotheque/1000/europe/mcevedy-medieval-p0048.jpg (McEvedy) — 998 — general, coarse: Byzantine Empire with Antioch, Cilicia, Crete and Cyprus; Fatimid Caliphate over Egypt, Syria and the Hejaz; K. of Georgia; Armenian Ps; Tiflis; E. of Shirvan; Sheddadid Emirate; Buwayhid Emirates (Baghdad, Hamadan, Isfahan); Samanid Emirate; Qarmatians over eastern Arabia.
+- cartes/cartotheque/1000/balkans-byzance/freeman-1903-map35.jpg (Freeman, Bury) — about 1000 — Bulgarian Kingdom in the west only (Belgrade, Rassa, Naissus, Sardica, Skopia, Ochrida, Kastoria, Ioannina); Dorystolon, Peristhlaba and Philippopolis in the Eastern Empire; Servia among the independent Slavs; Croatia; Crete, Cyprus, Antioch, Tarsos Byzantine.
+- cartes/cartotheque/1000/balkans-byzance/commons-first_bulgarian_empire_(976-1018).png (Kandi) — 976–1018, campaigns dated year by year — the most detailed for the Balkans: Bulgaria from Srem and Belgrade to the Black Sea north of the Balkan range (Preslav, Pliska, Silistra retaken by the Byzantines in 1001), Serbia and Raška inside, Trebinje as vassal territory, Epirus inside, Thessaly annexed, Durrës Bulgarian; Plovdiv, Stara Zagora, Nesebar, Serres, Thessalonica Byzantine.
+- cartes/cartotheque/1000/balkans-byzance/commons-bulgaria_samuil_(997-1014)_es_fr.png — 997–1014 — Bulgaria from Srem to Preslavec and Varna, with Vrhbosna, Ras, Ston, Drac, Ohrid; Thessaly (Larissa) as vassal territory; Filipópolis, Anquialo, Salónica Byzantine.
+- cartes/cartotheque/1000/balkans-byzance/dvornik-bulgarie-samuel-976-1014.jpg (Dvornik) — 976–1014 — « Bulgaria » in the west with Sirmium, Belgrade, Rasa, Dioclea, Ochrida, Kastoria, Larissa; « Byzantine Empire » written over Pliska, Preslav, Silistria and Philippopolis.
+- cartes/cartotheque/1000/balkans-byzance/balkans-hupchick-cox-2026-12-09-0002-p-010.png (Hupchick, Cox) — 910–1102 — kingdom of Croatia since Tomislav, with Pannonian Croatia and Bosnia; Belgrade and the Serbs under the Byzantine Empire (the state of after 1018); Hum, Zeta.
+- cartes/cartotheque/1000/anatolie/commons-caucasus_1000_map_hu.png (Szajci) — 1000 — the most detailed for the Caucasus: Egrisi-Abkhazia and Kartli as one Georgia, Tao-Klarjeti down to the north of Lake Van, a small emirate of Tiflis, Kakheti-Hereti as one, Armenia with Syunik, Artsakh, Vaspurakan and Taron marked as its feudal lands, Aran (Ganja), Shirvan, Derbent, the Rawadids, the Marwanids west of Lake Van.
+- cartes/cartotheque/1000/anatolie/themes-byzantins-xe-siecle-grec.jpg — 10th century — the themes: Seleukeia, Sebasteia, Lykandos, Mesopotamia added to those of 900; no Cilicia, no Antioch (state of before 965).
+- cartes/cartotheque/1000/anatolie/haldon-byzance-p0163.jpg (Haldon) — 1000–1460, composite — names only (Abkhazia, Iberia, Kakhetia, Shaddadid Arran, Shirwan); no limit usable for 1000.
+- cartes/cartotheque/1000/levant/syrie-guerre-fatimide-byzantine-991-998-commons.png — 991–998 — the most detailed for Syria: Byzantine Antioch, Hamdanid emirate (Aleppo, Manbij, Apamea, Shaizar, to the Euphrates), Uqaylid state east of the Euphrates (Raqqa), Fatimids from Tartus, Tripoli and Damascus to Egypt; Cyprus Byzantine.
+- cartes/cartotheque/1000/moyen-orient/ruthven-islam-p0042.jpg (Ruthven, Nanji) — late 10th century — soft-edged: Byzantine Empire, Fatimid Egypt with the Hejaz, Hamdanid Aleppo and Mosul, Buyid Iraq, Daylam, Ahwaz and Fars, Samanid Khurasan.
+- cartes/cartotheque/1000/moyen-orient/poole-1902-map78.jpg (Poole) — about 970 (the names in red are of 1070) — Buwaihids over Iraq, Jibal, Ahwaz, Fars, Kirman and the coast of Oman; Samanids over Khurasan; Ziyarids over Tabaristan and Gurgan; Hamdanids over the Jazira, Mosul and northern Syria; Sallarids in Adharbaijan; Sheddadids in Arran; Shirwan; Gaffarids at Tiflis; Bagratids; Fatimids over Egypt, Syria and the Hejaz; Karmathians; Mukran uncoloured.
+- cartes/cartotheque/1000/moyen-orient/spruner-menke-1880-k82.jpg (Spruner, Menke) — 945–1055, main map of about 969 — Reich der Bujiden, der Samaniden, der Zijariden, der Hamdaniden, der Karmaten (with Jemama), Fatimids replacing the Ikhshidids in 969; the inset of 1021–1055 shows the Byzantine East with Antioch.
+
+--- Disagreements between maps
+- Eastern Bulgaria (Preslav, Pliska, Silistra, Varna, between the Danube and the Balkan range) : Shepherd, Freeman and Dvornik say Byzantine about 1000 ; Gourmaud, the Samuel map of 997–1014 and the existing map of 1000 say Bulgarian ; the most detailed is Kandi, which keeps it Bulgarian and dates its reconquest by the Byzantines 1001 ; drawn here as Bulgarian, as in 900.
+- Dyrrachium : Kandi, the Samuel map and Dvornik say Bulgarian (Kandi : until 1005) ; Shepherd, Freeman and Gourmaud say Byzantine ; the most detailed is Kandi ; drawn here as in 900, a Byzantine theme.
+- The Serbs, Dioclea, Travunia, Zachlumia : Shepherd and Freeman say an independent Servia ; Kandi, the Samuel map, Gourmaud and Dvornik put them under Bulgaria ; the most detailed is Kandi (Serbia inside, the coast as vassal) ; drawn here as vassals of Bulgaria, with their shapes of 900.
+- Bosnia : Shepherd and Freeman say part of Servia ; Kandi and the Samuel map say Bulgaria ; Hupchick says Croatia ; none is detailed there ; drawn here as in 900, less the land of Belgrade.
+- Thessaly : Kandi, the Samuel map (as vassal), Gourmaud (down to Thebes) and Dvornik say Bulgarian ; Shepherd and Freeman say Byzantine ; the most detailed is Kandi ; drawn here as Bulgarian down to the Othrys, the coast left to the theme of Hellas.
+- The west of the theme of Thessalonica (Veria, Servia, Vodena) : Kandi says annexed by Samuel ; the existing map of 1000 gives Veria to Bulgaria ; Shepherd, Freeman and Dvornik say Byzantine ; drawn here as in 900.
+- Aleppo : Shepherd and the existing map of 1000 put it inside the Byzantine theme of Antioch ; the map of the war of 991–998, Poole and Ruthven give it to the Hamdanids ; the most detailed is the map of 991–998 ; drawn here as Hamdanid.
+- Laodicea and the coast south of Antioch : Shepherd and McEvedy say Byzantine ; the existing map of 1000 says Fatimid ; the map of 991–998 is not legible there ; drawn here as Byzantine down to Jabala.
+- Khurasan : McEvedy (998), Poole, Spruner-Menke and Ruthven (late 10th century) say Samanid ; Ruthven's map of the early 11th century and Spruner-Menke's inset of 1002–1003 say Ghaznavid ; drawn here as Samanid.
+- Adharbaijan : the Caucasus map of 1000 says Rawadid ; Poole (about 970) says Sallarid ; drawn here under the name of the map dated 1000.
+- Georgia : the Caucasus map and McEvedy say one Georgia (Abkhazia with Kartli) ; Haldon keeps the names Abkhazia and Iberia ; drawn here as the kingdom of Abkhazia grown by Kartli, the Iberians (Tao) kept apart.
+- Oman : Poole and Spruner-Menke colour its coast Buyid ; McEvedy does not ; drawn here as in 900.
+
+--- Weak points
+- `califat-fatimide` is also created by the region sud-ouest, with the same line : keep one `NEWSHEET` only.
+- The cut of northern Thrace follows the crest of the Balkan by hand ; its western end (Ihtiman, 23.95 E) and the share between `macedoine` and `thrace` (25.60 E) are mine. Shepherd names there a « theme of Philippopolis » that is not created.
+- Belgrade : a rectangle cut out of `slaves-de-bosnie` east of 19.90 E, by hand.
+- Epirus is cut at 39.20 N (the gulf of Arta) and Thessaly along the Othrys and the Pindus, by hand.
+- The remainder of the Thughur (Marash, Melitene, Tephrike) goes whole to `lykandos` ; Shepherd and the Greek map also show a theme of Mesopotamia on the upper Euphrates, not drawn. The limit between `cilicie` and `lykandos` follows the Taurus and the Amanus by hand.
+- `seleucie` and `sebastee` are rectangles limited by their source theme : their inner limits are not read on a map.
+- `antioche` : its eastern limit (east of Artah, west of Aleppo) is read on the map of 991–998 only and placed by hand ; the name « duché d’Antioche » is mine (Shepherd writes « theme »).
+- The Hamdanid emirate takes the whole of `awasim` and `himsaya` : Homs and Hama rest on the map of 991–998 and the existing map of 1000 ; the north of `awasim` (Zeugma, Doliche) is Byzantine on Shepherd and is not cut.
+- The Fatimid coast (Tartus, Tripoli) is attached to `damas`, along the crest of the coastal range, by hand.
+- The Marwanids : the limit inside the Jazira (north of Mardin and of the Tur Abdin) is by hand ; the west shore of Lake Van rests on the Caucasus map only. Edessa, Harran and Raqqa stay in `djezireh` under the Uqaylids ; the Numayrid map (990–1081) shows them apart only at its height, in 1061.
+- `kaysites` given to `iberie` rests on the Caucasus map only ; Manzikert, north of Lake Van, stays in `vaspourakan` although the same map puts it under Tao.
+- Kartli is cut out of `tiflis` by hand, north of the Kura and west of Tiflis.
+- Kakheti and Hereti are one territory on the Caucasus map only : left as two. Durdzuketi, Lekia and Maskat appear on that map only : not drawn. Taron is left under Armenia : no map read shows clearly who holds it in 1000.
+- Yemen : no map of about 1000 shows it otherwise than Poole's inset of 970 (Yafurids, Zabid) ; left as in 900, though its suzerain of 900, `califat-abbasside`, is removed here : it becomes sovereign by default.
+- Removing `califat-abbasside` is my reading of four maps that draw the Buyids and no caliphate ; the Buyid emirates are not divided (McEvedy names Baghdad, Hamadan and Isfahan).
+- The Kurds of Shahrazur (Poole, about 970) and the Saffarids of Sistan (outside the frame) are not drawn.
+
+=== ZZ-RACCORDS
+--- Weak points
+- the coast between Tripoli and Latakia is shared at 35.25° N by default.
+- the piece of the Slavs of Bosnia cut off by the limits (17.15° E, 43.77° N) is given to the neighbour of its longest border, the Bulgarian empire: no map looked at.
+- the land between the eastern Carpathians and the Siret (26.3° E, 46.7° N) is left to nobody: no map looked at.
+
+
+Les limites de terre restées droites sur plus de 25 km après la synthèse des cartes ont été adoucies le long du relief (assouplir.py), leurs deux bouts inchangés : un adoucissement, pas une source.
