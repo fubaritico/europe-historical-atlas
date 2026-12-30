@@ -29,6 +29,8 @@ class Flow(unittest.TestCase):
         flow.WORK = self.work
         self.prompts = []
         flow.agent = lambda prompt, log: self.prompts.append(prompt) or 0
+        self.prepared = []
+        flow.prepare = lambda state: self.prepared.append(state['year'])
 
     def script(self, box, body):
         with open(f'{flow.folder(900)}/{box}.sh', 'w', encoding='utf-8') as f:
@@ -63,6 +65,54 @@ class Flow(unittest.TestCase):
         self.assertEqual([run('chercher', '900')[1].get('round') for _ in range(3)], [1, 2, None])
         self.assertEqual(flow.load(900)['given_up'], ['maghreb'])
         self.assertEqual(len(self.prompts), 2)
+
+    def test_the_tree_puts_each_territory_under_its_suzerain_and_the_counties_on_one_line(self):
+        sheets = [
+            {'id': 'empire', 'name': 'Empire', 'rank': 'empire', 'suzerain': None},
+            {'id': 'neustrie', 'name': 'Neustrie', 'rank': 'province', 'suzerain': 'empire', 'status': 'tributary'},
+            {'id': 'maine', 'name': 'Maine', 'rank': 'county', 'suzerain': 'neustrie'},
+        ]
+        tree = flow.tree_of(sheets, {'neustrie', 'maine'})
+        self.assertEqual(
+            tree,
+            [
+                'empire | Empire | empire | (no shape)',
+                '  neustrie | Neustrie | province | tributary',
+                '    counties: maine',
+            ],
+        )
+
+    def test_the_list_of_maps_puts_the_nearest_date_first_in_each_zone(self):
+        rows = [
+            {
+                'fichier': 'cartotheque/a.jpg',
+                'zone': 'europe',
+                'debut': '500',
+                'fin': '1500',
+                'auteur': 'A',
+                'titre': 'long',
+            },
+            {
+                'fichier': 'cartotheque/b.jpg',
+                'zone': 'europe',
+                'debut': '900',
+                'fin': '900',
+                'auteur': 'B',
+                'titre': 'exact',
+            },
+            {
+                'fichier': 'cartotheque/c.jpg',
+                'zone': 'europe',
+                'debut': '1200',
+                'fin': '1250',
+                'auteur': 'C',
+                'titre': 'late',
+            },
+        ]
+        lines = flow.maps_of(rows, 900)
+        self.assertEqual(lines[0], '## europe')
+        self.assertEqual([line.split(' | ')[4] for line in lines[1:3]], ['exact', 'long'])
+        self.assertFalse(any('late' in line for line in lines))
 
     # managed errors
     def test_a_failed_check_sends_the_pass_back_twice_then_no_more(self):

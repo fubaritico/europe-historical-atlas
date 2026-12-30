@@ -53,7 +53,7 @@ copy of the nearest map, changed only where the maps of the year show a change, 
 | --- | --- |
 | `scripts/flow.py <box> <year>` | one box; prints `{"ok": …}`; the pass's state is `draw-from-plate/<year>/organigramme/etat.json` |
 | `scripts/count_maps.py <year>` | boxes 2 and 3: the maps a region, and the gate (two general maps by different authors, one a region) |
-| `assets/synthesis-regions.json` | box 5: the five regions, one agent each; their brief is `draw-from-plate/<year>/synthese/CONSIGNE.md` |
+| `assets/synthesis-regions.json`, `assets/synthesis-brief.md` | box 5: the five regions, one agent each, and the brief they follow; `flow.py synthese` prepares `draw-from-plate/<year>/` (the starting map, its tree, the list of maps, `synthese/CONSIGNE.md`) |
 | `scripts/apply_synthesis.py` | box 6: the regions' actions → `trace.txt` and `fiches.json` for the year's `dess.py`, then the registry completed |
 | `scripts/build_workflow.py` | writes `assets/map-flowchart.n8n.json` — generated, never edited by hand |
 

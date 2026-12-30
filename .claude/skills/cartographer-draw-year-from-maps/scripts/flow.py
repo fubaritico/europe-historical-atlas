@@ -14,6 +14,7 @@ that draw a map are that map's, kept with it on the disk.
 import csv
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -23,6 +24,8 @@ import count_maps  # noqa: E402
 from places import ARCHIVE, REPO  # noqa: E402
 
 WORK = f'{ARCHIVE}/workspaces/draw-from-plate'
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+YEARS = f'{REPO}/packages/atlas/public/years'
 REGIONS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'synthesis-regions.json')
 # A gate that sends the pass back may do so this many times; then the pass goes on, and says what it gave up on.
 MAX_ROUNDS = 2
@@ -112,8 +115,89 @@ def chercher(state, _):
     return {'ok': code == 0, 'searched': missing, 'round': state['rounds']['chercher']}
 
 
+def tree_of(sheets, drawn):
+    """The territories of a map as an indented tree, `id | name | rank | status`, each under its suzerain; the smallest
+    ones (counties) on one line under their division."""
+    under = {}
+    for sheet in sheets:
+        under.setdefault(sheet.get('suzerain'), []).append(sheet)
+    lines = []
+
+    def write(sheet, depth):
+        parts = [sheet['id'], sheet['name'], sheet['rank']] + ([sheet['status']] if sheet.get('status') else [])
+        lines.append('  ' * depth + ' | '.join(parts) + ('' if sheet['id'] in drawn else ' | (no shape)'))
+        below = under.get(sheet['id'], [])
+        counties = [vassal['id'] for vassal in below if vassal['rank'] == 'county']
+        if counties:
+            lines.append('  ' * (depth + 1) + 'counties: ' + ', '.join(counties))
+        for vassal in below:
+            if vassal['rank'] != 'county':
+                write(vassal, depth + 1)
+
+    for sheet in under.get(None, []):
+        write(sheet, 0)
+    return lines
+
+
+def maps_of(rows, year):
+    """The maps that show a year, by zone, the nearest date first: `dates | level | size | author | title | path`."""
+    lines = []
+    for zone in (count_maps.GENERAL, *count_maps.REGIONS):
+        found = [row for row in rows if row.get('zone') == zone and count_maps.shows(row, year, 30)]
+        found.sort(
+            key=lambda row: abs((int(row['debut']) + int(row['fin'])) / 2 - year)
+            + (int(row['fin']) - int(row['debut'])) / 4
+        )
+        lines.append(f'## {zone}')
+        for row in found:
+            size = f'{row.get("largeur", "?")}x{row.get("hauteur", "?")}'
+            cells = [f'{row["debut"]}-{row["fin"]}', row.get('niveau', ''), size, (row.get('auteur') or '')[:30]]
+            lines.append(' | '.join([*cells, (row.get('titre') or '')[:90], 'cartes/' + row['fichier']]))
+    return lines
+
+
+def prepare(state):
+    """What the agents of the synthesis read, made once: the starting map, its tree, the list of maps, the brief."""
+    year, start = state['year'], state['from']
+    work = f'{WORK}/{year}'
+    out, before = f'{work}/synthese', f'{work}/avant-{start}'
+    if os.path.exists(f'{out}/CONSIGNE.md'):
+        return  # prepared at an earlier pass: the agents of every region read the same brief and the same map
+    os.makedirs(out, exist_ok=True)
+    if not os.path.exists(before):
+        shutil.copytree(f'{YEARS}/{start}', before)
+    existing = ''
+    if os.path.exists(f'{YEARS}/{year}/territories.json') and not os.path.exists(f'{work}/actuelle-{year}'):
+        shutil.copytree(f'{YEARS}/{year}', f'{work}/actuelle-{year}')
+    if os.path.exists(f'{work}/actuelle-{year}'):
+        existing = (
+            f'- `{work}/actuelle-{year}/` — **a map of {year} that already exists**, in the same format, coarser '
+            'than the starting map (few territories, no divisions). Where the maps you look at confirm one of its '
+            'outlines, take the ring of your `CUT` or `NEW` from its points rather than placing it by hand, and say '
+            'so.\n'
+        )
+    with open(f'{before}/registry.json', encoding='utf-8') as f:
+        sheets = json.load(f)['territories']
+    with open(f'{before}/territories.json', encoding='utf-8') as f:
+        drawn = {claim['territory'] for claim in json.load(f)['claims']}
+    with open(f'{work}/arbre-de-{start}.txt', 'w', encoding='utf-8') as f:
+        f.write('\n'.join(tree_of(sheets, drawn)) + '\n')
+    with open(count_maps.REGISTER, encoding='utf-8', newline='') as f:
+        rows = [row for row in csv.DictReader(f, delimiter='\t') if row['fichier'].startswith('cartotheque/')]
+    with open(f'{work}/cartes-de-{year}.md', 'w', encoding='utf-8') as f:
+        f.write('\n'.join(maps_of(rows, year)) + '\n')
+    with open(f'{ASSETS}/synthesis-brief.md', encoding='utf-8') as f:
+        brief = f.read()
+    places = {'{work}': work, '{disk}': ARCHIVE, '{year}': str(year), '{from}': str(start), '{existing}': existing}
+    for mark, value in places.items():
+        brief = brief.replace(mark, value)
+    with open(f'{out}/CONSIGNE.md', 'w', encoding='utf-8') as f:
+        f.write(brief)
+
+
 def synthese(state, _):
     """Box 5: one agent a region reads the maps and writes the changes from the starting map; done regions are kept."""
+    prepare(state)
     with open(REGIONS_FILE, encoding='utf-8') as f:
         regions = json.load(f)
     year, out = state['year'], f'{WORK}/{state["year"]}/synthese'
