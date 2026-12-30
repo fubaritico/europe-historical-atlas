@@ -8654,6 +8654,7 @@
     {
       "id": "county-of-perigord",
       "name": "comté de Périgord",
+      "shortName": "Périgordo",
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
@@ -8661,8 +8662,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q1947408",
-      "territory": 2732,
-      "showName": false
+      "territory": 2732
     },
     {
       "id": "comte-de-tonnerre",
