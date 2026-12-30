@@ -18,8 +18,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | afar | 0 | whole | none | capitals | none | everywhere | **under** |
 | second | 0.45 | watermark 40 % | direct | capitals, large cities | capitals | everywhere | over |
-| third | 0.65 | watermark 25 % | all | every city | every city | 1.5 × | over |
-| closest | 0.8 | watermark 25 % | all | every city | every city | 1.45 × → 1.25 × | over |
+| third | 0.65 | watermark 40 % | two ranks | every city | every city | 1.5 × | over |
+| closest | 0.8 | watermark 40 % | all | every city | every city | 1.45 × → 1.25 × | over |
 
 > **Adding, removing or inserting a level is a row** (the dev, 31/10: *"we can afford to add some, remove some, or slip one in between two existing stops"*), never a layer's code. The stops' zooms and every value
 > are defaults, tuned on sight. The reach is in [s06](s06-the-cities.md).
@@ -45,21 +45,25 @@ Scenario: crossing the second stop, everything changes together
 ```
 
 ```gherkin
-Scenario: the third stop brings every vassal and every city
+Scenario: the third stop brings the vassals' own vassals and every city
   Given the second level shown
   When I zoom in past 0.65
-  Then the countries' names fade to 25 %
-  And every level of vassals comes in
+  Then the countries' names keep their watermark, 40 % of their opacity
+  And the second rank of vassals comes in, each whole: in 1500 Bohemia is one piece, under its name
   And every city comes in, its point and its name, within the names' reach
 ```
 
 ```gherkin
-Scenario: the closest stop only tightens the reach
+Scenario: the closest stop brings the deeper vassals and tightens the reach
   Given the third level shown
   When I zoom in past 0.8
-  Then nothing comes or goes at the stop itself
+  Then the third rank of vassals and every deeper one come in: in 1500 Moravia, the Lusatias and Silesia part from Bohemia
+  And when I zoom back out past the stop, they melt into Bohemia again
   And as I go on closing in, the names' reach tightens, progressively, from 1.45 to 1.25 times the camera's distance
 ```
+
+> **One rank of vassals a stop** (ATLAS-838, 2026-12-30): before, the third stop opened every rank at once, and Bohemia
+> came in already parted from its own vassals.
 
 > **The one value that follows the zoom** (the dev, 31/10: *"they shrink further as we get closer to the highest zoom level"*). Everything else in the table changes only at a stop.
 

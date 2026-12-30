@@ -306,7 +306,9 @@ Scenario: the names follow the levels
   Then the realms' names cross-fade into the names of the level: each direct vassal named in its own land
   And every name goes to its watermark, 40 %
   When I cross into the third level
-  Then the deeper vassals are named, and the names go to 25 %
+  Then the vassals' own vassals are named, and the names keep their watermark
+  When I cross into the closest level
+  Then every deeper vassal is named
 ```
 
 > **One level in at a time, crossing over**, never a jump (the dev, 27/10: *"everything appears in a fade, everything refreshes in a fade"*). The watermark leaves room for the cities over the names (A11Y-001, his choice).

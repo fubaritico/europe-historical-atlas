@@ -26,7 +26,7 @@
   its split level and fades in at it.
 - ~~**Zoom → L**, continuous, from dev-panel thresholds like the rivers' (`revealStart`, `revealEnd`, `fade`):
   level 1 reveals at `revealStart`, the deepest at `revealEnd`.~~ — *struck 2026-11-01: since 31/10 the levels of detail
-  choose L — none afar, the direct vassals from 0.45, every level from 0.65 — in a fade in time, never with the zoom
+  choose L — none afar, the direct vassals from 0.45, their own from 0.65, every deeper one from 0.8 (ATLAS-838, 2026-12-30; every level from 0.65 before) — in a fade in time, never with the zoom
   (`detail-levels.md`, `scenarii/s04-levels-of-detail.md`).*
 
 ## Steps

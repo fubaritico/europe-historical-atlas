@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { tierLevels } from '@europe-historical-atlas/core/pipeline/imageTiles'
+
 import { DETAIL_HYSTERESIS, DETAIL_LEVELS, levelAt, nameReachAt } from './detailLevels'
 import {
   DETAIL_FADE_SECONDS,
@@ -20,6 +22,15 @@ function entry(index: number): DetailLevel {
   const level = DETAIL_LEVELS[index]
   if (level === undefined) throw new Error(`no level ${String(index)}`)
   return level
+}
+
+/**
+ * The ranks of vassals each level shows, furthest first.
+ * @param deepest - the year's deepest rank
+ * @returns one count a level
+ */
+function ranksShown(deepest: number): number[] {
+  return DETAIL_LEVELS.map((level) => viewOf(level, deepest, true).vassals)
 }
 
 describe('levelAt', () => {
@@ -104,12 +115,27 @@ describe('viewOf', () => {
     })
   })
 
-  it('shows close the names at 40 %, every vassal and every city with its name', () => {
+  it('shows at the third level the names at 40 %, two ranks of vassals and every city with its name', () => {
     expect(viewOf(entry(2), 2, true)).toMatchObject({
       watermark: expect.closeTo(0.4) as number,
       vassals: 2,
       cityNames: { capital: 1, 'large-city': 1, city: 1 },
     })
+  })
+
+  // ATLAS-838: Bohemia, a vassal's vassal in 1500, is seen whole before Moravia, the Lusatias and Silesia part it.
+  it('opens one rank of vassals a stop, the third and deeper at the closest only', () => {
+    expect(ranksShown(3)).toEqual([0, 1, 2, 3])
+    expect(ranksShown(5)).toEqual([0, 1, 2, 5])
+  })
+
+  // The bands baked in a stop's image tiles are those of its rank: a stop showing another would wear the wrong bands.
+  it('shows at each stop the rank its image tiles are baked for', () => {
+    expect(ranksShown(3)).toEqual(DETAIL_LEVELS.map((_level, tier) => tierLevels(tier, 4).level))
+  })
+
+  it('never goes past the year’s deepest rank', () => {
+    expect(ranksShown(1)).toEqual([0, 1, 1, 1])
   })
 
   it('raises the territory’s banner from level 2 on, the last two levels only', () => {
@@ -215,6 +241,20 @@ describe('createDetailState', () => {
 
     expect(mid.cityNames.city).toBeCloseTo(0.5, 1)
     expect(end.cityNames.city).toBe(1)
+  })
+
+  // Review QUAL-001 of 2026-12-30: at the year's depth a fade, one rank of a year of three came in three times too fast.
+  it.each([
+    ['one rank', 0.7, 0.9, 2.5],
+    ['three ranks', 0, 0.9, 1.5],
+    ['one rank, going back out', 0.9, 0.7, 2.5],
+  ])('takes the time of the fade for %s of vassals', (_ranks, from, to, halfway) => {
+    const state = createDetailState()
+    state.frame(from, 0, 3, true, 100)
+    const frames = Math.round((DETAIL_FADE_SECONDS / 2) * 100)
+    let vassals = 0
+    for (let i = 1; i <= frames; i++) vassals = state.frame(to, i / 100, 3, true, 100).vassals
+    expect(vassals).toBeCloseTo(halfway)
   })
 
   // ATLAS-304, review QUAL-001: the map draws only when something changes, so a frame may follow a rest of seconds.

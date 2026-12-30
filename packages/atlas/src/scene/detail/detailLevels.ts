@@ -7,8 +7,8 @@
 
 import type { CityImportance } from '@europe-historical-atlas/core/data/cityImportance'
 
-/** How deep the vassals a level shows go. */
-export type VassalDepth = 'none' | 'direct' | 'all'
+/** Every rank of vassals, however deep the year's homage goes. */
+const ALL_VASSALS = Number.POSITIVE_INFINITY
 
 /** One stop of the pyramid: where it starts, and what it shows. */
 export interface DetailLevel {
@@ -16,8 +16,11 @@ export interface DetailLevel {
   readonly from: number
   /** The share of their opacity the countries' names keep: `1` whole, less as a watermark. */
   readonly watermark: number
-  /** The vassals shown. */
-  readonly vassals: VassalDepth
+  /**
+   * How many ranks of vassals show: `0` none, `1` the direct vassals, `2` theirs too — each stop opens one rank, so a
+   * territory is seen whole before its own vassals part it (ATLAS-838: Bohemia, then Moravia, the Lusatias and Silesia).
+   */
+  readonly vassals: number
   /** The orders of cities whose point shows. */
   readonly cityPoints: readonly CityImportance[]
   /** The orders of cities whose name shows. */
@@ -83,16 +86,16 @@ function namesOnScreen(opacity: number): number {
 /**
  * The pyramid, furthest first (the dev, 2026-10-31): afar, the countries and the capitals' points, the names at 75 % on
  * screen; then the names at 30 %, the direct vassals, the capitals' names and the large cities' points — **a city enters
- * by its point, its name a level later**, and the borders take their close-up look; then every vassal and every city with its name, near enough to the camera, the names still at 30 % (the
+ * by its point, its name a level later**, and the borders take their close-up look; then the vassals' own vassals and every city with its name, near enough to the camera, the names still at 30 % (the
  * dev, 2026-11-09 — about 19 % before);
- * closest, the same with a reach that tightens as the zoom closes in. The stops' zooms and the reaches are tuned on
+ * closest, every deeper vassal (ATLAS-838), and a reach that tightens as the zoom closes in. The stops' zooms and the reaches are tuned on
  * sight; their history is in the plan.
  */
 export const DETAIL_LEVELS: readonly DetailLevel[] = [
   {
     from: 0,
     watermark: namesOnScreen(0.75),
-    vassals: 'none',
+    vassals: 0,
     cityPoints: ['capital'],
     cityNames: [],
     nameReach: EVERYWHERE,
@@ -103,7 +106,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
   {
     from: 0.45,
     watermark: namesOnScreen(0.3),
-    vassals: 'direct',
+    vassals: 1,
     cityPoints: ['capital', 'large-city'],
     cityNames: ['capital'],
     nameReach: EVERYWHERE,
@@ -114,7 +117,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
   {
     from: 0.65,
     watermark: namesOnScreen(0.3),
-    vassals: 'all',
+    vassals: 2,
     cityPoints: ALL_CITIES,
     cityNames: ALL_CITIES,
     nameReach: [1.5, 1.5],
@@ -125,7 +128,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
   {
     from: 0.8,
     watermark: namesOnScreen(0.3),
-    vassals: 'all',
+    vassals: ALL_VASSALS,
     cityPoints: ALL_CITIES,
     cityNames: ALL_CITIES,
     nameReach: [1.45, 1.25],

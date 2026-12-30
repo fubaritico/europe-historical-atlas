@@ -1054,9 +1054,9 @@ describe('createMapLayers', () => {
       expect(fill.material.uniforms.detail.value).toBe(1)
     })
 
-    // Three tint levels: the direct vassals at the second level of detail, the deeper ones at the third, each change
+    // Three tint levels: the direct vassals at the second level of detail, theirs at the third, each change
     // faded in time — never with the zoom (`files/plans/atlas/detail-levels.md`).
-    it('shows the direct vassals at the second level and every level at the third, faded in time', () => {
+    it('shows the direct vassals at the second level and two ranks at the third, faded in time', () => {
       const { scene, sources, layers } = build()
       sources.regionSet = AUTHORED
       sources.homageDepth = 2

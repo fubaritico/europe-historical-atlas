@@ -33,7 +33,7 @@ function fadeGap(seconds: number): number {
 export interface DetailView {
   /** The share of their opacity the countries' names keep. */
   watermark: number
-  /** The homage shown, in levels: `0` none, `1` the direct vassals, the year's deepest level for all. */
+  /** The homage shown, in levels: `0` none, `1` the direct vassals, up to the year's deepest level. */
   vassals: number
   /** Each order's points, `0` to `1`. */
   cityPoints: Record<CityImportance, number>
@@ -65,9 +65,7 @@ const share = (orders: readonly CityImportance[]): Record<CityImportance, number
  */
 export function viewOf(level: DetailLevel, deepest: number, vassalsByLevel: boolean): DetailView {
   const depth = Math.max(0, deepest)
-  const vassals = !vassalsByLevel
-    ? depth
-    : { none: 0, direct: Math.min(1, depth), all: depth }[level.vassals]
+  const vassals = vassalsByLevel ? Math.min(level.vassals, depth) : depth
   return {
     watermark: level.watermark,
     vassals,
@@ -97,14 +95,14 @@ function toward(value: number, target: number, step: number): number {
  * @param current - the view shown
  * @param target - the level's view
  * @param seconds - the time since the last frame
- * @param deepest - the year's deepest level of homage: the vassals' range
+ * @param ranks - how many ranks of vassals this change opens or closes: the vassals' range, one at least
  * @returns the view to show
  */
 export function fadeView(
   current: DetailView,
   target: DetailView,
   seconds: number,
-  deepest: number
+  ranks: number
 ): DetailView {
   const step = Math.max(0, seconds) / DETAIL_FADE_SECONDS
   const each = (
@@ -117,7 +115,7 @@ export function fadeView(
   const reachShare = toward(current.reachShare, target.reachShare, step)
   return {
     watermark: toward(current.watermark, target.watermark, step),
-    vassals: toward(current.vassals, target.vassals, step * Math.max(1, deepest)),
+    vassals: toward(current.vassals, target.vassals, step * Math.max(1, ranks)),
     cityPoints: each(current.cityPoints, target.cityPoints),
     cityNames: each(current.cityNames, target.cityNames),
     // The reach is the zoom's, progressive within a level: it takes the target's at once. A level with none is entered in
@@ -170,6 +168,8 @@ export function createDetailState(levels: readonly DetailLevel[] = DETAIL_LEVELS
   let level = 0
   let view: DetailView | null = null
   let last = 0
+  // The ranks of vassals the change under way covers, held while it lasts: one rank or three take the fade's time.
+  let ranks: { target: number; span: number } | null = null
   // The dashes' scale and the level it was taken at: `null` before the first frame.
   let dashes: { level: number; scale: number } | null = null
   return {
@@ -182,7 +182,12 @@ export function createDetailState(levels: readonly DetailLevel[] = DETAIL_LEVELS
         ...viewOf(entry, deepest, vassalsByLevel),
         nameReach: nameReachAt(levels, level, zoom),
       }
-      view = view === null ? target : fadeView(view, target, fadeGap(seconds - last), deepest)
+      if (ranks?.target !== target.vassals)
+        ranks = {
+          target: target.vassals,
+          span: Math.abs(target.vassals - (view?.vassals ?? target.vassals)),
+        }
+      view = view === null ? target : fadeView(view, target, fadeGap(seconds - last), ranks.span)
       last = seconds
       return { ...view, dashPixelsPerUnit: dashes.scale }
     },
