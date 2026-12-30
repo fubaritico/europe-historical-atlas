@@ -273,7 +273,7 @@ export interface FeatherSignature {
   colour: string
   /**
    * How its limit is drawn — a confederation's band, an outlined tribe's rim (CARTO-439) or a tribe's margin (CARTO-447):
-   * a change of rank repaints it.
+   * a change of style, or of the rank that gives it, repaints it.
    */
   mode: string
   /**
@@ -340,26 +340,26 @@ export interface TribeFeatherPlan {
 }
 
 /**
- * What a people's raster is signed with for its look: its style when its rank gives it one of its own — an outlined
+ * What a people's raster is signed with for its look: its style when it has one of its own — an outlined
  * tribe, a tribe, a distant country, two of which share a feather mode — else the ground's feather mode, a
  * confederation's band or the fade the ground is set to.
- * @param tribe - the people, its rank at least
+ * @param tribe - the people, its rank and its style
  * @param own - the ground it is drawn on
  * @returns the look's name
  */
-function signedLook(tribe: Pick<YearPolity, 'rank'>, own: FeatherGround): string {
+function signedLook(tribe: Pick<YearPolity, 'rank' | 'style'>, own: FeatherGround): string {
   const style = tribeStyleOf(tribe)
   return style === null || style === 'band' ? own.feather.mode : style
 }
 
 /**
- * The ground a people is drawn on, its look its rank's: an outlined tribe by its rim (CARTO-439), a tribe by its margin
+ * The ground a people is drawn on, its look its style's: an outlined tribe by its rim (CARTO-439), a tribe by its margin
  * and a distant country by its wider rim (CARTO-447), tribe 4 by its wide band, a confederation by the ground's own feather, the band.
- * @param tribe - the people, its rank at least
+ * @param tribe - the people, its rank and its style
  * @param ground - the backdrop's frame, the fade and the land mask
  * @returns the ground, its feather the people's
  */
-function groundOf(tribe: Pick<YearPolity, 'rank'>, ground: FeatherGround): FeatherGround {
+function groundOf(tribe: Pick<YearPolity, 'rank' | 'style'>, ground: FeatherGround): FeatherGround {
   const style = tribeStyleOf(tribe)
   if (style === 'outlined') return { ...ground, feather: TRIBE_OUTLINED_FEATHER }
   if (style === 'margin') return { ...ground, feather: TRIBE_MARGIN_FEATHER }

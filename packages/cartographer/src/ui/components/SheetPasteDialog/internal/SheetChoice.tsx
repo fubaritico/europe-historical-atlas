@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { SHEET_FIELDS } from '@europe-historical-atlas/core/editor/pasteSheet'
 
+import { POLITY_MESSAGES } from '../../../../i18n/polity'
 import { autofocusOnOpen } from '../../../hooks/autofocusOnOpen'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
@@ -47,6 +48,7 @@ export function SheetChoice({ from, name, map, lines, onPaste, onCancel }: Sheet
   // Context
   const t = useTranslation(SHEET_PASTE_MESSAGES)
   const field = useTranslation(POLITY_FORM_MESSAGES)
+  const polity = useTranslation(POLITY_MESSAGES)
   const action = useTranslation(ACTION_MESSAGES)
 
   // State
@@ -81,7 +83,7 @@ export function SheetChoice({ from, name, map, lines, onPaste, onCancel }: Sheet
       <Card.Header>{t('title', { from, name })}</Card.Header>
       <Card.Body>
         <p className="short-dialogue__text">{t('intro', { map, name })}</p>
-        {sheetTable(lines, ticked, (each) => field(each), handleToggle, t)}
+        {sheetTable(lines, ticked, (each) => field(each), handleToggle, t, polity)}
       </Card.Body>
       <Card.Footer align="end">
         <Button type="button" variant="secondary" onClick={onCancel}>

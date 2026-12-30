@@ -10,6 +10,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * Its messages, and the values they take:
  * - `rankName` — A rank's name; `rank` is the stored value.
  * - `statusName` — A standing's name; `status` is the stored value.
+ * - `styleName` — A style's name on the map (CARTO-841); `style` is one of core's `POLITY_STYLES`.
  */
 export type PolityMessageKey = keyof typeof en
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/politySync'
+import { POLITY_STYLES } from '@europe-historical-atlas/core/data/yearFormat'
 import { catalogueMismatches, createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { parseMessage } from '@europe-historical-atlas/core/i18n/messageFormat'
@@ -68,6 +69,7 @@ const YES_NO = all<'yes' | 'no'>({ yes: true, no: true })
  */
 const CLOSED: Readonly<Record<string, readonly string[]>> = {
   'SYNC_POLITY_MESSAGES.field.field': SYNC_FIELDS,
+  'POLITY_MESSAGES.styleName.style': POLITY_STYLES,
   'SYNC_POLITY_MESSAGES.side.side': all<SyncSide>({ map: true, cms: true }),
   // Where the atlas lays a dressing: close up only, or at every level (2026-12-08).
   'BORDER_MESSAGES.reachName.reach': all<'close' | 'all'>({ close: true, all: true }),

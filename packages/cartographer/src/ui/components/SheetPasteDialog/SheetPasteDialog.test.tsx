@@ -65,6 +65,15 @@ describe('SheetPasteDialog', () => {
       expect(open().getByText('900')).toBeTruthy()
     })
 
+    it('names a style as the form does, never as it is stored', () => {
+      const { store } = mounted({ style: 'wide' })
+      act(() => {
+        store.getState().askSheetPaste('hre')
+      })
+      expect(open().getByRole('checkbox', { name: 'Style on the map' })).toBeTruthy()
+      expect(open().getByText('tribe 4')).toBeTruthy()
+    })
+
     it('pastes the fields ticked, one step, and says it', async () => {
       const { store, said, user } = mounted()
       act(() => {

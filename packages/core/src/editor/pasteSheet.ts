@@ -29,6 +29,7 @@ export const SHEET_FIELDS = [
   'existsFrom',
   'existsTo',
   'colour',
+  'style',
   'wikidata',
   // The other half of what a city's chain finds it by (CARTO-450): a Thuringia pasted keeps its CMS territory
   'territory',
@@ -63,16 +64,11 @@ function valueOf(polity: YearPolity, field: SheetField, suzerainName: string | n
   switch (field) {
     case 'suzerain':
       return suzerainName
-    case 'shortName':
-      return polity.shortName ?? null
-    case 'shortNameEn':
-      return polity.shortNameEn ?? null
     case 'forceShortName':
       return polity.forceShortName === true
-    case 'territory':
-      return polity.territory ?? null
     default:
-      return polity[field]
+      // An optional field of the format left out reads as none
+      return polity[field] ?? null
   }
 }
 
@@ -144,6 +140,7 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
     field === 'shortName' ||
     field === 'shortNameEn' ||
     field === 'forceShortName' ||
+    field === 'style' ||
     field === 'territory'
   ) {
     takeOptional(next, source, field)
@@ -162,7 +159,7 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
 function takeOptional(
   next: YearPolity,
   source: YearPolity,
-  field: 'shortName' | 'shortNameEn' | 'forceShortName' | 'territory'
+  field: 'shortName' | 'shortNameEn' | 'forceShortName' | 'style' | 'territory'
 ): void {
   if (source[field] !== undefined) {
     Object.assign(next, { [field]: source[field] })
@@ -171,6 +168,7 @@ function takeOptional(
   if (field === 'shortName') delete next.shortName
   else if (field === 'shortNameEn') delete next.shortNameEn
   else if (field === 'forceShortName') delete next.forceShortName
+  else if (field === 'style') delete next.style
   else delete next.territory
 }
 

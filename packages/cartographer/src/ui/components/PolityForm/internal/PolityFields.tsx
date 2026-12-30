@@ -14,6 +14,7 @@ import { RankWarnings } from './RankWarnings'
 import { ShortNameFields } from './ShortNameFields'
 import { ShowInAtlasField } from './ShowInAtlasField'
 import { StandingFields } from './StandingFields'
+import { StyleField } from './StyleField'
 import { SuzerainField } from './SuzerainField'
 import { TerritoryField } from './TerritoryField'
 import { TerritoryProposals } from './TerritoryProposals'
@@ -58,6 +59,7 @@ export function PolityFields(props: PolityFieldsProps) {
       <SuzerainField options={suzerains} value={draft.suzerain} onSelect={choose('suzerain')} />
       <RankWarnings warnings={props.rankWarnings} />
       <ShowInAtlasField box={props.atlasBox} onChange={props.onShowInAtlas} />
+      <StyleField rank={draft.rank} style={draft.style} onSelect={choose('style')} />
       <ColourField value={draft.colour} onChange={onColour} />
       <Input label={t('wikidata')} placeholder="Q…" {...textField('wikidata', props)} />
       <WikidataPanel view={props.wikidata} onUse={props.onUseWikidata} />

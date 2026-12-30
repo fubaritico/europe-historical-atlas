@@ -125,6 +125,12 @@ describe('yearFormat schemas', () => {
       ])
     })
 
+    // CARTO-841: how the map draws it, absent from every year saved before it
+    it('accepts a style, and keeps it', () => {
+      expect(yearPolitySchema.parse(withField(polity, { style: 'wide' })).style).toBe('wide')
+      expect(yearPolitySchema.parse(polity)).not.toHaveProperty('style')
+    })
+
     it('accepts a suzerain, which is how a hierarchical tie is declared', () => {
       const vassal = withField(polity, { id: 'aquitaine', suzerain: 'fr-couronne' })
       expect(yearPolitySchema.safeParse(vassal).success).toBe(true)
@@ -182,6 +188,11 @@ describe('yearFormat schemas', () => {
     it('refuses a box « Afficher le nom » that is not true or false', () => {
       for (const showName of ['no', 0, null])
         expect(yearPolitySchema.safeParse(withField(polity, { showName })).success).toBe(false)
+    })
+
+    it('refuses a style that is none of the list', () => {
+      for (const style of ['tribe', '', null])
+        expect(yearPolitySchema.safeParse(withField(polity, { style })).success).toBe(false)
     })
 
     it('refuses a colour that is not six hex digits', () => {

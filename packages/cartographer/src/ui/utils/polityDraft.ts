@@ -1,14 +1,14 @@
 import { homageLimit, vassalsOf } from '@europe-historical-atlas/core/data/paintOrder'
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
-import { PEOPLE_RANK } from '@europe-historical-atlas/core/data/tribes'
+import { defaultStyleOf } from '@europe-historical-atlas/core/data/tribes'
 import { TRIBUTARY_STATUS } from '@europe-historical-atlas/core/data/tributary'
-import { NO_COLOUR } from '@europe-historical-atlas/core/data/yearFormat'
+import { NO_COLOUR, POLITY_STYLES } from '@europe-historical-atlas/core/data/yearFormat'
 import { proposePolityId } from '@europe-historical-atlas/core/editor/polityId'
 
 import { formColour, toFileColour } from './polityColourValue'
 
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { PolityStyle, YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 import type { ColorValue } from '@fubaritico/behaviors'
 
 /**
@@ -52,6 +52,8 @@ export interface PolityDraft {
    * by the polity's depth in the homage chain (`core/data/atlasDisplay`) — `true` or `false` once ticked or unticked.
    */
   showInAtlas: boolean | null
+  /** How the map draws it (CARTO-841), or `null` for « Automatique »: its rank's style. */
+  style: PolityStyle | null
   /**
    * As picked, `null` for "automatic" — *"the palette decides"* (`s02`) — or « no colour » (CARTO-484): nothing is
    * painted, the polity keeps its name.
@@ -80,6 +82,7 @@ export const EMPTY_DRAFT: PolityDraft = {
   wikidata: '',
   territory: null,
   showInAtlas: null,
+  style: null,
   colour: null,
 }
 
@@ -101,13 +104,26 @@ export const RANKS: readonly string[] = POLITY_RANKS
 
 /**
  * Take a rank. **A people known by its name alone has no colour** (the dev, 2026-11-20: the Sami and the Kvens, *"a
- * transparent colour"*): choosing that rank sets the colour to « none »; the author may still change it afterwards.
+ * transparent colour"*): choosing that rank sets the colour to « none » — unless a style chosen draws it
+ * otherwise (CARTO-841) —; the author may still change it afterwards.
  * @param draft - the form as it was
  * @param rank - the rank chosen, `null` for none
- * @returns the draft with the rank, and no colour when the rank is the people's
+ * @returns the draft with the rank, and no colour when it is then drawn by its name alone
  */
 export function withRank(draft: PolityDraft, rank: string | null): PolityDraft {
-  return rank === PEOPLE_RANK ? { ...draft, rank, colour: NO_COLOUR } : { ...draft, rank }
+  const drawn = draft.style ?? defaultStyleOf(rank)
+  return drawn === 'name' ? { ...draft, rank, colour: NO_COLOUR } : { ...draft, rank }
+}
+
+/**
+ * Take a style. **A people known by its name alone has no colour**, as when its rank is chosen ({@link withRank}).
+ * @param draft - the form as it was
+ * @param chosen - the style chosen, `null` for « Automatique »
+ * @returns the draft with the style; a value that is no style reads as « Automatique »
+ */
+export function withStyle(draft: PolityDraft, chosen: string | null): PolityDraft {
+  const style = POLITY_STYLES.find((each) => each === chosen) ?? null
+  return style === 'name' ? { ...draft, style, colour: NO_COLOUR } : { ...draft, style }
 }
 
 /** The standings the form offers — `design/03`'s list, stored as OHM writes its `place` values. */
@@ -226,9 +242,22 @@ export function readDraft(draft: PolityDraft, taken: ReadonlySet<string>): Draft
       existsTo,
       colour: toFileColour(draft.colour),
       ...identityOf(draft),
-      // Absent while the box was never touched: the rule keeps deciding, and the file reads as one saved before it.
-      ...(draft.showInAtlas === null ? {} : { showInAtlas: draft.showInAtlas }),
+      ...displayOf(draft),
     },
+  }
+}
+
+/**
+ * How the map shows the polity, read from the form: the box « Montrer dans l'atlas » and the style (CARTO-841).
+ * **Each absent while it was left to the rule** — the depth of homage, the rank —, so the file reads as one saved
+ * before it.
+ * @param draft - the form
+ * @returns `{ showInAtlas, style }`, each only when the author chose
+ */
+function displayOf(draft: PolityDraft): Pick<YearPolity, 'showInAtlas' | 'style'> {
+  return {
+    ...(draft.showInAtlas === null ? {} : { showInAtlas: draft.showInAtlas }),
+    ...(draft.style === null ? {} : { style: draft.style }),
   }
 }
 
@@ -267,6 +296,7 @@ export function draftOf(polity: YearPolity): PolityDraft {
     wikidata: polity.wikidata ?? '',
     territory: polity.territory === undefined ? null : String(polity.territory),
     showInAtlas: polity.showInAtlas ?? null,
+    style: polity.style ?? null,
     colour: formColour(polity),
   }
 }

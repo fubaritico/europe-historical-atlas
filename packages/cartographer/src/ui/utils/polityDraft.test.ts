@@ -16,6 +16,7 @@ import {
   withId,
   withName,
   withRank,
+  withStyle,
 } from './polityDraft'
 
 import type { PolityDraft } from './polityDraft'
@@ -456,6 +457,25 @@ describe('suzerainChoices', () => {
 
 const ranked = (...ranks: (string | null)[]) => ranks.map((rank) => ({ rank }))
 
+describe('withStyle', () => {
+  it('takes a style, the rank and the colour left as they were, and gives the choice back to the rank', () => {
+    const khanate: PolityDraft = { ...EMPTY_DRAFT, rank: 'khanate' }
+    expect(withStyle(khanate, 'wide')).toEqual({ ...khanate, style: 'wide' })
+    expect(withStyle({ ...khanate, style: 'wide' }, null)).toEqual(khanate)
+  })
+
+  it('sets the colour to « none » for a people known by its name alone', () => {
+    expect(withStyle(EMPTY_DRAFT, 'name').colour).toBe(NO_COLOUR)
+  })
+
+  it('reads back a polity with its style, and leaves none in the file on « Automatique »', () => {
+    const kazan = { ...polity('kazan'), rank: 'khanate', style: 'wide' as const }
+    expect(readDraft(draftOf(kazan), NONE)).toEqual({ ok: true, polity: kazan })
+    const automatic = readDraft(withStyle(draftOf(kazan), null), NONE)
+    expect(automatic.ok && 'style' in automatic.polity).toBe(false)
+  })
+})
+
 describe('withRank', () => {
   it('takes a rank and leaves the colour as it was', () => {
     const draft: PolityDraft = { ...EMPTY_DRAFT, colour: null }
@@ -470,6 +490,11 @@ describe('withRank', () => {
   it('leaves « none » in place when a people is given another rank: the author changes the colour himself', () => {
     const draft: PolityDraft = { ...EMPTY_DRAFT, rank: 'people', colour: NO_COLOUR }
     expect(withRank(draft, 'tribe').colour).toBe(NO_COLOUR)
+  })
+
+  it('leaves the colour of a people whose style draws it otherwise', () => {
+    const draft: PolityDraft = { ...EMPTY_DRAFT, style: 'wide', colour: null }
+    expect(withRank(draft, 'people').colour).toBeNull()
   })
 
   it('takes no rank at all', () => {

@@ -44,13 +44,14 @@ import { WIKIDATA_ID } from './wikidataId'
  */
 export const NO_COLOUR = 'none'
 
-/** A pinned colour, as a six-digit hex string, or {@link NO_COLOUR}. */
-const hexColour = z.nullable(
-  z.union([
-    z.string().check(z.regex(/^#[0-9a-fA-F]{6}$/, 'should be a #rrggbb hex colour')),
-    z.literal(NO_COLOUR),
-  ])
-)
+/** A colour as a map holds one: a six-digit hex string, or {@link NO_COLOUR} — the CMS's territories' too (CMS-832). */
+export const mapColourSchema: z.ZodMiniType<string> = z.union([
+  z.string().check(z.regex(/^#[0-9a-fA-F]{6}$/, 'should be a #rrggbb hex colour')),
+  z.literal(NO_COLOUR),
+])
+
+/** A pinned colour, or `null`. */
+const hexColour = z.nullable(mapColourSchema)
 
 /**
  * Whether a polity's colour is {@link NO_COLOUR}.
@@ -166,7 +167,32 @@ export interface YearPolity {
    * same reason as {@link YearPolity.shortName}.
    */
   showName?: boolean
+  /**
+   * How it is drawn, **when the author said so** — the field « Style » of the Cartographer's form (CARTO-841, the dev,
+   * 2026-12-30: the rank says what the territory is, the style how it is drawn — a khanate drawn as a tribe 4 stays a
+   * khanate). **Absent, its rank decides** (`data/tribes.tribeStyleOf`). A matter of this map alone: never synchronised
+   * with the CMS. Optional for the same reason as {@link YearPolity.shortName}.
+   */
+  style?: PolityStyle
 }
+
+/**
+ * The ways a polity can be drawn (CARTO-841): `filled`, a state — sovereign or vassal by whom it owes, never by its
+ * style; the four tribes, `band`, `margin`, `outlined` and `wide` (tribes 1 to 4); `name`, a people known by its name
+ * alone; `distant`, a distant country. What each looks like is `data/tribes`'.
+ */
+export const POLITY_STYLES = [
+  'filled',
+  'band',
+  'margin',
+  'outlined',
+  'wide',
+  'name',
+  'distant',
+] as const
+
+/** One of {@link POLITY_STYLES}. */
+export type PolityStyle = (typeof POLITY_STYLES)[number]
 
 /** {@link YearPolity}. */
 export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
@@ -185,6 +211,7 @@ export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
   territory: z.exactOptional(z.int().check(z.gte(1))),
   showInAtlas: z.exactOptional(z.boolean()),
   showName: z.exactOptional(z.boolean()),
+  style: z.exactOptional(z.enum(POLITY_STYLES)),
 })
 
 /** `<year>/registry.json` — who exists that year. */

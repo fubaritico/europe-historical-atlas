@@ -29,6 +29,8 @@
   "rankWarning": "À vérifier : {vassal} ({vassalRank}) a un rang plus élevé que son suzerain, {suzerain} ({suzerainRank}). Vous pouvez enregistrer tel quel.",
   "showInAtlas": "Montrer dans l’atlas",
   "showInAtlasHint": "Décoché, la carte générale de l’atlas le replie dans son suzerain : il en prend la couleur, sans frontière entre eux. Il reste dessiné ici.",
+  "style": "Style sur la carte",
+  "automaticStyle": "automatique : {style}",
   "territory": "Territoire du CMS",
   "territoryHelp": "La fiche du CMS (menu Territoires) qui est ce pays : la chaîne de ses villes s’y compare quand il n’a pas d’identifiant Wikidata, comme la Thuringe de 1100.",
   "territoryPlaceholder": "Tapez un nom pour choisir…",

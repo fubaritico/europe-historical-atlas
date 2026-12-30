@@ -702,6 +702,21 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect(short.getAttribute('placeholder')).toBe('Ohrid')
     })
 
+    // CARTO-841: the style goes through the form's own rule — a people known by its name has no colour
+    it('writes the style chosen, and no colour for a people known by its name alone', async () => {
+      const { store, user } = mountGroup()
+      await user.dblClick(screen.getByText('Reaume de France'))
+      const { rank } = store.getState().document.polities[0] ?? {}
+      await user.click(open().getByRole('button', { name: 'Style on the map' }))
+      await user.click(screen.getByRole('option', { name: 'people, its name alone' }))
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect(store.getState().document.polities[0]).toMatchObject({
+        rank,
+        style: 'name',
+        colour: 'none',
+      })
+    })
+
     // CARTO-307: cleared, the short name leaves the registry — absent, so the atlas writes the name without its title.
     it('takes a short name off the polity when the field is cleared', async () => {
       const { store, user } = mountGroup()

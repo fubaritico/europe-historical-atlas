@@ -39,6 +39,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   their names, `vassalRank` and `suzerainRank` their ranks, named.
  * - `showInAtlas`, `showInAtlasHint` — The box « Montrer dans l'atlas » under the suzerain, for every polity that owes
  *   homage (CARTO-588), and what unticking it does.
+ * - `style`, `automaticStyle` — How the map draws it (CARTO-841), and the choice that leaves it to the rank; `style` the
+ *   style the rank gives, named.
  * - `nameMissing`, `idMissing`, `idTaken`, `notAYear` — Why a field is refused — `polityDraft`'s
  *   `DraftError`.
  */

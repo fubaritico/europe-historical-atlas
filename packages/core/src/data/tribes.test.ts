@@ -8,6 +8,7 @@ import {
   isTribeEdge,
   isUnfilled,
   peopleShownFrom,
+  styleOf,
   tribeIds,
   tribeStyleOf,
 } from './tribes'
@@ -40,6 +41,22 @@ describe('tribes', () => {
         [true, true, true, false],
         ['band', 'margin', 'outlined', 'distant'],
       ])
+    })
+
+    // CARTO-841: a khanate drawn as a tribe 4 stays a khanate
+    it('draws by the style chosen on the map, whatever the rank, else by the rank', () => {
+      expect(tribeStyleOf({ rank: 'khanate', style: 'wide' })).toBe('wide')
+      expect(isTribe({ rank: 'khanate', style: 'wide' })).toBe(true)
+      expect(isUnfilled({ rank: 'tribe', style: 'filled' })).toBe(false)
+      expect(styleOf({ rank: 'khanate' })).toBe('filled')
+      expect(styleOf({ rank: 'tribe_4' })).toBe('wide')
+      expect([...distantIds([{ id: 'mali', rank: 'empire', style: 'distant' }])]).toEqual(['mali'])
+    })
+
+    it('draws a people known by its name as a tribe, by its rank or by its style', () => {
+      expect(styleOf({ rank: 'people' })).toBe('name')
+      expect(tribeStyleOf({ rank: 'people' })).toBe('margin')
+      expect(tribeStyleOf({ rank: 'duchy', style: 'name' })).toBe('margin')
     })
 
     it('gives a polity that is no people no style, its rank a name objects inherit included', () => {

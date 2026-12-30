@@ -264,6 +264,25 @@ Scenario: the atlas writes the short name
   And the console says once "[atlas] N countries have no short name — the map writes their name without its title: …"
 ```
 
+### The style apart from the rank — built 2026-12-30 (CARTO-841)
+
+```gherkin
+Scenario: a khanate drawn as a tribe 4 stays a khanate
+  Given the 1500 map holds « khanat de Kazan », rank « khanat »
+  When I open its form
+  Then "Style on the map" reads "automatic: full colour" — the style its rank gives
+  When I choose "tribe 4" and press [OK]
+  Then the registry of the year holds "style": "wide" beside "rank": "khanate"
+  And the canvas and the atlas draw it as a tribe 4: no fill, no border against another people
+  When I choose "automatic" again
+  Then the registry holds no "style" for it — absent, never null — and it is drawn as its rank says
+  And [Synchronize…] never lists the style: it is this map's alone
+
+Scenario: a year saved before the style existed
+  Given its registry holds no "style"
+  Then every polity is drawn by its rank, as it was
+```
+
 > **Built 2026-10-29 (uncommitted, the dev's request)** — the box « force the short name », for the Obotrites, whose full
 > name fits and makes *« un super gros nom »*: *« je veux avoir le choix. Je veux pouvoir, dans certains cas, forcer le nom
 > court »*, drawn at Illustrator's proportions (*« chartée à la Illustrator »*). Not walked yet.

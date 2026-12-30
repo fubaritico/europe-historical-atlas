@@ -126,10 +126,10 @@ export function bandDepthOf(
 /**
  * Whether a polity's fill wears the vassals' band: it owes homage (`suzerain` set — the definition `homageLevels`
  * reads) and is not a tribe, which keeps its own band (`tribeFeather`).
- * @param polity - the polity, its suzerain and rank at least
+ * @param polity - the polity, its suzerain, its rank and its style
  * @returns `true` for a vassal that is not a tribe
  */
-export function isBandedVassal(polity: Pick<YearPolity, 'suzerain' | 'rank'>): boolean {
+export function isBandedVassal(polity: Pick<YearPolity, 'suzerain' | 'rank' | 'style'>): boolean {
   return polity.suzerain !== null && !isUnfilled(polity)
 }
 
@@ -139,7 +139,7 @@ export function isBandedVassal(polity: Pick<YearPolity, 'suzerain' | 'rank'>): b
  * @returns the ids of the vassals that are not tribes
  */
 export function bandedVassalIds(
-  polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank'>[]
+  polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank' | 'style'>[]
 ): Set<string> {
   return new Set(polities.filter(isBandedVassal).map((polity) => polity.id))
 }

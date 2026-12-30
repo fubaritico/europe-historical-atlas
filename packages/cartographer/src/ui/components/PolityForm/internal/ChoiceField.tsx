@@ -14,6 +14,7 @@ const NONE = ''
  * @param props.label - the field's name, shown on the left and naming the list for assistive tech
  * @param props.options - the choices offered after "none", as value and label
  * @param props.value - the value chosen, or `null` for "none"
+ * @param props.noneLabel - what the choice of no value says, « none » when not given
  * @param props.onSelect - reports the value chosen, `null` when "none" is picked
  * @returns the label and its dropdown
  */
@@ -21,11 +22,13 @@ export function ChoiceField({
   label,
   options,
   value,
+  noneLabel,
   onSelect,
 }: {
   label: string
   options: readonly DraftOption[]
   value: string | null
+  noneLabel?: string
   onSelect: (value: string | null) => void
 }) {
   // Context
@@ -47,7 +50,7 @@ export function ChoiceField({
         aria-label={label}
         selectedValue={value ?? NONE}
         onSelect={handleSelect}
-        options={[{ value: NONE, label: t('none') }, ...options]}
+        options={[{ value: NONE, label: noneLabel ?? t('none') }, ...options]}
       />
     </div>
   )

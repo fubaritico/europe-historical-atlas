@@ -145,6 +145,16 @@ describe('pasteSheet', () => {
       expect(doc.polities[0]).not.toHaveProperty('shortNameEn')
     })
 
+    it('takes the style, then drops it when the copied sheet leaves it to the rank', () => {
+      const doc = sharedBorderDocument()
+      expect(pasteSheet(doc, franceElsewhere({ style: 'wide' }), 'fr-couronne', ['style'])).toBe(
+        true
+      )
+      expect(doc.polities[0]).toHaveProperty('style', 'wide')
+      expect(pasteSheet(doc, franceElsewhere(), 'fr-couronne', ['style'])).toBe(true)
+      expect(doc.polities[0]).not.toHaveProperty('style')
+    })
+
     it('takes a name no other polity of the map bears', () => {
       const doc = sharedBorderDocument()
 

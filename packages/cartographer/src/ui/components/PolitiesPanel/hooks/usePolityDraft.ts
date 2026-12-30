@@ -11,6 +11,7 @@ import {
   withId,
   withName,
   withRank,
+  withStyle,
 } from '../../../utils/polityDraft'
 import { POLITIES_PANEL_MESSAGES } from '../i18n'
 
@@ -80,6 +81,27 @@ function openingOf(editing: YearPolity | null): PolityDraft {
 }
 
 /**
+ * The form once a field changed: four fields bring another with them, the rest are written as they are.
+ * @param draft - the form as it was
+ * @param field - the field
+ * @param value - its new value, `null` for none
+ * @param taken - the ids already in the year
+ * @returns the form
+ */
+function withField(
+  draft: PolityDraft,
+  field: PolityFormField,
+  value: string | null,
+  taken: ReadonlySet<string>
+): PolityDraft {
+  if (field === 'name') return withName(draft, value ?? '', taken)
+  if (field === 'id') return withId(draft, value ?? '')
+  if (field === 'rank') return withRank(draft, value)
+  if (field === 'style') return withStyle(draft, value)
+  return { ...draft, [field]: value }
+}
+
+/**
  * The draft, its errors, and the gestures that change them — the dialogue's state, kept apart from its
  * markup so each reads alone.
  *
@@ -124,12 +146,7 @@ export function usePolityDraft(
   }
 
   const onField = (field: PolityFormField, value: string | null) => {
-    setDraft((current) => {
-      if (field === 'name') return withName(current, value ?? '', taken)
-      if (field === 'id') return withId(current, value ?? '')
-      if (field === 'rank') return withRank(current, value)
-      return { ...current, [field]: value }
-    })
+    setDraft((current) => withField(current, field, value, taken))
   }
 
   const onColour = (colour: ColorValue) => {

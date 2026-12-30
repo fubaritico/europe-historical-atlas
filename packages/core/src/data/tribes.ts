@@ -1,6 +1,6 @@
 import type { DerivedBorder } from './derivedBorders'
 import type { HomageLevels } from './homageLevels'
-import type { YearPolity } from './yearFormat'
+import type { PolityStyle, YearPolity } from './yearFormat'
 
 /**
  * A **tribe** is a people not yet sovereign — the Prussians, the Cumans, the Obotrites — and it is drawn as
@@ -10,9 +10,9 @@ import type { YearPolity } from './yearFormat'
  * the one a fill would have had (*« la couleur de remplissage sera plutôt la couleur des traits en
  * pointillés »*).
  *
- * **Read off the rank, a free text of the registry**: `confederation`, `tribe` or `tribe_outlined`, exactly — three ways
- * of drawing a people's limit ({@link tribeStyleOf}, CARTO-439 and CARTO-447). The rank is the author's word for
- * what a polity is, so it is also what decides how it is drawn; nothing else in the registry says it.
+ * **Read off the style its author chose on the map, else off the rank** (CARTO-841): the rank, a free text of the
+ * registry, says what a polity is and gives six of its values a style by default ({@link defaultStyleOf}); the style alone
+ * changes how it is drawn ({@link styleOf}, {@link tribeStyleOf}).
  *
  * **Its fading colour is its limit, except against a state**: a derived border between two tribes, or between
  * a tribe and the sea or unclaimed ground, is not drawn — a hard line along a limit drawn as vague would
@@ -72,7 +72,7 @@ export const TRIBE_4_RANK = 'tribe_4'
 export const TRIBE_4_ROUND_KM = 40
 
 /**
- * How a people's limit is drawn, by its rank: `band` for a confederation, `outlined` for an outlined tribe, `margin` for
+ * How a people's limit is drawn, by its style: `band` for a confederation, `outlined` for an outlined tribe, `margin` for
  * a tribe, `distant` for a distant country (CARTO-447), `wide` for tribe 4.
  */
 export type TribeStyle = 'band' | 'outlined' | 'margin' | 'distant' | 'wide'
@@ -80,25 +80,45 @@ export type TribeStyle = 'band' | 'outlined' | 'margin' | 'distant' | 'wide'
 /** A style a people is marked with across the worker — every one but the confederation's band, which is the default. */
 export type MarkedTribeStyle = Exclude<TribeStyle, 'band'>
 
-/** Each people's rank and the style it is drawn in — the one table both applications read. */
-const STYLE_OF_RANK: Readonly<Record<string, TribeStyle>> = {
+/** Each people's rank and the style it is drawn in by default — the one table both applications read. */
+const STYLE_OF_RANK: Readonly<Record<string, PolityStyle>> = {
   [CONFEDERATION_RANK]: 'band',
   [TRIBE_OUTLINED_RANK]: 'outlined',
   [TRIBE_RANK]: 'margin',
   [DISTANT_RANK]: 'distant',
   [TRIBE_4_RANK]: 'wide',
-  // A tribe's margin, were it given a colour; it has none.
-  [PEOPLE_RANK]: 'margin',
+  [PEOPLE_RANK]: 'name',
+}
+
+/**
+ * The style a rank gives by default — what « Automatique » draws.
+ * @param rank - the rank, or `null` for none
+ * @returns the style: `filled` for every rank that is no people's nor a distant country's
+ */
+export function defaultStyleOf(rank: string | null): PolityStyle {
+  // A rank is free text: read the table's own keys only, never a name it inherits (`constructor`).
+  return rank !== null && Object.hasOwn(STYLE_OF_RANK, rank)
+    ? (STYLE_OF_RANK[rank] ?? 'filled')
+    : 'filled'
+}
+
+/**
+ * The style a polity is drawn in: its author's choice on the map, else its rank's (CARTO-841).
+ * @param polity - the polity, its rank and its style
+ * @returns the style
+ */
+export function styleOf(polity: Pick<YearPolity, 'rank' | 'style'>): PolityStyle {
+  return polity.style ?? defaultStyleOf(polity.rank)
 }
 
 /**
  * Whether a polity is a **people** — a confederation, a tribe, an outlined tribe, tribe 4 or a people known by its
  * name alone: no fill, **no border against another
  * people**, its name inverted. A distant country is not one: it keeps its borders (the dev, 2026-11-15, CARTO-447).
- * @param polity - the polity, its rank at least
- * @returns `true` when its rank is one of the five
+ * @param polity - the polity, its rank and its style
+ * @returns `true` when it is drawn as one of the five
  */
-export function isTribe(polity: Pick<YearPolity, 'rank'>): boolean {
+export function isTribe(polity: Pick<YearPolity, 'rank' | 'style'>): boolean {
   const style = tribeStyleOf(polity)
   // The peoples' four styles by name — a people known by its name alone wears the tribe's — never « every style but
   // the distant country's »: a style added later is no people
@@ -108,10 +128,10 @@ export function isTribe(polity: Pick<YearPolity, 'rank'>): boolean {
 
 /**
  * Whether a polity is **drawn with no fill**, by a band at its limit — a people, or a distant country (CARTO-447).
- * @param polity - the polity, its rank at least
- * @returns `true` when its rank gives it a style
+ * @param polity - the polity, its rank and its style
+ * @returns `true` when it is drawn as a people or a distant country
  */
-export function isUnfilled(polity: Pick<YearPolity, 'rank'>): boolean {
+export function isUnfilled(polity: Pick<YearPolity, 'rank' | 'style'>): boolean {
   return tribeStyleOf(polity) !== null
 }
 
@@ -120,7 +140,9 @@ export function isUnfilled(polity: Pick<YearPolity, 'rank'>): boolean {
  * @param polities - the registry's polities
  * @returns their ids
  */
-export function distantIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[]): Set<string> {
+export function distantIds(
+  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+): Set<string> {
   return new Set(
     polities.filter((polity) => tribeStyleOf(polity) === 'distant').map((polity) => polity.id)
   )
@@ -131,19 +153,22 @@ export function distantIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[])
  * @param polities - the registry's polities
  * @returns their ids
  */
-export function unfilledIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[]): Set<string> {
+export function unfilledIds(
+  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+): Set<string> {
   return new Set(polities.filter(isUnfilled).map((polity) => polity.id))
 }
 
 /**
  * How a people's limit is drawn.
- * @param polity - the polity, its rank at least
+ * @param polity - the polity, its rank and its style
  * @returns its style, or `null` for a polity that is no people
  */
-export function tribeStyleOf(polity: Pick<YearPolity, 'rank'>): TribeStyle | null {
-  // A rank is free text: read the table's own keys only, never a name it inherits (`constructor`).
-  const { rank } = polity
-  return rank !== null && Object.hasOwn(STYLE_OF_RANK, rank) ? (STYLE_OF_RANK[rank] ?? null) : null
+export function tribeStyleOf(polity: Pick<YearPolity, 'rank' | 'style'>): TribeStyle | null {
+  const style = styleOf(polity)
+  if (style === 'filled') return null
+  // A tribe's margin, were a people known by its name given a colour; it has none.
+  return style === 'name' ? 'margin' : style
 }
 
 /**
@@ -151,7 +176,9 @@ export function tribeStyleOf(polity: Pick<YearPolity, 'rank'>): TribeStyle | nul
  * @param polities - the registry's polities
  * @returns the ids of those that are tribes
  */
-export function tribeIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[]): Set<string> {
+export function tribeIds(
+  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+): Set<string> {
   return new Set(polities.filter(isTribe).map((polity) => polity.id))
 }
 
