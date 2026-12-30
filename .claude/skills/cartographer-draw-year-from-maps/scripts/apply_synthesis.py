@@ -190,6 +190,14 @@ def finish(drawn, source, sheets, new, year):
     return {'version': 1, 'year': year, 'territories': kept}, faults
 
 
+def in_order(names):
+    """The synthesis files in the order of the regions' list — a region may name what one before it created — then
+    the others by name (a file of joins written last, `zz-….md`)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'synthesis-regions.json')) as f:
+        first = [f'{region}.md' for region in json.load(f)]
+    return [name for name in first if name in names] + sorted(name for name in names if name not in first)
+
+
 def read(path):
     with open(path, encoding='utf-8') as f:
         return json.load(f)
@@ -199,7 +207,7 @@ def main(argv):
     if len(argv) == 5 and argv[1] == 'actions':  # noqa: PLR2004
         folder, source, out = argv[2:5]
         regions = []
-        for name in sorted(os.listdir(folder)):
+        for name in in_order(os.listdir(folder)):
             if name.endswith('.md') and name != 'CONSIGNE.md' and not name.startswith('._'):
                 with open(os.path.join(folder, name), encoding='utf-8') as f:
                     regions.append((name[:-3], actions_of(f.read())))
