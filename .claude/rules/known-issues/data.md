@@ -48,3 +48,11 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   elles manquent donc en 200. De même le territoire des Sames, daté de 1000, porte un lien en 200. **Remède** : corriger ces dates avec lui, puis ajouter les fiches. **Sévérité : à savoir.**
 - **L'export du contenu ne tient plus que 200, 500 et 1400** (28/12 ; 500 est la nouvelle, 211 villes, l'ancienne en avait 337) : la base est repartie de zéro le 25/12, donc `content/atlas.json` passe de 413 villes à 184, les sources de 10 090 à 48, et cinq fichiers par année ont disparu. Le site publié sert encore l'ancien export.
   **Tranché par le dev le 28/12 : l'export est commité et poussé** (`9cf9a556`), les cartes sont en train d'être refaites. **Remède** : les villes et les sources reviennent carte par carte. **Sévérité : à savoir** — à la prochaine mise en ligne, 1100, 1200, 1300 et 1500 perdent leurs villes.
+
+- **L'atlas écrit le nom de la fiche du CMS, pas celui du registre de la carte** (30/12, CARTO-848, CARTO-850) : un
+  territoire qui garde son identifiant d'une carte à la suivante mais change de nom (les Pictes devenus le royaume
+  d'Alba) s'affiche sous son ancien nom tant qu'il est relié à l'ancienne fiche. **Remède** : la règle du dev, un
+  territoire qui change est une autre fiche — l'historien remplit `validation/renommes.tsv` (relier, créer, garder),
+  `cms_sheets.py` écrit le lot ; les écarts de 900 et de 1000 sont listés dans leurs `validation/ecarts-noms.tsv`.
+  **Sévérité : gênant** (un nom faux à l'écran).
+

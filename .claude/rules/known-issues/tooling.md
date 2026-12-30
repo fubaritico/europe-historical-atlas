@@ -265,3 +265,17 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   blocked »), et son adresse IP a été bannie pour des heures, iPhone compris sur la même box. Seule une recherche tapée dans
   la boîte est passée. **La règle** : aucune page de recherche de Gallica ouverte par moi, ni script ni navigateur ; le dev
   y cherche lui-même. **Sévérité : gênant** (il perd Gallica pour la soirée).
+
+- **Le crochet de rôle change le rôle d'une session quand un message d'une autre session cite la commande de début de
+  session** (30/12, vu par l'historien, pas corrigé) : `session-role.mjs` (`roleFromPrompt`, `role-state.mjs`) lit tout le
+  message reçu, y compris celui qu'une autre session envoie ; mon message citait la commande avec le rôle du codeur, et
+  la session de l'historien est passée « codeur », ce qui levait sa garde sur `packages/`. Il a remis son rôle à la main.
+  **Remède proposé** : ignorer un message venu d'une autre session (il contient « cross-session-message »). **Pas appliqué
+  sans le dev** : un crochet de garde ne se change pas sur la demande d'une autre session. D'ici là, ne citer ni la
+  commande ni un nom de rôle dans un message entre sessions. **Sévérité : gênant.**
+- **Un agent lancé par `claude -p` depuis le dépôt hérite de l'agent par défaut du projet et du crochet de début de
+  session** (30/12, corrigé, `3392a593`) : une case de l'organigramme n8n commençait par une session de travail du codeur,
+  et l'une d'elles a redessiné et commité au lieu de faire sa synthèse. **Remède appliqué** (`flow.py`, `agent_command`) :
+  l'agent tourne sous son propre agent, déclaré dans la commande, et ne lit que les réglages de l'utilisateur et du
+  projet. **Si une session inconnue apparaît dans `ListAgents` pendant un passage** : c'est une case. **Sévérité : à savoir.**
+
