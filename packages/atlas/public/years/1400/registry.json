@@ -1320,7 +1320,7 @@
       "suzerain": "holy-roman-empire-minor-states",
       "existsFrom": 982,
       "existsTo": 1678,
-      "colour": "#89805f",
+      "colour": "#6d2c4d",
       "wikidata": "Q642314",
       "territory": 3040
     },
@@ -1433,7 +1433,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 880,
       "existsTo": 1477,
-      "colour": "#3175d4",
+      "colour": "#6d2c4d",
       "wikidata": "Q4712",
       "territory": 2721
     },
@@ -1823,7 +1823,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 866,
       "existsTo": 1797,
-      "colour": "#4c8de6",
+      "colour": "#6d2c4d",
       "wikidata": "Q157070",
       "territory": 2725,
       "showName": false
@@ -2091,7 +2091,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 801,
       "existsTo": 1789,
-      "colour": "#397ddc",
+      "colour": "#6d2c4d",
       "wikidata": "Q2070440",
       "territory": 2728,
       "showName": false
@@ -2438,7 +2438,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 1237,
       "existsTo": 1659,
-      "colour": "#397ddc",
+      "colour": "#6d2c4d",
       "wikidata": "Q778266",
       "territory": 2734,
       "showName": false
@@ -3858,7 +3858,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 1284,
       "existsTo": null,
-      "colour": "#4084e3",
+      "colour": "#6d2c4d",
       "wikidata": null,
       "territory": 2746
     },
@@ -4216,7 +4216,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 950,
       "existsTo": 1789,
-      "colour": "#4084e3",
+      "colour": "#6d2c4d",
       "wikidata": "Q52084137",
       "territory": 2754,
       "showName": false

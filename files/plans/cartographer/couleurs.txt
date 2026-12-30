@@ -5,6 +5,7 @@ LA RÈGLE
 - Ses vassaux portent des nuances de cette couleur.
 - Un vassal qui change de souverain prend une nuance du nouveau.
 - Le Saint-Empire romain germanique fait exception : chacun y garde sa propre couleur.
+- Les terres des ducs de Bourgogne de la maison de Valois (1363-1482, puis Philippe le Beau en 1500) sont toutes d’une seule couleur vin, #6d2c4d, sans nuances ; chacune garde son suzerain de droit (le dev, 29/12/2026 ; 1400 et 1500).
 - Un territoire se reconnaît d’une carte à l’autre par son Wikidata, sinon par son numéro CMS, sinon par son nom.
 
 Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
@@ -202,7 +203,7 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
     #296dcc | comté d'Alençon | - | 2735 | comte-d-alencon
     #4c8de6 | comté d'Angoulême | - | 2739 | comte-d-angouleme
     #4084e3 | comté d'Armagnac | Q1411349 | 2733 | comte-d-armagnac
-    #397ddc | comté d'Artois | Q778266 | 2734 | comte-d-artois
+    #6d2c4d | comté d'Artois | Q778266 | 2734 | comte-d-artois
     #4c8de6 | comté d'Astarac | - | 2758 | comte-d-astarac
     #4c8de6 | comté d'Auxerre | - | 2750 | comte-d-auxerre
     #4084e3 | comté d'Eu | Q1978341 | 2760 | comte-d-eu
@@ -212,11 +213,11 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
     #4c8de6 | comté de Boulogne | Q1431527 | 2755 | comte-de-boulogne
     #397ddc | comté de Castres | - | 2716 | comte-de-castres
     #1650a2 | comté de Champagne | Q546266 | 2699 | comte-de-champagne
-    #4084e3 | comté de Charolais | - | 2746 | comte-de-charolais
+    #6d2c4d | comté de Charolais | - | 2746 | comte-de-charolais
     #296dcc | comté de Clermont-en-Beauvaisis | - | 2712 | comte-de-clermont-en-beauvaisis
     #296dcc | comté de Comminges | Q13406636 | 2737 | comte-de-comminges
     #3175d4 | comté de Dunois | - | 2744 | comte-de-dunois
-    #4c8de6 | comté de Flandre | Q157070 | 2725 | comte-de-flandre
+    #6d2c4d | comté de Flandre | Q157070 | 2725 | comte-de-flandre
     #4084e3 | comté de Foix | Q1481436 | 2741 | county-of-foix
     #397ddc | comté de Forez | Q16543131 | 2740 | comte-de-forez
     #3175d4 | comté de Guise | Q109018930 | 2708 | comte-de-guise
@@ -224,10 +225,10 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
     #3175d4 | comté de la Marche | Q921473 | 2736 | comte-de-la-marche
     #4084e3 | comté de Mortain | Q2991344 | 2710 | comte-de-mortain
     #4c8de6 | comté de Mâcon | Q115801604 | 2751 | comte-de-macon
-    #397ddc | comté de Nevers | Q2070440 | 2728 | comte-de-nevers
+    #6d2c4d | comté de Nevers | Q2070440 | 2728 | comte-de-nevers
     #4084e3 | comté de Poitou | Q2991374 | 2720 | comte-de-poitou
     #296dcc | comté de Périgord | Q1947408 | 2732 | county-of-perigord
-    #4084e3 | comté de Rethel | Q52084137 | 2754 | comte-de-rethel
+    #6d2c4d | comté de Rethel | Q52084137 | 2754 | comte-de-rethel
     #4084e3 | comté de Rodez | Q513498 | 2726 | comte-de-rodez
     #4c8de6 | comté de Saint-Pol | Q2078690 | 2766 | comte-de-saint-pol
     #1650a2 | comté de Saintonge | Q1509703 | 2701 | comte-de-saintonge
@@ -246,7 +247,7 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
     #4084e3 | duché d'Orléans | - | 2742 | duche-d-orleans
     #296dcc | duché de Berry | Q3040815 | 2724 | duche-de-berry
     #4c8de6 | duché de Bourbon | Q591233 | 2722 | duche-de-bourbon
-    #3175d4 | duché de Bourgogne | Q4712 | 2721 | duchy-of-burgundy
+    #6d2c4d | duché de Bourgogne | Q4712 | 2721 | duchy-of-burgundy
     #296dcc | duché de Bretagne | Q71747 | 2719 | duchy-of-brittany
     #296dcc | duché de Nemours | - | 2756 | duche-de-nemours
     #14478e | duché de Normandie | Q842091 | 2696 | duche-de-normandie
@@ -718,7 +719,7 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
 #a263a1 | comté d'Oldenbourg | Q170390 | 3077 | comte-d-oldenbourg
 #70a98c | comté d'Orlamünde | Q883382 | 3147 | comte-d-orlamunde
 #93a263 | comté de Bentheim | Q707771 | 3154 | comte-de-bentheim
-#89805f | comté de Bourgogne | Q642314 | 3040 | comte-de-bourgogne
+#6d2c4d | comté de Bourgogne | Q642314 | 3040 | comte-de-bourgogne
 #3d614e | comté de Bruchhausen | - | 3120 | comte-de-bruchhausen
 #3d614e | comté de Castell | Q2148522 | 3143 | comte-de-castell
 #b3b38f | comté de Cilli | - | 3079 | comte-de-cilli

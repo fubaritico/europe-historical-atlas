@@ -250,7 +250,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#1a5ebd",
+      "colour": "#1650a2",
       "wikidata": "Q70972",
       "territory": 2695
     },
@@ -631,6 +631,7 @@
     {
       "id": "duche-de-mecklembourg",
       "name": "duché de Mecklembourg",
+      "forceShortName": true,
       "rank": "duchy",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -638,8 +639,7 @@
       "existsTo": null,
       "colour": "#63a298",
       "wikidata": "Q109252949",
-      "territory": 3053,
-      "showName": false
+      "territory": 3053
     },
     {
       "id": "eveche-d-osel-wiek",
@@ -688,7 +688,8 @@
       "existsTo": null,
       "colour": "#aa896b",
       "wikidata": "Q2670751",
-      "territory": 620
+      "territory": 620,
+      "showInAtlas": true
     },
     {
       "id": "comte-palatin-du-rhin",
@@ -756,6 +757,7 @@
     {
       "id": "electorat-de-saxe",
       "name": "électorat de Saxe",
+      "forceShortName": true,
       "rank": "duchy",
       "status": null,
       "suzerain": "royaume-de-germanie",
@@ -789,18 +791,6 @@
       "wikidata": null,
       "territory": 2885,
       "showName": false
-    },
-    {
-      "id": "comte-de-provence",
-      "name": "comté de Provence",
-      "rank": "county",
-      "status": "country",
-      "suzerain": "royaume-de-france",
-      "existsFrom": null,
-      "existsTo": null,
-      "colour": "#1856ad",
-      "wikidata": "Q2991382",
-      "territory": 3034
     },
     {
       "id": "confederation-des-cantons-suisses",
@@ -853,15 +843,15 @@
     {
       "id": "duche-de-brabant",
       "name": "duché de Brabant",
+      "forceShortName": true,
       "rank": "duchy",
       "status": "country",
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7f304d",
+      "colour": "#6d2c4d",
       "wikidata": "Q159856",
-      "territory": 3046,
-      "showName": false
+      "territory": 3046
     },
     {
       "id": "eveche-de-dorpat",
@@ -907,7 +897,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#722b45",
+      "colour": "#6d2c4d",
       "wikidata": "Q762943",
       "territory": 3036,
       "showName": false
@@ -1010,8 +1000,7 @@
       "existsTo": null,
       "colour": "#a97089",
       "wikidata": "Q155019",
-      "territory": 3056,
-      "showName": false
+      "territory": 3056
     },
     {
       "id": "val-di-noto",
@@ -1069,13 +1058,14 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8d3555",
+      "colour": "#6d2c4d",
       "wikidata": "Q642314",
       "territory": 3040
     },
     {
       "id": "duche-de-brunswick-lunebourg",
       "name": "duché de Brunswick-Lunebourg",
+      "shortName": "Lunebourg",
       "forceShortName": true,
       "rank": "duchy",
       "status": "country",
@@ -1114,15 +1104,15 @@
     {
       "id": "comte-de-flandre",
       "name": "comté de Flandre",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6f2a43",
+      "colour": "#6d2c4d",
       "wikidata": "Q157070",
-      "territory": 2725,
-      "showName": false
+      "territory": 2725
     },
     {
       "id": "eveche-de-courlande",
@@ -1301,6 +1291,7 @@
     {
       "id": "duche-de-brunswick-wolfenbuttel",
       "name": "duché de Brunswick-Wolfenbüttel",
+      "forceShortName": true,
       "rank": "duchy",
       "status": null,
       "suzerain": "royaume-de-germanie",
@@ -1325,6 +1316,7 @@
     {
       "id": "principaute-archiepiscopale-de-salzbourg",
       "name": "principauté archiépiscopale de Salzbourg",
+      "forceShortName": true,
       "rank": "principality",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -1374,6 +1366,8 @@
     {
       "id": "electorat-de-cologne",
       "name": "électorat de Cologne",
+      "shortName": "Cologne",
+      "forceShortName": true,
       "rank": "lordship",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -1381,8 +1375,7 @@
       "existsTo": null,
       "colour": "#63a29c",
       "wikidata": "Q7904317",
-      "territory": 3087,
-      "showName": false
+      "territory": 3087
     },
     {
       "id": "comitat-de-feher-transylvanie",
@@ -1447,6 +1440,8 @@
     {
       "id": "principaute-de-breme",
       "name": "principauté de Brême",
+      "shortName": "Brême",
+      "forceShortName": true,
       "rank": "principality",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -1454,8 +1449,7 @@
       "existsTo": null,
       "colour": "#ab8891",
       "wikidata": "Q837128",
-      "territory": 3048,
-      "showName": false
+      "territory": 3048
     },
     {
       "id": "comitat-de-maramaros",
@@ -1479,8 +1473,7 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": "Q158835",
-      "territory": 3064,
-      "showName": false
+      "territory": 3064
     },
     {
       "id": "ordre-de-saint-jean-de-jerusalem",
@@ -1503,7 +1496,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#1858b1",
+      "colour": "#397ddc",
       "wikidata": null,
       "territory": 4106
     },
@@ -1595,6 +1588,7 @@
       "colour": "#8cb6a6",
       "wikidata": "Q661980",
       "territory": 767,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -1612,15 +1606,15 @@
     {
       "id": "duche-de-luxembourg",
       "name": "duché de Luxembourg",
+      "forceShortName": true,
       "rank": "lordship",
       "status": "country",
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#752d47",
+      "colour": "#6d2c4d",
       "wikidata": "Q2719360",
-      "territory": 3044,
-      "showName": false
+      "territory": 3044
     },
     {
       "id": "terre-de-labour",
@@ -1662,6 +1656,7 @@
     {
       "id": "principaute-episcopale-d-augsbourg",
       "name": "principauté épiscopale d'Augsbourg",
+      "forceShortName": true,
       "rank": "principality",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -1669,8 +1664,7 @@
       "existsTo": null,
       "colour": "#a6967c",
       "wikidata": "Q173863",
-      "territory": 3093,
-      "showName": false
+      "territory": 3093
     },
     {
       "id": "duche-de-milan",
@@ -1687,6 +1681,7 @@
     {
       "id": "duche-de-bar",
       "name": "duché de Bar",
+      "forceShortName": true,
       "rank": "duchy",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -1694,8 +1689,7 @@
       "existsTo": null,
       "colour": "#aea373",
       "wikidata": "Q706679",
-      "territory": 3094,
-      "showName": false
+      "territory": 3094
     },
     {
       "id": "comte-d-ormond",
@@ -1761,6 +1755,7 @@
     {
       "id": "eveche-de-wurtzbourg",
       "name": "évêché de Wurtzbourg",
+      "shortName": "Wurtzbourg",
       "rank": "episcopal_lordship",
       "status": null,
       "suzerain": "royaume-de-germanie",
@@ -1773,15 +1768,15 @@
     {
       "id": "comte-d-armagnac",
       "name": "comté d'Armagnac",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 960,
+      "existsTo": 1607,
       "colour": "#4084e3",
       "wikidata": "Q1411349",
-      "territory": 2733,
-      "showName": false
+      "territory": 2733
     },
     {
       "id": "duche-de-gueldre",
@@ -1799,11 +1794,12 @@
     {
       "id": "comte-de-la-marche",
       "name": "comté de la Marche",
+      "shortName": "La Marche",
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 950,
+      "existsTo": 1790,
       "colour": "#3175d4",
       "wikidata": "Q921473",
       "territory": 2736,
@@ -1885,6 +1881,7 @@
     {
       "id": "margraviat-de-haute-lusace",
       "name": "margraviat de Haute-Lusace",
+      "shortName": "Haute-Lusace",
       "rank": "march",
       "status": null,
       "suzerain": "kingdom-of-bohemia",
@@ -1892,7 +1889,8 @@
       "existsTo": null,
       "colour": "#816573",
       "wikidata": null,
-      "territory": 4030
+      "territory": 4030,
+      "showInAtlas": true
     },
     {
       "id": "comitat-de-szabolcs",
@@ -2043,15 +2041,15 @@
     {
       "id": "comte-d-angouleme",
       "name": "comté d'Angoulême",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
-      "existsFrom": null,
+      "existsFrom": 866,
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 2739,
-      "showName": false
+      "territory": 2739
     },
     {
       "id": "patrie-du-frioul",
@@ -2122,7 +2120,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#4c8de6",
+      "colour": "#1650a2",
       "wikidata": "Q19336869",
       "territory": 2738,
       "showName": false
@@ -2130,6 +2128,7 @@
     {
       "id": "marche-de-lusace",
       "name": "marche de Lusace",
+      "shortName": "Lusace",
       "forceShortName": true,
       "rank": "march",
       "status": "country",
@@ -2138,20 +2137,21 @@
       "existsTo": null,
       "colour": "#baa088",
       "wikidata": "Q677501",
-      "territory": 2614
+      "territory": 2614,
+      "showInAtlas": true
     },
     {
       "id": "comte-d-artois",
       "name": "comté d'Artois",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#83324f",
+      "colour": "#6d2c4d",
       "wikidata": "Q778266",
-      "territory": 2734,
-      "showName": false
+      "territory": 2734
     },
     {
       "id": "comitat-de-zarand",
@@ -2332,6 +2332,7 @@
       "colour": "#94a263",
       "wikidata": "Q534894",
       "territory": 1502,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -2342,7 +2343,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#4084e3",
+      "colour": "#14478e",
       "wikidata": null,
       "territory": 2742,
       "showName": false
@@ -2368,7 +2369,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8d3555",
+      "colour": "#6d2c4d",
       "wikidata": "Q309460",
       "territory": 3070
     },
@@ -2641,7 +2642,8 @@
       "existsTo": null,
       "colour": "#70a99f",
       "wikidata": null,
-      "territory": 4037
+      "territory": 4037,
+      "showName": false
     },
     {
       "id": "comitat-de-bereg",
@@ -2837,6 +2839,7 @@
       "colour": "#7370a9",
       "wikidata": "Q684501",
       "territory": 962,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -2854,6 +2857,7 @@
     {
       "id": "principaute-episcopale-de-strasbourg",
       "name": "principauté épiscopale de Strasbourg",
+      "forceShortName": true,
       "rank": "episcopal_lordship",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -2861,8 +2865,7 @@
       "existsTo": null,
       "colour": "#a0837a",
       "wikidata": "Q771332",
-      "territory": 3090,
-      "showName": false
+      "territory": 3090
     },
     {
       "id": "pays-de-pavie",
@@ -2898,7 +2901,9 @@
       "existsTo": null,
       "colour": "#8faab3",
       "wikidata": null,
-      "territory": 4039
+      "territory": 4039,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "comte-de-waldbourg",
@@ -3099,6 +3104,7 @@
     {
       "id": "margraviat-de-bade",
       "name": "margraviat de Bade",
+      "forceShortName": true,
       "rank": "march",
       "status": "country",
       "suzerain": "royaume-de-germanie",
@@ -3106,8 +3112,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q650489",
-      "territory": 3110,
-      "showName": false
+      "territory": 3110
     },
     {
       "id": "comitat-de-belso-szolnok",
@@ -3131,8 +3136,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q1481436",
-      "territory": 2741,
-      "showName": false
+      "territory": 2741
     },
     {
       "id": "comte-de-bigorre",
@@ -3144,11 +3148,13 @@
       "existsTo": null,
       "colour": "#3175d4",
       "wikidata": null,
-      "territory": 2743
+      "territory": 2743,
+      "showName": false
     },
     {
       "id": "principaute-episcopale-d-osnabruck",
       "name": "principauté épiscopale d'Osnabrück",
+      "forceShortName": true,
       "rank": "episcopal_lordship",
       "status": null,
       "suzerain": "royaume-de-germanie",
@@ -3156,7 +3162,8 @@
       "existsTo": null,
       "colour": "#aca695",
       "wikidata": "Q477035",
-      "territory": 3086
+      "territory": 3086,
+      "showName": false
     },
     {
       "id": "comte-de-cleves",
@@ -3370,7 +3377,8 @@
       "existsTo": null,
       "colour": "#b3b38f",
       "wikidata": null,
-      "territory": 4042
+      "territory": 4042,
+      "showInAtlas": true
     },
     {
       "id": "comtat-venaissin-saint-siege",
@@ -3468,6 +3476,7 @@
       "colour": "#9463a2",
       "wikidata": "Q570702",
       "territory": 957,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -3480,7 +3489,9 @@
       "existsTo": null,
       "colour": "#75a970",
       "wikidata": "Q568471",
-      "territory": 4043
+      "territory": 4043,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "pays-de-plaisance",
@@ -3518,6 +3529,7 @@
       "colour": "#63a274",
       "wikidata": "Q606974",
       "territory": 1515,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -3547,6 +3559,7 @@
     {
       "id": "pays-de-padoue",
       "name": "pays de Padoue",
+      "forceShortName": true,
       "rank": "lordship",
       "status": null,
       "suzerain": "republic-of-venice",
@@ -3566,7 +3579,9 @@
       "existsTo": null,
       "colour": "#a08a9a",
       "wikidata": "Q700117",
-      "territory": 768
+      "territory": 768,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "comitat-de-torontal",
@@ -3664,7 +3679,8 @@
       "existsTo": null,
       "colour": "#ac95ac",
       "wikidata": "Q325725",
-      "territory": 1517
+      "territory": 1517,
+      "showInAtlas": true
     },
     {
       "id": "pays-de-bergame",
@@ -3724,7 +3740,8 @@
       "existsTo": null,
       "colour": "#8fa1b3",
       "wikidata": "Q650645",
-      "territory": 3129
+      "territory": 3129,
+      "showName": false
     },
     {
       "id": "comitat-de-ugocsa",
@@ -3820,7 +3837,8 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": null,
-      "territory": 4046
+      "territory": 4046,
+      "showName": false
     },
     {
       "id": "duche-de-liegnitz",
@@ -3832,7 +3850,9 @@
       "existsTo": null,
       "colour": "#70a991",
       "wikidata": "Q570740",
-      "territory": 958
+      "territory": 958,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "pays-de-cremone",
@@ -3868,7 +3888,9 @@
       "existsTo": null,
       "colour": "#a68364",
       "wikidata": "Q661110",
-      "territory": 2609
+      "territory": 2609,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "comitat-de-veroce",
@@ -3934,6 +3956,7 @@
     {
       "id": "comte-d-eu",
       "name": "comté d'Eu",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
@@ -3941,8 +3964,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q1978341",
-      "territory": 2760,
-      "showName": false
+      "territory": 2760
     },
     {
       "id": "comte-de-gorizia",
@@ -3967,7 +3989,8 @@
       "existsTo": null,
       "colour": "#a97099",
       "wikidata": "Q30904844",
-      "territory": 3105
+      "territory": 3105,
+      "showName": false
     },
     {
       "id": "comitat-de-kis-hont",
@@ -4001,7 +4024,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6f2a43",
+      "colour": "#6d2c4d",
       "wikidata": "Q599613",
       "territory": 3103,
       "showName": false
@@ -4064,7 +4087,9 @@
       "existsTo": null,
       "colour": "#657381",
       "wikidata": null,
-      "territory": 4049
+      "territory": 4049,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "comitat-de-moson",
@@ -4173,7 +4198,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8d3555",
+      "colour": "#6d2c4d",
       "wikidata": "Q1945565",
       "territory": 4004,
       "showName": false
@@ -4325,7 +4350,8 @@
       "existsTo": null,
       "colour": "#638694",
       "wikidata": null,
-      "territory": 4053
+      "territory": 4053,
+      "showName": false
     },
     {
       "id": "comte-de-charolais",
@@ -4335,7 +4361,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#83324f",
+      "colour": "#6d2c4d",
       "wikidata": null,
       "territory": 2746
     },
@@ -4350,6 +4376,7 @@
       "colour": "#a9708f",
       "wikidata": "Q566639",
       "territory": 1000,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -4462,7 +4489,8 @@
       "existsTo": null,
       "colour": "#657a81",
       "wikidata": "Q881030",
-      "territory": 3078
+      "territory": 3078,
+      "showName": false
     },
     {
       "id": "principaute-episcopale-de-spire",
@@ -4536,7 +4564,8 @@
       "existsTo": null,
       "colour": "#70a977",
       "wikidata": null,
-      "territory": 3097
+      "territory": 3097,
+      "showName": false
     },
     {
       "id": "republique-d-ancone",
@@ -4608,7 +4637,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7c2f4b",
+      "colour": "#6d2c4d",
       "wikidata": "Q697787",
       "territory": 3124,
       "showName": false
@@ -4737,7 +4766,8 @@
       "existsTo": null,
       "colour": "#8fb38f",
       "wikidata": "Q15128058",
-      "territory": 4058
+      "territory": 4058,
+      "showName": false
     },
     {
       "id": "comte-de-limpurg",
@@ -4749,7 +4779,8 @@
       "existsTo": null,
       "colour": "#5e5e88",
       "wikidata": null,
-      "territory": 4059
+      "territory": 4059,
+      "showName": false
     },
     {
       "id": "marquisat-de-ceva",
@@ -4835,7 +4866,9 @@
       "existsTo": null,
       "colour": "#6379a2",
       "wikidata": "Q671899",
-      "territory": 959
+      "territory": 959,
+      "showInAtlas": true,
+      "showName": false
     },
     {
       "id": "duche-de-munsterberg",
@@ -4848,6 +4881,7 @@
       "colour": "#99a263",
       "wikidata": "Q467236",
       "territory": 1437,
+      "showInAtlas": true,
       "showName": false
     },
     {
@@ -4860,7 +4894,8 @@
       "existsTo": null,
       "colour": "#a695ac",
       "wikidata": null,
-      "territory": 4062
+      "territory": 4062,
+      "showName": false
     },
     {
       "id": "seigneurie-de-loano",
@@ -4894,9 +4929,10 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#195ab5",
+      "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 4109
+      "territory": 4109,
+      "showName": false
     },
     {
       "id": "seigneurie-de-pesaro",
@@ -4921,7 +4957,8 @@
       "existsTo": null,
       "colour": "#8770a9",
       "wikidata": null,
-      "territory": 4064
+      "territory": 4064,
+      "showName": false
     },
     {
       "id": "ville-imperiale-de-nuremberg",
@@ -5035,7 +5072,8 @@
       "existsTo": null,
       "colour": "#aeadae",
       "wikidata": null,
-      "territory": 4147
+      "territory": 4147,
+      "showName": false
     },
     {
       "id": "ville-libre-de-rothenbourg",
@@ -5047,7 +5085,8 @@
       "existsTo": null,
       "colour": "#9e70a9",
       "wikidata": null,
-      "territory": 4066
+      "territory": 4066,
+      "showName": false
     },
     {
       "id": "sept-communes",
@@ -5153,11 +5192,12 @@
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-germanie",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 1070,
+      "existsTo": 1585,
       "colour": "#7072a9",
       "wikidata": "Q2598686",
-      "territory": 3173
+      "territory": 3173,
+      "showName": false
     },
     {
       "id": "comte-de-montbeliard",
@@ -5181,7 +5221,8 @@
       "existsTo": null,
       "colour": "#b9b8b9",
       "wikidata": null,
-      "territory": 4149
+      "territory": 4149,
+      "showName": false
     },
     {
       "id": "comte-de-wittgenstein",
@@ -5193,7 +5234,8 @@
       "existsTo": null,
       "colour": "#7170a9",
       "wikidata": null,
-      "territory": 4069
+      "territory": 4069,
+      "showName": false
     },
     {
       "id": "comte-de-vintimille",
@@ -5362,7 +5404,8 @@
       "existsTo": null,
       "colour": "#8cb6a6",
       "wikidata": "Q543840",
-      "territory": 3125
+      "territory": 3125,
+      "showName": false
     },
     {
       "id": "siege-saxon-de-kohalom",
@@ -5386,7 +5429,8 @@
       "existsTo": null,
       "colour": "#a9a370",
       "wikidata": "Q1949521",
-      "territory": 4074
+      "territory": 4074,
+      "showName": false
     },
     {
       "id": "marquisat-de-lunigiana",
@@ -5422,7 +5466,8 @@
       "existsTo": null,
       "colour": "#5e5e88",
       "wikidata": null,
-      "territory": 4077
+      "territory": 4077,
+      "showName": false
     },
     {
       "id": "duche-de-palatinat-deux-ponts",
@@ -5434,7 +5479,8 @@
       "existsTo": null,
       "colour": "#84abb4",
       "wikidata": null,
-      "territory": 4078
+      "territory": 4078,
+      "showName": false
     },
     {
       "id": "seigneurie-de-dolceacqua",
@@ -5494,7 +5540,8 @@
       "existsTo": null,
       "colour": "#816581",
       "wikidata": null,
-      "territory": 4082
+      "territory": 4082,
+      "showName": false
     },
     {
       "id": "comte-de-wied",
@@ -5506,7 +5553,8 @@
       "existsTo": null,
       "colour": "#ac95a6",
       "wikidata": "Q699731",
-      "territory": 3189
+      "territory": 3189,
+      "showName": false
     },
     {
       "id": "abbaye-d-hersfeld",
@@ -5541,9 +5589,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1314,
       "existsTo": 1793,
+      "colour": "#cf8289",
       "wikidata": "Q9377200",
-      "territory": 2477,
-      "colour": "#cf8289"
+      "territory": 2477
     },
     {
       "id": "voivodie-de-kalisz",
@@ -5553,9 +5601,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1314,
       "existsTo": 1793,
+      "colour": "#c5666f",
       "wikidata": "Q13403542",
-      "territory": 2478,
-      "colour": "#c5666f"
+      "territory": 2478
     },
     {
       "id": "voivodie-de-sieradz",
@@ -5565,9 +5613,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1339,
       "existsTo": 1793,
+      "colour": "#b14a54",
       "wikidata": "Q1023589",
-      "territory": 2300,
-      "colour": "#b14a54"
+      "territory": 2300
     },
     {
       "id": "voivodie-de-leczyca",
@@ -5577,9 +5625,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1339,
       "existsTo": 1793,
+      "colour": "#cf8289",
       "wikidata": "Q970940",
-      "territory": 2304,
-      "colour": "#cf8289"
+      "territory": 2304
     },
     {
       "id": "voivodie-de-brzesc-en-cujavie",
@@ -5589,9 +5637,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": null,
       "existsTo": null,
+      "colour": "#ba535d",
       "wikidata": "Q973078",
-      "territory": 2484,
-      "colour": "#ba535d"
+      "territory": 2484
     },
     {
       "id": "voivodie-de-inowroclaw",
@@ -5601,9 +5649,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1400,
       "existsTo": 1772,
+      "colour": "#cf8289",
       "wikidata": "Q2517248",
-      "territory": 2483,
-      "colour": "#cf8289"
+      "territory": 2483
     },
     {
       "id": "voivodie-de-plock",
@@ -5613,8 +5661,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1495,
       "existsTo": 1793,
-      "wikidata": "Q11405685",
       "colour": "#c25e68",
+      "wikidata": "Q11405685",
       "territory": 3725
     },
     {
@@ -5625,8 +5673,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1462,
       "existsTo": 1793,
-      "wikidata": "Q2517509",
       "colour": "#bd5660",
+      "wikidata": "Q2517509",
       "territory": 3726
     },
     {
@@ -5637,9 +5685,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1314,
       "existsTo": 1795,
+      "colour": "#bf5862",
       "wikidata": "Q94449",
-      "territory": 2293,
-      "colour": "#bf5862"
+      "territory": 2293
     },
     {
       "id": "voivodie-de-sandomierz",
@@ -5649,9 +5697,9 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1400,
       "existsTo": 1795,
+      "colour": "#c76d76",
       "wikidata": "Q2253235",
-      "territory": 2298,
-      "colour": "#c76d76"
+      "territory": 2298
     },
     {
       "id": "voivodie-de-lublin",
@@ -5661,8 +5709,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1474,
       "existsTo": 1795,
-      "wikidata": "Q1047730",
       "colour": "#c66871",
+      "wikidata": "Q1047730",
       "territory": 3727
     },
     {
@@ -5673,8 +5721,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1434,
       "existsTo": 1772,
-      "wikidata": "Q1393801",
       "colour": "#ba535d",
+      "wikidata": "Q1393801",
       "territory": 3728
     },
     {
@@ -5685,8 +5733,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1462,
       "existsTo": 1793,
-      "wikidata": "Q2045675",
       "colour": "#c25e68",
+      "wikidata": "Q2045675",
       "territory": 3729
     },
     {
@@ -5697,8 +5745,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1434,
       "existsTo": 1793,
-      "wikidata": "Q2300112",
       "colour": "#c66871",
+      "wikidata": "Q2300112",
       "territory": 3730
     },
     {
@@ -5709,8 +5757,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1466,
       "existsTo": 1772,
-      "wikidata": "Q1048909",
       "colour": "#bf5862",
+      "wikidata": "Q1048909",
       "territory": 3731
     },
     {
@@ -5721,8 +5769,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1466,
       "existsTo": 1793,
-      "wikidata": "Q2254440",
       "colour": "#b64f59",
+      "wikidata": "Q2254440",
       "territory": 3732
     },
     {
@@ -5733,8 +5781,8 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": 1466,
       "existsTo": 1772,
-      "wikidata": "Q82114",
       "colour": "#c66871",
+      "wikidata": "Q82114",
       "territory": 3733
     },
     {
@@ -5745,8 +5793,8 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1413,
       "existsTo": 1795,
-      "wikidata": "Q2347967",
       "colour": "#533e31",
+      "wikidata": "Q2347967",
       "territory": 3985
     },
     {
@@ -5757,8 +5805,8 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1413,
       "existsTo": 1795,
-      "wikidata": "Q2347932",
       "colour": "#5c4536",
+      "wikidata": "Q2347932",
       "territory": 3986
     },
     {
@@ -5769,8 +5817,8 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1471,
       "existsTo": 1793,
-      "wikidata": "Q1419574",
       "colour": "#6a5243",
+      "wikidata": "Q1419574",
       "territory": 3987
     },
     {
@@ -5781,9 +5829,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1219,
       "existsTo": null,
+      "colour": "#634b3c",
       "wikidata": null,
-      "territory": 1436,
-      "colour": "#634b3c"
+      "territory": 1436
     },
     {
       "id": "terre-de-novogroudok",
@@ -5793,9 +5841,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1150,
       "existsTo": null,
+      "colour": "#584234",
       "wikidata": "Q13031709",
-      "territory": 2913,
-      "colour": "#584234"
+      "territory": 2913
     },
     {
       "id": "terre-de-polotsk",
@@ -5805,9 +5853,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 850,
       "existsTo": null,
+      "colour": "#584234",
       "wikidata": "Q517333",
-      "territory": 2918,
-      "colour": "#584234"
+      "territory": 2918
     },
     {
       "id": "terre-de-vitebsk",
@@ -5817,9 +5865,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1101,
       "existsTo": 1508,
+      "colour": "#705442",
       "wikidata": "Q2621010",
-      "territory": 2920,
-      "colour": "#705442"
+      "territory": 2920
     },
     {
       "id": "volhynie",
@@ -5829,9 +5877,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 987,
       "existsTo": 1452,
+      "colour": "#705442",
       "wikidata": "Q680472",
-      "territory": 2933,
-      "colour": "#705442"
+      "territory": 2933
     },
     {
       "id": "terre-de-smolensk",
@@ -5841,9 +5889,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1010,
       "existsTo": 1508,
+      "colour": "#604839",
       "wikidata": "Q1483495",
-      "territory": 2922,
-      "colour": "#604839"
+      "territory": 2922
     },
     {
       "id": "terre-de-bryansk",
@@ -5853,9 +5901,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1146,
       "existsTo": null,
+      "colour": "#6b503f",
       "wikidata": "Q4097563",
-      "territory": 2923,
-      "colour": "#6b503f"
+      "territory": 2923
     },
     {
       "id": "principaute-de-karachev",
@@ -5865,9 +5913,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1310,
       "existsTo": null,
+      "colour": "#584234",
       "wikidata": null,
-      "territory": 2924,
-      "colour": "#584234"
+      "territory": 2924
     },
     {
       "id": "principaute-de-troubtchevsk",
@@ -5877,9 +5925,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1164,
       "existsTo": 1566,
+      "colour": "#634a3b",
       "wikidata": "Q4464271",
-      "territory": 2925,
-      "colour": "#634a3b"
+      "territory": 2925
     },
     {
       "id": "principaute-de-starodoub",
@@ -5889,9 +5937,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1150,
       "existsTo": 1517,
+      "colour": "#705442",
       "wikidata": "Q16701789",
-      "territory": 2926,
-      "colour": "#705442"
+      "territory": 2926
     },
     {
       "id": "terre-de-gomel",
@@ -5901,9 +5949,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1142,
       "existsTo": null,
+      "colour": "#634a3b",
       "wikidata": null,
-      "territory": 2927,
-      "colour": "#634a3b"
+      "territory": 2927
     },
     {
       "id": "terre-de-tchernigov",
@@ -5913,9 +5961,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 988,
       "existsTo": 1402,
+      "colour": "#6b503f",
       "wikidata": "Q1322662",
-      "territory": 2928,
-      "colour": "#6b503f"
+      "territory": 2928
     },
     {
       "id": "principaute-de-novgorod-severski",
@@ -5925,9 +5973,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1139,
       "existsTo": null,
+      "colour": "#584234",
       "wikidata": null,
-      "territory": 2929,
-      "colour": "#584234"
+      "territory": 2929
     },
     {
       "id": "terre-de-rylsk",
@@ -5937,9 +5985,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1152,
       "existsTo": null,
+      "colour": "#5d4637",
       "wikidata": "Q4401965",
-      "territory": 2930,
-      "colour": "#5d4637"
+      "territory": 2930
     },
     {
       "id": "terre-de-poutivl",
@@ -5949,9 +5997,9 @@
       "suzerain": "grand-duchy-of-lithuania",
       "existsFrom": 1146,
       "existsTo": null,
+      "colour": "#705442",
       "wikidata": "Q7215681",
-      "territory": 2931,
-      "colour": "#705442"
+      "territory": 2931
     },
     {
       "id": "nubie",
@@ -5973,9 +6021,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1096,
       "existsTo": null,
+      "colour": "#689c63",
       "wikidata": "Q4362098",
-      "territory": 2971,
-      "colour": "#689c63"
+      "territory": 2971
     },
     {
       "id": "novgorod-republic",
@@ -5985,9 +6033,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1136,
       "existsTo": 1478,
+      "colour": "#81b07c",
       "wikidata": "Q151536",
-      "territory": 773,
-      "colour": "#81b07c"
+      "territory": 773
     },
     {
       "id": "nenets",
@@ -5997,9 +6045,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1096,
       "existsTo": null,
+      "colour": "#74a86f",
       "wikidata": "Q166176",
-      "territory": 2972,
-      "colour": "#74a86f"
+      "territory": 2972
     },
     {
       "id": "perm-de-la-vytchegda",
@@ -6009,9 +6057,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1187,
       "existsTo": 1481,
+      "colour": "#74a86f",
       "wikidata": "Q4351573",
-      "territory": 2973,
-      "colour": "#74a86f"
+      "territory": 2973
     },
     {
       "id": "grande-perm",
@@ -6021,9 +6069,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1323,
       "existsTo": 1708,
+      "colour": "#6ea269",
       "wikidata": "Q385084",
-      "territory": 2974,
-      "colour": "#6ea269"
+      "territory": 2974
     },
     {
       "id": "maris",
@@ -6033,9 +6081,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 950,
       "existsTo": null,
+      "colour": "#84b380",
       "wikidata": "Q214361",
-      "territory": 2975,
-      "colour": "#84b380"
+      "territory": 2975
     },
     {
       "id": "principaute-de-rostov",
@@ -6045,9 +6093,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 862,
       "existsTo": 1474,
+      "colour": "#689c63",
       "wikidata": "Q4398533",
-      "territory": 2968,
-      "colour": "#689c63"
+      "territory": 2968
     },
     {
       "id": "terre-de-viatka",
@@ -6057,9 +6105,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1190,
       "existsTo": null,
+      "colour": "#6ea269",
       "wikidata": "Q4130481",
-      "territory": 2976,
-      "colour": "#6ea269"
+      "territory": 2976
     },
     {
       "id": "principaute-de-nijni-novgorod",
@@ -6069,9 +6117,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1341,
       "existsTo": 1447,
+      "colour": "#7eae79",
       "wikidata": "Q4318679",
-      "territory": 2958,
-      "colour": "#7eae79"
+      "territory": 2958
     },
     {
       "id": "oudmourtes",
@@ -6081,9 +6129,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 921,
       "existsTo": null,
+      "colour": "#7eae79",
       "wikidata": "Q184922",
-      "territory": 2977,
-      "colour": "#7eae79"
+      "territory": 2977
     },
     {
       "id": "principaute-de-iaroslavl",
@@ -6093,9 +6141,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1218,
       "existsTo": 1463,
+      "colour": "#74a86f",
       "wikidata": "Q1483421",
-      "territory": 2969,
-      "colour": "#74a86f"
+      "territory": 2969
     },
     {
       "id": "tver",
@@ -6105,9 +6153,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1247,
       "existsTo": 1485,
+      "colour": "#74a86f",
       "wikidata": "Q163268",
-      "territory": 1158,
-      "colour": "#74a86f"
+      "territory": 1158
     },
     {
       "id": "mordves",
@@ -6117,9 +6165,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 950,
       "existsTo": null,
+      "colour": "#71a56c",
       "wikidata": "Q33543",
-      "territory": 2978,
-      "colour": "#71a56c"
+      "territory": 2978
     },
     {
       "id": "principautes-de-la-haute-oka",
@@ -6129,9 +6177,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1350,
       "existsTo": 1550,
+      "colour": "#81b07c",
       "wikidata": "Q1939894",
-      "territory": 2493,
-      "colour": "#81b07c"
+      "territory": 2493
     },
     {
       "id": "terre-de-viazma",
@@ -6141,8 +6189,8 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": null,
       "existsTo": null,
-      "wikidata": "Q4130229",
       "colour": "#74a86f",
+      "wikidata": "Q4130229",
       "territory": 3989
     },
     {
@@ -6153,9 +6201,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1381,
       "existsTo": null,
+      "colour": "#81b07c",
       "wikidata": "Q65169054",
-      "territory": 2962,
-      "colour": "#81b07c"
+      "territory": 2962
     },
     {
       "id": "principaute-de-mourom",
@@ -6165,9 +6213,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1127,
       "existsTo": null,
+      "colour": "#689c63",
       "wikidata": "Q549817",
-      "territory": 2961,
-      "colour": "#689c63"
+      "territory": 2961
     },
     {
       "id": "principaute-de-vladimir",
@@ -6177,9 +6225,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1125,
       "existsTo": null,
+      "colour": "#71a56c",
       "wikidata": "Q83546",
-      "territory": 2959,
-      "colour": "#71a56c"
+      "territory": 2959
     },
     {
       "id": "principaute-de-serpoukhov",
@@ -6189,9 +6237,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1378,
       "existsTo": null,
+      "colour": "#689c63",
       "wikidata": "Q4417810",
-      "territory": 2966,
-      "colour": "#689c63"
+      "territory": 2966
     },
     {
       "id": "principaute-de-mojaisk",
@@ -6201,9 +6249,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1277,
       "existsTo": 1493,
+      "colour": "#81b07c",
       "wikidata": "Q4299521",
-      "territory": 2965,
-      "colour": "#81b07c"
+      "territory": 2965
     },
     {
       "id": "principaute-de-rjev",
@@ -6213,9 +6261,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1315,
       "existsTo": null,
+      "colour": "#689c63",
       "wikidata": "Q4394249",
-      "territory": 2970,
-      "colour": "#689c63"
+      "territory": 2970
     },
     {
       "id": "principaute-de-pereslavl",
@@ -6225,9 +6273,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1175,
       "existsTo": null,
+      "colour": "#84b380",
       "wikidata": "Q4351264",
-      "territory": 2963,
-      "colour": "#84b380"
+      "territory": 2963
     },
     {
       "id": "principaute-de-beloozero",
@@ -6237,9 +6285,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1238,
       "existsTo": 1485,
+      "colour": "#7aac75",
       "wikidata": "Q1967380",
-      "territory": 2954,
-      "colour": "#7aac75"
+      "territory": 2954
     },
     {
       "id": "principaute-d-ouglitch",
@@ -6249,9 +6297,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1218,
       "existsTo": null,
+      "colour": "#6ea269",
       "wikidata": "Q4468937",
-      "territory": 2967,
-      "colour": "#6ea269"
+      "territory": 2967
     },
     {
       "id": "principaute-de-kostroma",
@@ -6261,9 +6309,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1246,
       "existsTo": null,
+      "colour": "#84b380",
       "wikidata": "Q4235573",
-      "territory": 2956,
-      "colour": "#84b380"
+      "territory": 2956
     },
     {
       "id": "terre-de-vologda",
@@ -6273,9 +6321,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1147,
       "existsTo": null,
+      "colour": "#6ea269",
       "wikidata": null,
-      "territory": 2955,
-      "colour": "#6ea269"
+      "territory": 2955
     },
     {
       "id": "principaute-de-dmitrov",
@@ -6285,9 +6333,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1280,
       "existsTo": null,
+      "colour": "#689c63",
       "wikidata": "Q4163043",
-      "territory": 2964,
-      "colour": "#689c63"
+      "territory": 2964
     },
     {
       "id": "principaute-de-galitch",
@@ -6297,9 +6345,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1247,
       "existsTo": 1450,
+      "colour": "#74a86f",
       "wikidata": "Q4132558",
-      "territory": 2957,
-      "colour": "#74a86f"
+      "territory": 2957
     },
     {
       "id": "principaute-de-starodoub-kliazma",
@@ -6309,9 +6357,9 @@
       "suzerain": "grand-principality-of-moscow",
       "existsFrom": 1217,
       "existsTo": 1400,
+      "colour": "#689c63",
       "wikidata": "Q4440238",
-      "territory": 2960,
-      "colour": "#689c63"
+      "territory": 2960
     },
     {
       "id": "circassiens",
@@ -6321,9 +6369,9 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
+      "colour": "#a08a8e",
       "wikidata": "Q15763",
-      "territory": 3990,
-      "colour": "#a08a8e"
+      "territory": 3990
     },
     {
       "id": "union-de-kalmar",
@@ -6910,9 +6958,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1475,
       "existsTo": null,
+      "colour": "#276645",
       "wikidata": null,
-      "territory": 4002,
-      "colour": "#276645"
+      "territory": 4002
     },
     {
       "id": "sandjak-smederevo",
@@ -6922,9 +6970,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1459,
       "existsTo": null,
+      "colour": "#245e40",
       "wikidata": "Q1813999",
-      "territory": 3992,
-      "colour": "#245e40"
+      "territory": 3992
     },
     {
       "id": "sandjak-bosnie",
@@ -6934,9 +6982,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1463,
       "existsTo": null,
+      "colour": "#2a6d4a",
       "wikidata": "Q12628176",
-      "territory": 3991,
-      "colour": "#2a6d4a"
+      "territory": 3991
     },
     {
       "id": "sandjak-trabzon",
@@ -6946,9 +6994,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1461,
       "existsTo": null,
+      "colour": "#21563a",
       "wikidata": "Q15210208",
-      "territory": 4000,
-      "colour": "#21563a"
+      "territory": 4000
     },
     {
       "id": "sandjak-moree",
@@ -6958,9 +7006,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1460,
       "existsTo": null,
+      "colour": "#2a6d4a",
       "wikidata": "Q17149890",
-      "territory": 3996,
-      "colour": "#2a6d4a"
+      "territory": 3996
     },
     {
       "id": "sandjak-vize",
@@ -6970,9 +7018,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1453,
       "existsTo": null,
+      "colour": "#245e40",
       "wikidata": "Q16933251",
-      "territory": 4001,
-      "colour": "#245e40"
+      "territory": 4001
     },
     {
       "id": "sandjak-karli-eli",
@@ -6982,9 +7030,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1480,
       "existsTo": null,
+      "colour": "#245e40",
       "wikidata": "Q6372508",
-      "territory": 3999,
-      "colour": "#245e40"
+      "territory": 3999
     },
     {
       "id": "sandjak-egriboz",
@@ -6994,9 +7042,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1471,
       "existsTo": null,
+      "colour": "#276645",
       "wikidata": "Q7418365",
-      "territory": 3997,
-      "colour": "#276645"
+      "territory": 3997
     },
     {
       "id": "sandjak-scutari",
@@ -7006,9 +7054,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1479,
       "existsTo": null,
+      "colour": "#245e40",
       "wikidata": "Q7418374",
-      "territory": 3993,
-      "colour": "#245e40"
+      "territory": 3993
     },
     {
       "id": "sandjak-avlona",
@@ -7018,9 +7066,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1466,
       "existsTo": null,
+      "colour": "#2a6d4a",
       "wikidata": "Q7418359",
-      "territory": 3994,
-      "colour": "#2a6d4a"
+      "territory": 3994
     },
     {
       "id": "sandjak-midilli",
@@ -7030,9 +7078,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1462,
       "existsTo": null,
+      "colour": "#21563a",
       "wikidata": null,
-      "territory": 4003,
-      "colour": "#21563a"
+      "territory": 4003
     },
     {
       "id": "sandjak-ioannina",
@@ -7042,9 +7090,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1430,
       "existsTo": null,
+      "colour": "#2d754f",
       "wikidata": "Q7418371",
-      "territory": 3998,
-      "colour": "#2d754f"
+      "territory": 3998
     },
     {
       "id": "sandjak-elbasan",
@@ -7054,9 +7102,9 @@
       "suzerain": "ottoman-empire",
       "existsFrom": 1466,
       "existsTo": null,
+      "colour": "#21563a",
       "wikidata": "Q7418366",
-      "territory": 3995,
-      "colour": "#21563a"
+      "territory": 3995
     },
     {
       "id": "sandjak-karesi",
@@ -8515,12 +8563,13 @@
     {
       "id": "comte-de-poitou",
       "name": "comté de Poitou",
+      "forceShortName": true,
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
       "existsFrom": 778,
       "existsTo": 1416,
-      "colour": "#4084e3",
+      "colour": "#14478e",
       "wikidata": "Q2991374",
       "territory": 2720
     },
@@ -8533,25 +8582,14 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 841,
       "existsTo": 1449,
-      "colour": "#1b5cb8",
+      "colour": "#14478e",
       "wikidata": "Q7703611",
       "territory": 2769
     },
     {
-      "id": "duchy-of-burgundy",
-      "name": "duché de Bourgogne",
-      "rank": "duchy",
-      "status": "country",
-      "suzerain": "royaume-de-france",
-      "existsFrom": 880,
-      "existsTo": 1477,
-      "colour": "#3175d4",
-      "wikidata": "Q4712",
-      "territory": 2721
-    },
-    {
       "id": "dauphine-de-viennois",
       "name": "dauphiné de Viennois",
+      "shortName": "Dauphiné",
       "rank": "county",
       "status": "country",
       "suzerain": "royaume-de-france",
@@ -8582,7 +8620,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 957,
       "existsTo": 1790,
-      "colour": "#4c8de6",
+      "colour": "#14478e",
       "wikidata": "Q732738",
       "territory": 2729,
       "showName": false
@@ -8590,15 +8628,15 @@
     {
       "id": "duche-d-anjou",
       "name": "duché d'Anjou",
+      "forceShortName": true,
       "rank": "duchy",
       "status": "country",
       "suzerain": "royaume-de-france",
       "existsFrom": 1360,
       "existsTo": 1790,
-      "colour": "#3175d4",
+      "colour": "#1650a2",
       "wikidata": "Q3040803",
-      "territory": 2730,
-      "showName": false
+      "territory": 2730
     },
     {
       "id": "sirerie-d-albret",
@@ -8647,7 +8685,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 906,
       "existsTo": null,
-      "colour": "#4c8de6",
+      "colour": "#14478e",
       "wikidata": "Q115801604",
       "territory": 2751,
       "showName": false
@@ -8660,7 +8698,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": 896,
       "existsTo": 1501,
-      "colour": "#4c8de6",
+      "colour": "#154b98",
       "wikidata": "Q1431527",
       "territory": 2755,
       "showName": false
@@ -8714,11 +8752,13 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": null,
-      "territory": 2765
+      "territory": 2765,
+      "showName": false
     },
     {
       "id": "quercy-et-agenais",
       "name": "Quercy et Agenais",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
@@ -8731,6 +8771,7 @@
     {
       "id": "comte-de-saintonge",
       "name": "comté de Saintonge",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
@@ -8755,18 +8796,20 @@
     {
       "id": "picardie",
       "name": "Picardie",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
       "existsFrom": 1098,
       "existsTo": null,
-      "colour": "#195ab5",
+      "colour": "#14478e",
       "wikidata": "Q1249603",
       "territory": 2697
     },
     {
       "id": "comte-de-guise",
       "name": "comté de Guise",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
@@ -8779,6 +8822,7 @@
     {
       "id": "comte-de-champagne",
       "name": "comté de Champagne",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
@@ -8798,11 +8842,13 @@
       "existsTo": null,
       "colour": "#14478e",
       "wikidata": "Q1142571",
-      "territory": 2707
+      "territory": 2707,
+      "showName": false
     },
     {
       "id": "senechaussee-de-beaucaire",
       "name": "sénéchaussée de Beaucaire",
+      "forceShortName": true,
       "rank": "county",
       "status": null,
       "suzerain": "royaume-de-france",
@@ -8834,7 +8880,8 @@
       "existsTo": 1508,
       "colour": "#397ddc",
       "wikidata": "Q58701851",
-      "territory": 2717
+      "territory": 2717,
+      "showName": false
     },
     {
       "id": "duche-de-touraine",
@@ -8870,7 +8917,8 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": null,
-      "territory": 2712
+      "territory": 2712,
+      "showName": false
     },
     {
       "id": "senechaussee-de-toulouse",
@@ -8906,7 +8954,8 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 2713
+      "territory": 2713,
+      "showName": false
     },
     {
       "id": "archeveche-de-reims",
@@ -8918,7 +8967,8 @@
       "existsTo": null,
       "colour": "#3175d4",
       "wikidata": null,
-      "territory": 2714
+      "territory": 2714,
+      "showName": false
     },
     {
       "id": "eveche-de-chalons",
@@ -8930,7 +8980,8 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 2715
+      "territory": 2715,
+      "showName": false
     },
     {
       "id": "comte-d-etampes",
@@ -8942,7 +8993,8 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q452322",
-      "territory": 2711
+      "territory": 2711,
+      "showName": false
     },
     {
       "id": "comte-de-castres",
@@ -8966,7 +9018,8 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": null,
-      "territory": 2718
+      "territory": 2718,
+      "showName": false
     },
     {
       "id": "royaume-de-galice",

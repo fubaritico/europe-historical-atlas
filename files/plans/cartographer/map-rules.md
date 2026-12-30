@@ -51,6 +51,7 @@
 ## The territories
 
 - **Before feudalism a kingdom is named by its people** (the dev, 2026-12-28): « royaume des Francs », never « Francia », as the Visigoths and the Ostrogoths.
+- **Egypt under the caliphate is written Misr, its Arabic name** (the dev, 2026-12-29, on 800; he likes the names of the time). In 200, Rome's, it stays « Égypte ».
 - **The banner says the long name** (the dev, 2026-12-28): what the territory is, then its name. Every title of a map is read before it is shown.
 - **A Wikidata id with its start and end dates; failing that, the CMS id, compulsory.**
 - **A territory that does not exist yet is drawn and added to the base together.**
@@ -103,7 +104,11 @@
 - **The colours follow the conventions of the historical video games** (the dev, 2026-12-29): the Umayyads of Cordoba are a true green, in resonance with the Almoravids
   and the Almohads — their hue, a little lighter: `#4b7d40`, the caliphate of 1000 too.
 - **The Burgundian lands are carmine, towards a bordeaux** (the dev, 2026-12-29, the same convention of the video games: « vers un Bordeaux », never a cherry red
-  that England's reds would swallow): hue 338°, lightness 0.34, saturation 0.45, around `#7f304d`; each land keeps its suzerain de jure. First applied to 1500.
+  that England's reds would swallow); each land keeps its suzerain de jure. **One colour for every land, no shades** (the dev, 2026-12-29, evening: shades
+  that lighten turn red again; the wine must lean violet and stay dark): `#6d2c4d` (hue 330°, lightness 0.30, saturation 0.42). The Valois dukes' lands
+  from 1363 to 1482, then Philip the Fair's in 1500: the 1400 and 1500 maps.
+- **The royal domain of France is told by the shade** (the dev, 2026-12-30, on 1500): dark blue, what the king holds himself; light blue, what a lord holds of him.
+  A land the king has taken back (Provence, the duchy of Burgundy under Louis XI) is joined to the kingdom.
 - **A kingdom takes the colour of the one it becomes** (the dev, 2026-12-29): the Asturias of 800 in León's old rose, `#b68989`.
 - **The peoples that pay tribute to an empire are a band of its colour, lighter, and stay tribes** (the dev, 2026-12-29, on Charlemagne's border): rank tribe 2, status
   « tributary », one ground from afar.
