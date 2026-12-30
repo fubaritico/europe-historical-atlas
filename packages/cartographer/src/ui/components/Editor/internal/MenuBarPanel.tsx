@@ -48,7 +48,7 @@ export interface MenuBarPanelProps extends Omit<
  * @param props.store - the store
  * @param props.history - the canvas's undo and redo
  * @param props.disabled - nobody signed in: the menus greyed whole
- * @param props.mapOpen - whether a map is open — Édition and Entités politiques greyed whole on the start screen
+ * @param props.mapOpen - whether a map is open — Édition and Territoires greyed whole on the start screen
  * @param props.onResult - says what a stacking command did, on an image or a polity
  * @returns the menu bar
  */

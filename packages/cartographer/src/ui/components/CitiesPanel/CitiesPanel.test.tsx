@@ -256,7 +256,7 @@ describe('CitiesPanel', () => {
     it('says nobody holds a city outside every territory, and that it is not at the right place', async () => {
       const { user } = mount([{ ...METZ, lon: 10 }])
       const detail = await detailOf(user, 'Metz')
-      expect(detail).toContain('On the map: no polity')
+      expect(detail).toContain('On the map: no territory')
       expect(detail).toContain('Not at the right place')
     })
 
@@ -360,7 +360,7 @@ describe('CitiesPanel — the holder’s dot (CARTO-367)', () => {
           .getState()
           .editPolity(
             { ...empire, suzerain: 'fr-couronne' },
-            { kind: 'edit-polity', label: 'edit polity' }
+            { kind: 'edit-polity', label: 'edit territory' }
           )
       })
       await user.hover(dotOfRow('Metz'))
@@ -568,20 +568,20 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
       const { user } = mount([PARIS, METZ, TREVISO])
       const dialogue = await openFilters(user)
       await user.type(
-        within(dialogue).getByRole('searchbox', { name: 'Filter the countries' }),
+        within(dialogue).getByRole('searchbox', { name: 'Filter the territories' }),
         'ven'
       )
       expect(countryBoxes(dialogue).map((box) => box.closest('label')?.textContent)).toEqual([
         'Repubblica di Venezia (1)',
       ])
-      expect(within(dialogue).getByText('No country answers “ven”.')).toBeTruthy()
+      expect(within(dialogue).getByText('No territory answers “ven”.')).toBeTruthy()
     })
 
     it("empties the dialogue's filter when it closes", async () => {
       const { user } = mount([PARIS, METZ, TREVISO])
       let dialogue = await openFilters(user)
       await user.type(
-        within(dialogue).getByRole('searchbox', { name: 'Filter the countries' }),
+        within(dialogue).getByRole('searchbox', { name: 'Filter the territories' }),
         'ven'
       )
       await user.click(within(dialogue).getByRole('button', { name: 'Close' }))
@@ -891,7 +891,7 @@ describe('CitiesPanel — a suzerain ticks its descent (CARTO-388)', () => {
       const { store, user } = mountWithAVassal()
       const dialogue = await openFilters(user)
       await user.type(
-        within(dialogue).getByRole('searchbox', { name: 'Filter the countries' }),
+        within(dialogue).getByRole('searchbox', { name: 'Filter the territories' }),
         'reaume'
       )
       expect(within(dialogue).queryByRole('checkbox', { name: 'Duché d’Aquitaine (1)' })).toBeNull()
@@ -1073,7 +1073,7 @@ describe('CitiesPanel — the map filtered as the list (CARTO-390)', () => {
       const { store, user } = mount()
       const dialogue = await openFilters(user)
       await user.type(
-        within(dialogue).getByRole('searchbox', { name: 'Filter the countries' }),
+        within(dialogue).getByRole('searchbox', { name: 'Filter the territories' }),
         'sac'
       )
       expect(idsHandedToTheMap(store)).toEqual(['metz', 'paris'])

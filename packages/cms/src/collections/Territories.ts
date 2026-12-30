@@ -95,7 +95,7 @@ export const Territories: CollectionConfig = {
   // CMS-509: a territory removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
   // CMS-777: the cities under its authority, attached at a year from its page
-  // CARTO-794: read and written by the Cartographer's « Synchronize polity »
+  // CARTO-794: read and written by the Cartographer's « Synchronize territory »
   // CMS-803: what Wikidata says of a territory's id
   endpoints: [...territoryEndpoints, ...syncEndpoints, ...territoryWikidataEndpoints],
   hooks: {

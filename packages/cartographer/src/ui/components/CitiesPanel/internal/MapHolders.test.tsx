@@ -130,7 +130,7 @@ describe('MapHolders', () => {
     it('says no country answers « kiev », in place of the list', () => {
       mount([], 'kiev')
       expect(screen.queryAllByRole('checkbox')).toEqual([])
-      expect(screen.getByText('No country answers “kiev”.')).toBeTruthy()
+      expect(screen.getByText('No territory answers “kiev”.')).toBeTruthy()
     })
 
     it("paints France's swatch in its colour, and strikes the Champagne's, which has none", () => {

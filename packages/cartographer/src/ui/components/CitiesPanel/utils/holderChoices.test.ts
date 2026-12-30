@@ -168,7 +168,7 @@ describe('holderChoices', () => {
       const document = map('Q70972')
       const [first, second] = rows(document)
       if (first === undefined || second === undefined)
-        throw new Error('the fixture has two polities')
+        throw new Error('the fixture has two territories')
       const choices = holderChoices([first, { ...second, depth: 1, colour: null }], [])
       expect(choices.onMap.map(({ depth, colour }) => [depth, colour])).toEqual([
         [0, '#123456'],

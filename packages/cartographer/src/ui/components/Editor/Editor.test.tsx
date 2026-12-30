@@ -158,7 +158,7 @@ describe('Editor', () => {
       expect(document.querySelector('.shell__rail [role="toolbar"]')).not.toBeNull()
       const dock = document.querySelector<HTMLElement>('.shell__dock')
       expect(
-        dock === null ? null : within(dock).queryByRole('region', { name: 'Polities' })
+        dock === null ? null : within(dock).queryByRole('region', { name: 'Territories' })
       ).not.toBeNull()
       expect(document.querySelector('.shell__appbar .app-brand__name')?.textContent).toBe(
         'Europe Historical Atlas Cartographer'
@@ -171,11 +171,11 @@ describe('Editor', () => {
   describe('messages from outside React', () => {
     it('shows a message said before the page mounted, once it has', () => {
       const results = createResultRelay()
-      results.say('opened 1100 · 2 polities · 8 vertices')
+      results.say('opened 1100 · 2 territories · 8 vertices')
 
       mount(results)
 
-      expect(resultText()).toBe('opened 1100 · 2 polities · 8 vertices')
+      expect(resultText()).toBe('opened 1100 · 2 territories · 8 vertices')
     })
 
     it('shows a message said after the page mounted', () => {
@@ -183,10 +183,10 @@ describe('Editor', () => {
       mount(results)
 
       act(() => {
-        results.say('saved 1100 · 2 polities · 8 vertices')
+        results.say('saved 1100 · 2 territories · 8 vertices')
       })
 
-      expect(resultText()).toBe('saved 1100 · 2 polities · 8 vertices')
+      expect(resultText()).toBe('saved 1100 · 2 territories · 8 vertices')
     })
   })
 
@@ -439,12 +439,12 @@ describe('Editor', () => {
       expect([onNewMap.mock.calls.length, onOpen.mock.calls.length]).toEqual([1, 1])
     })
 
-    it('leaves Fichier open and greys Édition and Entités politiques whole, and names who is signed in with « Sign out »', () => {
+    it('leaves Fichier open and greys Édition and Territoires whole, and names who is signed in with « Sign out »', () => {
       mount(undefined, sessionAt(), null)
 
       const bar = document.querySelector<HTMLElement>('.shell__appbar') ?? document.body
       expect(
-        ['File', 'Edit', 'Polities'].map((name) =>
+        ['File', 'Edit', 'Territories'].map((name) =>
           within(bar).getByRole('menuitem', { name }).getAttribute('aria-disabled')
         )
       ).toEqual([null, 'true', 'true'])

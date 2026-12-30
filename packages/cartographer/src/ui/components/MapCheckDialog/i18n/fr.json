@@ -25,7 +25,7 @@
   "cmsRefused": "Le CMS a refusé : {reason}. Rien n’a changé sur la carte.",
   "cmsSignedOut": "Votre session du CMS a expiré : reconnectez-vous, puis réessayez.",
   "alignRefused": "La carte a refusé l’alignement : rien n’a changé.",
-  "alignStep": "{count, plural, one {aligner {name} sur le CMS} other {aligner # pays sur le CMS}}",
+  "alignStep": "{count, plural, one {aligner {name} sur le CMS} other {aligner # territoires sur le CMS}}",
   "synchronizeMap": "Synchroniser la carte…",
   "close": "Fermer"
 }

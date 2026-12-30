@@ -28,7 +28,7 @@ export interface DifferenceLineProps {
 
 /**
  * A polity of the list: its name, the map's box and the CMS's, each with its value. A side ticked greys the other, as in
- * « Synchronize polity »; a side the other cannot name yet waits.
+ * « Synchronize territory »; a side the other cannot name yet waits.
  * @param props - the line
  * @param props.line
  * @param props.picked

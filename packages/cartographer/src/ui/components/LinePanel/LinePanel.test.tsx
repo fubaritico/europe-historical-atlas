@@ -177,7 +177,7 @@ describe('LinePanel', () => {
       act(() => {
         store.getState().chooseTarget(null)
       })
-      expect(screen.getByText(/Select a stretch of the aimed polity/)).toBeDefined()
+      expect(screen.getByText(/Select a stretch of the aimed territory/)).toBeDefined()
       expect(screen.queryByRole('button', { name: 'Style' })).toBeNull()
     })
   })

@@ -56,7 +56,7 @@ function open(polity: YearPolity) {
     edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
     viewport: { viewport: UNFRAMED },
   })
-  store.getState().createPolity(polity, { kind: 'create-polity', label: 'create polity' })
+  store.getState().createPolity(polity, { kind: 'create-polity', label: 'create territory' })
   store.getState().setTerritories([CASTILE])
   const channel: CmsChannel = {
     mode: 'offline',

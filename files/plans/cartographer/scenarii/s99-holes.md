@@ -35,7 +35,7 @@ of those ids. That is no longer a question, it is a consequence.
 
 ### H-05 · Split in two 2026-09-22 — most of it was not a problem
 
-The hole was written as "two polities overlap", which lumped together a defect and a fact. The dev's own
+The hole was written as "two territories overlap", which lumped together a defect and a fact. The dev's own
 example separated them: _"dans la zone de la France, je dessine une zone, je dis que c'est un duché qui
 appartient à la France. Cette zone chevauche la France. Mais c'est un duché de la France."_
 

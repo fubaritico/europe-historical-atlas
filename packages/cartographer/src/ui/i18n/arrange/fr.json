@@ -1,6 +1,6 @@
 {
   "moved": "{move} — {name}",
-  "needsPolity": "Sélectionnez d’abord une entité politique — {move}",
+  "needsPolity": "Sélectionnez d’abord un territoire — {move}",
   "alreadyInPlace": "{move} — {name} : déjà en place",
   "needsImage": "Sélectionnez d’abord une image — {move}",
   "imageLocked": "verrouiller l’image {name}",

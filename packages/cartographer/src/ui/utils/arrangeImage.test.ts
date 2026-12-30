@@ -89,7 +89,7 @@ describe('arrangeImage', () => {
       const said = vi.fn()
       arrangeSelectedOfMode(store.getState(), 'front', said, WORDS)
       expect(order(store)).toEqual(['b', 'a'])
-      expect(said).toHaveBeenCalledWith('Select a polity to bring to front')
+      expect(said).toHaveBeenCalledWith('Select a territory to bring to front')
     })
 
     it('locks an image, then unlocks it, each a step named for it', () => {

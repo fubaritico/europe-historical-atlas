@@ -4,7 +4,7 @@ import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /**
  * The one paste command, named after what the clipboard holds (the dev, 2026-11-05: *"the Edit menu adapts to what is
- * on the clipboard"*) — Édition's and a polity's menu's alike, under ‹cmd+V›: « Coller les entités », « Coller les
+ * on the clipboard"*) — Édition's and a polity's menu's alike, under ‹cmd+V›: « Coller les territoires », « Coller les
  * points », « Coller la fiche… », « Coller » greyed when it holds nothing. Short, no name (the dev, same night:
  * *"your labels are ten times too long"*).
  */

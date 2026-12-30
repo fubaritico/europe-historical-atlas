@@ -77,7 +77,7 @@ Scenario: open a year that OHM supplies
   And the fills are painted on the backdrop
   And the derived borders are drawn over the fills
   And the title bar reads "Cartographer — europe-1100.json — 1100"
-  And the status bar reads "51 polities · 16 579 vertices · unclaimed land 55 %"
+  And the status bar reads "51 territories · 16 579 vertices · unclaimed land 55 %"
 ```
 
 ```gherkin
@@ -162,7 +162,7 @@ Scenario: clear the filter of {Polities}
 
 Scenario: no polity answers
   When I type "kiev" and no polity of the year holds it
-  Then the panel says "No polity answers “kiev”." in place of the list
+  Then the panel says "No territory answers “kiev”." in place of the list
 ```
 
 ## Moving around

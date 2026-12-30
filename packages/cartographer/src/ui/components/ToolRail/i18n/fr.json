@@ -2,8 +2,8 @@
   "toolsLabel": "Outils",
   "toolTitle": "{tool} ({key})",
   "groupLabel": "Outils {tool}",
-  "noTarget": "Entité politique active — aucune",
-  "noTargetHint": "Entité politique active — aucune\u202f: sélectionnez une entité politique pour choisir sa couleur",
+  "noTarget": "Territoire actif — aucun",
+  "noTargetHint": "Territoire actif — aucun\u202f: sélectionnez un territoire pour choisir sa couleur",
   "colourOf": "Couleur de {name}",
   "colourHint": "Couleur de {name} — cliquez pour la changer"
 }

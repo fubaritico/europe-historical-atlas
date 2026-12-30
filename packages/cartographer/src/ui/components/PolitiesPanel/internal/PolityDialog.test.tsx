@@ -17,7 +17,7 @@ import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 /** A Wikidata source that knows nothing — the form's panel stays quiet (CARTO-243). */
 const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [] }) }
 
-const STEP = { kind: 'create-polity', label: 'create polity' }
+const STEP = { kind: 'create-polity', label: 'create territory' }
 
 const EMPIRE: YearPolity = {
   id: 'hre',
@@ -181,7 +181,7 @@ describe('PolityDialog', () => {
     it('refuses an empty form and says what is missing', async () => {
       const { store, user } = openDialog()
       await user.click(screen.getByRole('button', { name: 'OK' }))
-      expect(screen.getByText('A polity needs a name.')).toBeTruthy()
+      expect(screen.getByText('A territory needs a name.')).toBeTruthy()
       expect(store.getState().document.polities).toHaveLength(0)
     })
   })
@@ -257,7 +257,7 @@ describe('PolityDialog', () => {
       const { store, user } = openDialog()
       store.getState().createPolity(EMPIRE, STEP)
       await user.type(screen.getByRole('combobox', { name: 'Suzerain' }), 'zzz')
-      expect(await screen.findByText('No polity matches')).toBeTruthy()
+      expect(await screen.findByText('No territory of the map matches')).toBeTruthy()
     })
 
     it('chooses the suzerain from the keyboard, the typed letters filtering the list', async () => {

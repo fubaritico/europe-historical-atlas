@@ -129,7 +129,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     render: () => (
       <Card>
         <Card.Header>
-          New polity
+          New territory
           <IconButton icon="XMark" aria-label="Close" />
         </Card.Header>
         <Card.Body>
@@ -179,8 +179,8 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   },
   {
     id: 'polity-list',
-    title: 'Polities list',
-    note: "{Polities}' list after design/01: a subhead naming the year and the count, one 24px row per polity — swatch, name, the no-territory chip, rank and dates — as the tree of groups, front first, Aquitaine a vassal of France (s16). Reaume de France is the target. Click a row, or focus the list and use the arrows and Enter.",
+    title: 'Territories list',
+    note: "{Territories}' list after design/01: a subhead naming the year and the count, one 24px row per territory — swatch, name, the no-outline chip, rank and dates — as the tree of groups, front first, Aquitaine a vassal of France (s16). Reaume de France is the target. Click a row, or focus the list and use the arrows and Enter.",
     render: () => (
       <div className="workbench__panel">
         <PolityList
@@ -202,7 +202,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   {
     id: 'polity-stack-menu',
     title: 'Stacking menu',
-    note: "A {Polities} row's menu (s16), opened at a point: Edit properties…, Copy, Copy the sheet, the paste named after the clipboard (CARTO-345), then the four Arrange commands, Bring to Front and Bring Forward disabled — the polity is already at the front among its siblings. The design system's Menu, placed by our shell.",
+    note: "A {Territories} row's menu (s16), opened at a point: Edit properties…, Copy, Copy the sheet, the paste named after the clipboard (CARTO-345), then the four Arrange commands, Bring to Front and Bring Forward disabled — the territory is already at the front among its siblings. The design system's Menu, placed by our shell.",
     width: 300,
     render: () => (
       <div className="workbench__panel" style={{ height: 220 }}>
@@ -295,7 +295,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   {
     id: 'tool-rail',
     title: 'Tool rail',
-    note: "Illustrator's Tools panel, narrowed to three: the white arrow, the Pen, the hand. The Pen is in hand; its corner triangle says it heads a group — hold it, right-click it, or press → on it. The swatch is the aimed-at polity's colour.",
+    note: "Illustrator's Tools panel, narrowed to three: the white arrow, the Pen, the hand. The Pen is in hand; its corner triangle says it heads a group — hold it, right-click it, or press → on it. The swatch is the aimed-at territory's colour.",
     width: 300,
     render: () => (
       <div className="workbench__rail">
@@ -331,12 +331,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   },
   {
     id: 'polity-form',
-    title: 'Polity form',
-    note: '[+ New polity] opens this, inside the Modal. Empty: nothing typed, every list on none.',
+    title: 'Territory form',
+    note: '[+ New territory] opens this, inside the Modal. Empty: nothing typed, every list on none.',
     width: 360,
     render: () => (
       <PolityForm
-        title="New polity"
+        title="New territory"
         draft={EMPTY_DRAFT}
         errors={{}}
         suzerains={SUZERAINS}
@@ -352,12 +352,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   },
   {
     id: 'polity-form-refused',
-    title: 'Polity form, refused',
+    title: 'Territory form, refused',
     note: 'OK pressed with an id the year already holds and a year that is not a number: each message sits under its own field. The short name is forced: its box ticked.',
     width: 360,
     render: () => (
       <PolityForm
-        title="New polity"
+        title="New territory"
         draft={{
           ...EMPTY_DRAFT,
           name: 'Reaume de France',
@@ -385,12 +385,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
   },
   {
     id: 'polity-form-colour',
-    title: 'Polity form, colour chosen',
+    title: 'Territory form, colour chosen',
     note: 'Colour taken off automatic: the swatch shows it and the hex reads it. Press the swatch to judge the compact popover against the fields — it opens above, as it does inside the Modal.',
     width: 360,
     render: () => (
       <PolityForm
-        title="New polity"
+        title="New territory"
         draft={{
           ...EMPTY_DRAFT,
           name: 'Reaume de France',

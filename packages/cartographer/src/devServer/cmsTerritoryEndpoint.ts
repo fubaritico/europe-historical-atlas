@@ -40,7 +40,7 @@ export interface TerritoryAnswer {
  * Answer one request.
  * @param request - the request, its body read
  * @param cms - the CMS's territories
- * @param sync - one territory, read and written for « Synchronize polity » (CARTO-794)
+ * @param sync - one territory, read and written for « Synchronize territory » (CARTO-794)
  * @returns the answer
  */
 export async function handleTerritoryRequest(
@@ -61,7 +61,7 @@ export async function handleTerritoryRequest(
   const known = request.method === undefined ? undefined : GESTURES[request.method]
   if (known === undefined)
     return answer(405, { reason: 'only GET lists the territories and POST creates one' })
-  const gesture = route === null ? known : '« Synchronize polity »'
+  const gesture = route === null ? known : '« Synchronize territory »'
   const token = cookieOf(request.cookie, SESSION_COOKIE)
   if (token === null) {
     console.warn(`${LOG_TAG} ${gesture} refused: nobody is signed in`)

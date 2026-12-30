@@ -1,10 +1,10 @@
 {
-  "label": "Entités politiques",
+  "label": "Territoires",
   "drawnAt": "Dessiné en {year}",
   "vassalOf": ", vassal de {name}",
-  "noTerritory": "sans territoire",
-  "empty": "Aucune entité politique dans cette année pour l’instant.",
-  "filter": "Filtrer les entités politiques",
+  "noTerritory": "sans contour",
+  "empty": "Aucun territoire dans cette année pour l’instant.",
+  "filter": "Filtrer les territoires",
   "countOf": "{found} sur {total}",
-  "noMatch": "Aucune entité politique ne répond à « {query} »."
+  "noMatch": "Aucun territoire ne répond à « {query} »."
 }

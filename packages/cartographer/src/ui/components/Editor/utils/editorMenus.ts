@@ -310,7 +310,7 @@ function editMenu(
 
 /**
  * The Cartographer's menus, left to right — *Fichier*, *Édition* (CARTO-345, `files/plans/cartographer/
- * copy-paste-between-maps.md`, « The menu bar »), *Entités politiques* (CARTO-795).
+ * copy-paste-between-maps.md`, « The menu bar »), *Territoires* (CARTO-795).
  * @param state - what the menus read of the editor
  * @param gestures - what their commands do
  * @param words - the words and the keys

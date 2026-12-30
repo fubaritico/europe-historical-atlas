@@ -87,7 +87,7 @@ describe('polityDeletion', () => {
           { rings: 2, anchorsKept: 0, anchorsOrphaned: 0, bordersDropped: 0 },
           FR
         )
-      ).toBe('entité politique supprimée\u202f: Aquitaine — 2 anneaux · ctrl+Z l’annule')
+      ).toBe('territoire supprimé\u202f: Aquitaine — 2 anneaux · ctrl+Z l’annule')
     })
   })
 
@@ -142,7 +142,7 @@ describe('polityDeletion — several at once (CARTO-769, s26)', () => {
         vassals: 1,
       }
       expect(severalQuestion(pending, EN)).toBe(
-        'Delete 3 polities: Brittany, Anjou, Maine? Their 3 rings go. 1 vassal becomes sovereign.'
+        'Delete 3 territories: Brittany, Anjou, Maine? Their 3 rings go. 1 vassal becomes sovereign.'
       )
     })
   })
@@ -151,14 +151,14 @@ describe('polityDeletion — several at once (CARTO-769, s26)', () => {
     it('says the result of several, summing their rings', () => {
       const pending = { ids: ['a', 'b'], names: ['Brittany', 'Anjou'], rings: 2, vassals: 0 }
       expect(severalResult(pending, [REPORT, REPORT], EN)).toBe(
-        'deleted 2 polities — 2 rings · ctrl+Z brings them back'
+        'deleted 2 territories — 2 rings · ctrl+Z brings them back'
       )
     })
 
     it('asks in French on a French page', () => {
       const pending = { ids: ['a', 'b'], names: ['Bretagne', 'Anjou'], rings: 0, vassals: 2 }
       expect(severalQuestion(pending, FR)).toBe(
-        'Supprimer 2 entités politiques\u202f: Bretagne, Anjou\u202f? 2 vassaux deviennent souverains.'
+        'Supprimer 2 territoires\u202f: Bretagne, Anjou\u202f? 2 vassaux deviennent souverains.'
       )
     })
 
@@ -167,7 +167,7 @@ describe('polityDeletion — several at once (CARTO-769, s26)', () => {
       const several = { ids: ['a', 'b'], names: ['Brittany', 'Anjou'], rings: 0, vassals: 0 }
       expect([questionOf(one, EN), questionOf(several, EN)]).toEqual([
         'Delete Aquitaine?',
-        'Delete 2 polities: Brittany, Anjou?',
+        'Delete 2 territories: Brittany, Anjou?',
       ])
     })
   })

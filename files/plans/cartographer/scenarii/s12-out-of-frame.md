@@ -97,7 +97,7 @@ Scenario: widen the zone for a later century
 ```gherkin
 Scenario: remove what is already there
   Given the 1100 payload was imported before the zone existed
-  When I press [Remove out-of-zone polities]
+  When I press [Remove out-of-zone territories]
   Then the 6 are listed with their extents
   And I confirm before anything is removed
   And they stay in the registry, so reimporting them later costs nothing

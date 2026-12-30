@@ -83,7 +83,7 @@ describe('arrangeSelected', () => {
       const store = twoPolities()
       const said: string[] = []
       arrangeSelected(store.getState(), 'front', (message) => said.push(message), WORDS)
-      expect(said).toEqual(['Select a polity to bring to front'])
+      expect(said).toEqual(['Select a territory to bring to front'])
       expect(order(store)).toEqual(['fr', 'hre'])
       expect(warn).toHaveBeenCalled()
     })
@@ -127,7 +127,7 @@ describe('arrangeSelected', () => {
       store.getState().chooseTarget('gone')
       const said: string[] = []
       arrangeSelected(store.getState(), 'back', (message) => said.push(message), WORDS)
-      expect(said).toEqual(['Select a polity to send to back'])
+      expect(said).toEqual(['Select a territory to send to back'])
     })
   })
 })

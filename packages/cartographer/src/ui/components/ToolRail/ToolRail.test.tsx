@@ -249,7 +249,7 @@ describe('ToolRail', () => {
 
     it('says when nobody is aimed at', () => {
       mount()
-      const swatch = screen.getByRole('button', { name: 'Active polity — none selected' })
+      const swatch = screen.getByRole('button', { name: 'Active territory — none selected' })
       expect(swatch.getAttribute('data-empty')).toBe('true')
       expect(swatch.getAttribute('aria-disabled')).toBe('true')
     })

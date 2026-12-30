@@ -20,7 +20,7 @@ import { isPenMode, isPenTool, modeLabel, nextPenMode } from './toolSlice'
 import type { HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
 /** The gesture `s02` creates with. */
-const CREATE: HistoryStep = { kind: 'create-polity', label: 'create polity' }
+const CREATE: HistoryStep = { kind: 'create-polity', label: 'create territory' }
 
 /**
  * A store on the two-polity fixture — `fr-couronne` and `hre` both exist in it.

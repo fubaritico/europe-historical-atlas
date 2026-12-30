@@ -43,13 +43,13 @@ export interface PolitiesMenuState {
 
 /** What the commands of the polities' menu do, on the polity selected — or those chosen, for the copy and the deletion. */
 export interface PolitiesMenuGestures {
-  /** « Nouvelle entité politique »: its dialogue. */
+  /** « Nouveau territoire »: its dialogue. */
   onNew: () => void
   /** « Propriétés… »: its dialogue, filled. */
   onEdit: () => void
   /** « Synchroniser avec le CMS… » (CARTO-794). */
   onSync: () => void
-  /** « Copier l'entité »: the polity whole, even with points selected. */
+  /** « Copier le territoire »: the polity whole, even with points selected. */
   onCopy: () => void
   /** « Copier la fiche »: its sheet alone. */
   onCopySheet: () => void
@@ -81,7 +81,7 @@ export interface EditorMenuGestures {
   onBakeTexture: () => void
   /** « Ouvrir une image… »: a plate from the disk, laid over the map (CARTO-697). */
   onOpenImage: () => void
-  /** « Importer des pays… »: territories of the CMS ticked into the map, their chains kept (CARTO-736). */
+  /** « Importer des territoires… »: territories of the CMS ticked into the map, their chains kept (CARTO-736). */
   onImportPolities: () => void
   /** Undo, the gesture in progress first. */
   onUndo: () => void

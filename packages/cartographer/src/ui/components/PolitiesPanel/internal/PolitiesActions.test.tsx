@@ -17,8 +17,8 @@ describe('PolitiesActions', () => {
   describe('happy path', () => {
     it('reports [+] and the trash, with no store behind it', async () => {
       const { onNew, onDelete, user } = mount(true)
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
-      await user.click(screen.getByRole('button', { name: 'Delete polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
+      await user.click(screen.getByRole('button', { name: 'Delete territory' }))
       expect(onNew).toHaveBeenCalledTimes(1)
       expect(onDelete).toHaveBeenCalledTimes(1)
     })
@@ -36,10 +36,10 @@ describe('PolitiesActions', () => {
   describe('managed errors', () => {
     it('reports nothing from a disabled trash, and says why it is disabled', async () => {
       const { onDelete, user } = mount(false)
-      const trash = screen.getByRole('button', { name: 'Delete polity' })
+      const trash = screen.getByRole('button', { name: 'Delete territory' })
       await user.click(trash)
       expect(onDelete).not.toHaveBeenCalled()
-      expect(trash.getAttribute('title')).toBe('Select a polity to delete')
+      expect(trash.getAttribute('title')).toBe('Select a territory to delete')
     })
   })
 
@@ -48,7 +48,7 @@ describe('PolitiesActions', () => {
   describe('edge cases', () => {
     it('is one toolbar, named, so the bar is reached as a group', () => {
       mount(false)
-      expect(screen.getByRole('toolbar', { name: 'Polity actions' }).children).toHaveLength(2)
+      expect(screen.getByRole('toolbar', { name: 'Territory actions' }).children).toHaveLength(2)
     })
   })
 })

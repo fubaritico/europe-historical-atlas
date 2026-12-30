@@ -1,10 +1,10 @@
 {
-  "label": "Polities",
+  "label": "Territories",
   "drawnAt": "Drawn at {year}",
   "vassalOf": ", vassal of {name}",
-  "noTerritory": "no territory",
-  "empty": "No polity in this year yet.",
-  "filter": "Filter the polities",
+  "noTerritory": "no outline",
+  "empty": "No territory in this year yet.",
+  "filter": "Filter the territories",
   "countOf": "{found} of {total}",
-  "noMatch": "No polity answers “{query}”."
+  "noMatch": "No territory answers “{query}”."
 }

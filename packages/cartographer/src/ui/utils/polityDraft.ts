@@ -67,7 +67,7 @@ export interface PolityDraft {
   colour: ColorValue
 }
 
-/** A blank form — what `[+ New polity]` opens. */
+/** A blank form — what `[+ New territory]` opens. */
 export const EMPTY_DRAFT: PolityDraft = {
   name: '',
   shortName: '',

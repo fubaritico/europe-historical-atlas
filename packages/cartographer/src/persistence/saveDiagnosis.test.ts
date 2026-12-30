@@ -25,7 +25,7 @@ describe('notSavedSentence', () => {
   describe('happy path', () => {
     it('names the polity, its mistyped Wikidata id, and what to do', () => {
       expect(notSavedSentence('1100', refusal('wikidata'), DOCUMENT, FR)).toBe(
-        '1100 non enregistré : l’identifiant Wikidata du pays « Elsass » est « Q 1196 », qui n’est pas un identifiant — il s’écrit Q suivi de chiffres, par exemple Q70972. Corrigez-le ou videz-le dans le formulaire du pays, puis enregistrez.'
+        '1100 non enregistré : l’identifiant Wikidata du territoire « Elsass » est « Q 1196 », qui n’est pas un identifiant — il s’écrit Q suivi de chiffres, par exemple Q70972. Corrigez-le ou videz-le dans le formulaire du territoire, puis enregistrez.'
       )
     })
   })
@@ -33,7 +33,7 @@ describe('notSavedSentence', () => {
   describe('variants', () => {
     it('names the polity and the field for any other field of a polity', () => {
       expect(notSavedSentence('1100', refusal('colour'), DOCUMENT, FR)).toContain(
-        'le champ « colour » du pays « Elsass »'
+        'le champ « colour » du territoire « Elsass »'
       )
     })
   })

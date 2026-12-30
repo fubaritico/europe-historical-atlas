@@ -12,7 +12,7 @@ import {
 import type { Endpoint, PayloadRequest } from 'payload'
 
 /**
- * The CMS's side of the Cartographer's « Synchronize polity » (CARTO-794), for whoever is signed in:
+ * The CMS's side of the Cartographer's « Synchronize territory » (CARTO-794), for whoever is signed in:
  * `GET /api/territories/:id/sync?year=1500` answers the territory as it stands in that year, `POST` writes the values
  * picked and answers it again, as the base now holds it; `GET /api/territories/sync?year=1500` answers every territory,
  * for a whole map (CARTO-842). Refusals in the shape of Payload's own, `{ errors }`, which the

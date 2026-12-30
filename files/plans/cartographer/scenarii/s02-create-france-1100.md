@@ -13,12 +13,12 @@
 ```gherkin
 Scenario: create a polity from nothing
   Given "europe-1100.json" is loaded
-  When I press [+ New polity]
+  When I press [+ New territory]
   Then {Details} opens an empty form
   And the form asks for: French name and short name, English name and short name, rank, exists from, exists to, Wikidata id, suzerain, colour
   And then, apart, for its display on the map, then its id, its status and its territory of the CMS (CARTO-843, s07)
   And the polity is created with no territory
-  And it appears in {Polities} marked "no territory"
+  And it appears in {Polities} marked "no outline"
   And it becomes the selected polity
 ```
 
@@ -312,7 +312,7 @@ Scenario: the same sentence for every gesture that has a subject
 Scenario: no subject, so the bar says what to do about it
   Given no polity is selected
   When ⟨draw⟩ or ⟨edit⟩ is active and the pointer is over the canvas
-  Then the status bar reads "Select a polity to draw in"
+  Then the status bar reads "Select a territory to draw in"
   And the cursor is `not-allowed`
 ```
 
@@ -355,7 +355,7 @@ Scenario: leave the Pen without having drawn anything
   Given "Kingdom of France" was just created and holds no territory
   When I press ‹A› and select another polity
   Then the Kingdom of France is kept, not discarded
-  And it stays in {Polities}, marked "no territory"
+  And it stays in {Polities}, marked "no outline"
   And [Draw territory] on its card hands me the Pen again, with it as the target
 ```
 
@@ -367,7 +367,7 @@ Scenario: leave the Pen without having drawn anything
 > Discarding one on a tool change would also throw away a filled-in form with no warning — the same loss of
 > work refused for file replacement in [s05](s05-derive-a-year.md).
 >
-> **What keeps the list from filling with ghosts**: the "no territory" marker, the _appears in no year_
+> **What keeps the list from filling with ghosts**: the "no outline" marker, the _appears in no year_
 > filter already in s07, and the pre-publication check.
 
 ```gherkin
@@ -680,7 +680,7 @@ Scenario: close the outline
   When I click it
   Then the ring closes
   And the fill is painted in the polity's colour
-  And {Polities} stops marking it "no territory"
+  And {Polities} stops marking it "no outline"
 
 Scenario: close without going back to the first anchor
   Given the outline is open
@@ -841,7 +841,7 @@ Scenario: follow a neighbour's border between two of its anchors
 ```gherkin
 Scenario: reuse the neighbour's line instead of redrawing it
   Given the Empire's western limit runs along the Meuse over 96 anchors
-  When I select that run and press [Duplicate into the selected polity]
+  When I select that run and press [Duplicate into the selected territory]
   Then the Kingdom of France gains a path running over those same 96 anchors
   And the anchors are NOT copied
   And moving any one of them afterwards moves both outlines
@@ -878,7 +878,7 @@ Scenario: a hole must be given to someone, or declared empty on purpose
   And I am offered: an existing polity · a new polity · nobody
   When I pick an existing polity
   Then the hole and the enclave are created together, as one undo step
-  When I pick "a new polity"
+  When I pick "a new territory"
   Then the form opens, and the same thing happens on validation
   When I pick "nobody"
   Then the ground is left unclaimed and recorded as deliberate

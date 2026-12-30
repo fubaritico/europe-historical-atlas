@@ -22,10 +22,10 @@ describe('NoticeToaster', () => {
       const toast = mounted()
 
       act(() => {
-        toast.success('saved 1100 · 2 polities · 6 vertices', { id: 'year' })
+        toast.success('saved 1100 · 2 territories · 6 vertices', { id: 'year' })
       })
 
-      expect(screen.getByText('saved 1100 · 2 polities · 6 vertices')).toBeTruthy()
+      expect(screen.getByText('saved 1100 · 2 territories · 6 vertices')).toBeTruthy()
     })
 
     it('names the stack and its close buttons in the page’s language', () => {

@@ -21,7 +21,7 @@ export type CmsChannel =
       mode: 'offline'
       /** Where « Ajouter au CMS » creates. */
       territories: CmsTerritoryPort
-      /** One territory, read and written for « Synchronize polity » (CARTO-794). */
+      /** One territory, read and written for « Synchronize territory » (CARTO-794). */
       sync: CmsSyncPort
       /**
        * The address of a territory's page in the CMS's admin, for « Compléter la fiche dans le CMS ».

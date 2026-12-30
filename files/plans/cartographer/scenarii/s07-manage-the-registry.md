@@ -209,7 +209,7 @@ Scenario: open the registry
   Then every polity of the open year is listed
   And each row shows: name, rank, suzerain, colour, and its Wikidata id
   And I can filter by name and by rank
-  And a row is marked "no territory" when nothing in the year claims it
+  And a row is marked "no outline" when nothing in the year claims it
 ```
 
 ## Naming
@@ -454,7 +454,7 @@ Scenario: type a few letters to choose the suzerain
 
 Scenario: nothing matches
   When I type letters no polity's name contains
-  Then the list reads "No polity matches"
+  Then the list reads "No territory of the map matches"
 
 Scenario: remove the suzerain
   Given "Kingdom of France" is the suzerain held
@@ -553,10 +553,10 @@ Scenario: the year edited is outside the item's dates
 
 Scenario: the id names a Wikipedia page, not a polity
   When the id typed is a Wikipedia category
-  Then the panel warns "<id> is a Wikipedia category, not a polity — check the id"
+  Then the panel warns "<id> is a Wikipedia category, not a territory — check the id"
   And it proposes nothing
   And the same for a disambiguation page or a Wikipedia list
-  And the same for a person — "<id> is a person, not a polity — check the id" (CARTO-498: Bernard Aton IV, Q822270,
+  And the same for a person — "<id> is a person, not a territory — check the id" (CARTO-498: Bernard Aton IV, Q822270,
     was given for the vicomté of Carcassonne)
 
 Scenario: an unknown id, or no network
@@ -583,13 +583,13 @@ Scenario: an unknown id, or no network
 ```gherkin
 Scenario: the actions sit at the foot of {Polities}
   Given a year is open
-  Then {Polities} carries a bar at its foot, holding [New polity] and [Delete polity]
+  Then {Polities} carries a bar at its foot, holding [New territory] and [Delete territory]
   And the two buttons sit flush right
   And the panel's title bar carries no action any more
   When no polity is selected
-  Then [Delete polity] is disabled
+  Then [Delete territory] is disabled
   When I select "Duchy of Normandy" in the list
-  Then [Delete polity] is enabled
+  Then [Delete territory] is enabled
 ```
 
 > **The dev's request, 2026-10-12**: *"pouvoir ajouter ou supprimer une polity à partir d'une petite barre
@@ -599,7 +599,7 @@ Scenario: the actions sit at the foot of {Polities}
 > `+` framed in dots, a three-slatted trash), filled shapes on whole pixels — his verdict of 2026-10-12,
 > *"ce qui doit être net est net"*, after the tool glyphs' 1.4 stroke was measured blurry.
 >
-> **Where [New polity] puts the new polity in the stack** — just above the one selected, in its group
+> **Where [New territory] puts the new polity in the stack** — just above the one selected, in its group
 > (CARTO-242, 2026-10-17) — is written in [s16](s16-stacking-order.md), *Where a new polity lands*.
 
 ## Removing — rewritten 2026-10-12
@@ -607,25 +607,25 @@ Scenario: the actions sit at the foot of {Polities}
 ```gherkin
 Scenario: delete a polity
   Given "Duchy of Normandy" is selected, holds 3 rings, and 2 polities owe it homage
-  When I press [Delete polity]
+  When I press [Delete territory]
   Then a dialogue asks "Delete Duchy of Normandy?"
   And it says its 3 rings go, and its 2 vassals become sovereign
   And [Cancel] has the focus
   When I press [Cancel], or ‹escape›
   Then nothing changes
-  When I press [Delete polity] again and then [Delete]
+  When I press [Delete territory] again and then [Delete]
   Then the polity and its outline are gone, in one undo step
   And the anchors it shared with a neighbour stay, so the neighbour's border does not move
   And its vassals owe homage to nobody
   And the ground it held is left unclaimed
   And the result zone reads "deleted Duchy of Normandy"
-  And no polity is selected any more, so [Delete polity] is disabled again
+  And no polity is selected any more, so [Delete territory] is disabled again
   When I press ‹ctrl+z›
   Then the polity comes back with its outline, its vassals and the anchors it shared
 
 Scenario: delete a polity that holds nothing
   Given "Kingdom of Dublin" is selected, with no territory and no vassal
-  When I press [Delete polity]
+  When I press [Delete territory]
   Then the dialogue asks "Delete Kingdom of Dublin?" and lists nothing else
 ```
 
@@ -723,30 +723,30 @@ Scenario: import identities in bulk from OHM
 
 > **The dev, 2026-12-23**: *« c'est un point très important, car les entités sont un thème en eux-mêmes. Je te laisse définir tout
 > ce qui touche aux entités politiques pour en faire un menu »*. A third menu at the top, after Fichier and Édition. **Claude's
-> calls, said to the dev**: « Importer des pays… » left Fichier for it; the copies and the paste stay in Édition too; « Tout
+> calls, said to the dev**: « Importer des territoires… » left Fichier for it; the copies and the paste stay in Édition too; « Tout
 > sélectionner », which takes points, stays in Édition alone. **Not walked yet.**
 
 ```gherkin
 Scenario: everything done to a polity, in one menu
   Given a map is open and « Kingdom of France » is selected
   When I open Entités politiques in the top bar
-  Then it reads « Nouvelle entité politique », « Importer des pays… », a hairline, « Propriétés… », « Synchroniser avec le CMS… »,
-    a hairline, « Copier l’entité ⌘C », « Copier la fiche ⇧⌘C », the paste ⌘V, a hairline, the four moves with their keys, a hairline,
-    « Supprimer l’entité politique »
+  Then it reads « Nouveau territoire », « Importer des territoires… », a hairline, « Propriétés… », « Synchroniser avec le CMS… »,
+    a hairline, « Copier le territoire ⌘C », « Copier la fiche ⇧⌘C », the paste ⌘V, a hairline, the four moves with their keys, a hairline,
+    « Supprimer le territoire »
   And a move that would change nothing is greyed
 
 Scenario: a command acts on the polity selected
   When I choose « Synchroniser avec le CMS… »
-  Then « Synchronize polity » opens on Kingdom of France
-  When I choose « Supprimer l’entité politique »
+  Then « Synchronize territory » opens on Kingdom of France
+  When I choose « Supprimer le territoire »
   Then the confirmation opens first, as from the trash
 
 Scenario: nothing selected
-  Then only « Nouvelle entité politique », « Importer des pays… » and the paste of polities can act
+  Then only « Nouveau territoire », « Importer des territoires… » and the paste of polities can act
 
 Scenario: several polities chosen in the list
   Given three polities are chosen together
-  Then « Copier » and « Supprimer les 3 entités politiques » can act, and what asks for one polity is greyed
+  Then « Copier » and « Supprimer les 3 territoires » can act, and what asks for one polity is greyed
 
 Scenario: no map open, or the images being edited
   Then the whole menu is greyed
@@ -824,7 +824,7 @@ Scenario: the import, one step
   Then each ticked territory is a polity of the map — its name, its kind as its rank, its Wikidata id, its tie to the CMS
   And « comté de Toulouse » is the vassal of « royaume de France »
   And none has an outline: they wait to be drawn
-  And the status bar says « Importé : 2 pays, sans contour »
+  And the status bar says « Importé : 2 territoires, sans contour »
   And one ‹ctrl+Z› takes the import back whole
 
 Scenario: never twice

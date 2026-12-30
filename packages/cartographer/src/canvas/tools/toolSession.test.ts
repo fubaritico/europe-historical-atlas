@@ -91,7 +91,7 @@ describe('toolSession', () => {
 
     it('still asks for a polity first when nobody is aimed at', () => {
       expect(actionSentence(action({ tooFar: true, targetName: null }))).toBe(
-        'Select a polity to draw in'
+        'Select a territory to draw in'
       )
     })
 
@@ -217,9 +217,9 @@ describe('toolSession', () => {
   describe('managed errors', () => {
     // s02 — "no subject, so the bar says what to do about it".
     it('tells the author to select a polity when there is nobody to act on', () => {
-      expect(actionSentence(action({ targetName: null }))).toBe('Select a polity to draw in')
+      expect(actionSentence(action({ targetName: null }))).toBe('Select a territory to draw in')
       expect(actionSentence(action({ tool: 'edit', targetName: null }))).toBe(
-        'Select a polity to draw in'
+        'Select a territory to draw in'
       )
     })
 
@@ -404,7 +404,7 @@ describe('neighbourAnchors and penSnapAnchors', () => {
     it('lists an anchor held by two neighbours once', () => {
       const document = sharedBorderDocument()
       const [france] = document.polities
-      if (france === undefined) throw new Error('the fixture has no polity')
+      if (france === undefined) throw new Error('the fixture has no territory')
       document.polities.push({ ...france, id: 'third', name: 'Third' })
       expect(neighbourAnchors(document, 'third')).toEqual([0, 1, 2, 3, 4, 5])
     })

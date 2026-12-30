@@ -73,7 +73,7 @@ describe('copySelection', () => {
 
       expect(to.kept.map((each) => each.kind)).toEqual(['points'])
       expect(to.said).toEqual([
-        'Copié : 2 points de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez une entité, puis ⌘V',
+        'Copié : 2 points de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez un territoire, puis ⌘V',
       ])
     })
 
@@ -83,7 +83,7 @@ describe('copySelection', () => {
       copySelection(selection({ selectedAnchors: [0, 1, 2, 3, 4, 5] }), to)
 
       expect(to.said).toEqual([
-        'Copié : 6 points de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez une entité, puis ⌘V',
+        'Copié : 6 points de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez un territoire, puis ⌘V',
       ])
     })
   })
@@ -99,7 +99,7 @@ describe('copySelection', () => {
         'hre',
       ])
       expect(to.said).toEqual([
-        'Copié : 2 entités politiques, de 1100-backup-2026-11-02 — ⌘V dans une autre carte pour coller',
+        'Copié : 2 territoires, de 1100-backup-2026-11-02 — ⌘V dans une autre carte pour coller',
       ])
     })
 
@@ -137,7 +137,7 @@ describe('copySelection', () => {
 
       expect(copySelection(selection({ target: null }), to)).toBeNull()
       expect(to.kept).toEqual([])
-      expect(to.said).toEqual(['Sélectionnez une entité politique ou des points à copier'])
+      expect(to.said).toEqual(['Sélectionnez un territoire ou des points à copier'])
     })
 
     it('copies nothing when the polity aimed at is no longer in the map', () => {
@@ -145,7 +145,7 @@ describe('copySelection', () => {
       const to = deps()
 
       expect(copySelection(selection({ target: 'gone' }), to)).toBeNull()
-      expect(to.said).toEqual(['Sélectionnez une entité politique ou des points à copier'])
+      expect(to.said).toEqual(['Sélectionnez un territoire ou des points à copier'])
     })
 
     it('copies nothing and says so when no selected point has a selected neighbour', () => {
@@ -212,7 +212,7 @@ describe('copySelection', () => {
 
       expect(copy.kind).toBe('sheet')
       expect(to.said).toEqual([
-        'Copié : la fiche de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez une entité, puis ⌘V',
+        'Copié : la fiche de Reaume de France, de 1100-backup-2026-11-02 — sélectionnez un territoire, puis ⌘V',
       ])
       expect(heldSentence(copy, clipboardWords('fr', '⌘V'))).toBe(
         'Dans le presse-papier : la fiche de Reaume de France, de 1100-backup-2026-11-02'
@@ -224,7 +224,7 @@ describe('copySelection', () => {
       const to = deps()
 
       expect(copySheetOfSelection(selection({ target: null }), to)).toBeNull()
-      expect(to.said).toEqual(['Sélectionnez une entité politique ou des points à copier'])
+      expect(to.said).toEqual(['Sélectionnez un territoire ou des points à copier'])
     })
   })
 

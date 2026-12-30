@@ -240,7 +240,7 @@ function tree(targetId: string | null = null) {
   )
   return {
     user: userEvent.setup(),
-    filter: screen.getByRole('searchbox', { name: 'Filter the polities' }),
+    filter: screen.getByRole('searchbox', { name: 'Filter the territories' }),
     onChoose,
     onEdit,
   }
@@ -313,7 +313,7 @@ describe('PolityList — the filter (CARTO-360)', () => {
       const { user, filter } = tree()
       await user.type(filter, 'kiev')
       expect(screen.queryByRole('listbox')).toBeNull()
-      expect(screen.getByText('No polity answers “kiev”.')).toBeTruthy()
+      expect(screen.getByText('No territory answers “kiev”.')).toBeTruthy()
     })
 
     it('shows no filter over a year with no polity', () => {

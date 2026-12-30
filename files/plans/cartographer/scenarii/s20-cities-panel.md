@@ -60,7 +60,7 @@ Scenario: who holds a city — at the right place
   Given the sources say Metz was held by the Holy Roman Empire, Q12548, by Duby p. 46
   And the map's polity under Metz carries Q12548
   When I double-click "Metz" in the list
-  Then ~~the panel says~~ Metz's information box says (CARTO-384, 2026-11-07) "By the sources: <the holder's name>", "Source: Duby, p. 46", "On the map: <the polity's name>"
+  Then ~~the panel says~~ Metz's information box says (CARTO-384, 2026-11-07) "By the sources: <the holder's name>", "Source: Duby, p. 46", "On the map: <the territory's name>"
   And "At the right place."
 
 Scenario: not at the right place
@@ -169,7 +169,7 @@ Scenario: the funnel opens the advanced filters
 
 Scenario: the countries of the map, as {Polities} lists them
   Given the dialogue open
-  Then under « Par pays, selon les sources » every polity of the map is listed as the tree of {Polities}: a dot of its colour,
+  Then under « Par territoire, selon les sources » every polity of the map is listed as the tree of {Polities}: a dot of its colour,
     its vassals indented under it, and how many cities of the year the sources give it, « Royaume de France (12) »
   And a polity with neither a Wikidata id nor a CMS territory is greyed, « Comté de X — sans Wikidata ni territoire du
     CMS », and cannot be ticked
@@ -258,10 +258,10 @@ Scenario: by state — CARTO-369, the dev, 2026-11-07
 
 Scenario: filter the dialogue's lists — the dev, 2026-11-07, after trying it: « il nous faut le quick filter pour les listes longues »
   Given the dialogue open
-  When I type "barc" in the field at its head, « Filtrer les pays »
+  When I type "barc" in the field at its head, « Filtrer les territoires »
   Then both sections keep only the boxes whose name holds "barc", case and accents ignored — « Comté de Barcelone (12) »
   And a polity of the map found under its suzerain keeps the suzerain above it, greyed, as in {Polities}
-  And a section where nothing answers says « Aucun pays ne répond à « barc ». »
+  And a section where nothing answers says « Aucun territoire ne répond à « barc ». »
   And ‹esc› in the field empties it; closing the dialogue empties it too
 
 Scenario: nothing answers the filters

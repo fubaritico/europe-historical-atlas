@@ -49,7 +49,7 @@ describe('PolityDialogs', () => {
       act(() => {
         store.getState().openNewPolity()
       })
-      expect(opened()).toBe('New polity')
+      expect(opened()).toBe('New territory')
     })
   })
 
@@ -59,7 +59,7 @@ describe('PolityDialogs', () => {
       act(() => {
         store.getState().openPolityForm('hre')
       })
-      expect(opened()).toBe('Edit polity')
+      expect(opened()).toBe('Edit territory')
     })
 
     it('asks before deleting the polity selected, then deletes it', async () => {
@@ -68,7 +68,7 @@ describe('PolityDialogs', () => {
         store.getState().chooseTarget('hre')
         store.getState().askDeletion()
       })
-      expect(opened()).toBe('Delete polity')
+      expect(opened()).toBe('Delete territory')
       await user.click(screen.getByRole('button', { name: 'Delete' }))
       expect(store.getState().document.polities.some(({ id }) => id === 'hre')).toBe(false)
       expect(onResult).toHaveBeenCalledOnce()
@@ -101,7 +101,7 @@ describe('PolityDialogs', () => {
       act(() => {
         store.getState().askDeletion()
       })
-      expect(opened()).toBe('Delete polity')
+      expect(opened()).toBe('Delete territory')
     })
   })
 })

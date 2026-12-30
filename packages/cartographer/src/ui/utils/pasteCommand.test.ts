@@ -34,7 +34,7 @@ describe('pasteCommand', () => {
       expect(
         pasteCommand({ kind: 'polities', names: ['Livonians'], map: 'm' }, null, ACTION)
       ).toEqual({
-        label: 'Coller les entités',
+        label: 'Coller les territoires',
         enabled: true,
       })
     })

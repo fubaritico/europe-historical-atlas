@@ -13,7 +13,7 @@ import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncE
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /**
- * « Synchronize polity » on the dev server (CARTO-794): one territory of the CMS, read as it stands in the map's year and
+ * « Synchronize territory » on the dev server (CARTO-794): one territory of the CMS, read as it stands in the map's year and
  * written with the values the author picked, through the CMS's own route (`packages/cms/src/sync/`) and with the session
  * of whoever is signed in. Served under « Ajouter au CMS »'s route, which holds the guards and says the failures.
  */

@@ -12,7 +12,7 @@ import type { CartographerStoreHook } from '../../../state/store'
 import type { DialogueOpener } from '../../utils/dialogueOpener'
 
 /**
- * « Importer des pays… » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS, each vassal under its
+ * « Importer des territoires… » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS, each vassal under its
  * suzerain at the map's year (the CMS's links, `core/content/territorySuzerains`), a box each; those ticked enter the
  * map's registry with their name, rank, Wikidata id and tie to the CMS, each under its suzerain — the chains are
  * reproduced —, one step of the history, and nothing drawn. A territory the map has already is ticked and greyed.
@@ -24,7 +24,7 @@ import type { DialogueOpener } from '../../utils/dialogueOpener'
 
 /** What the dialogue needs. */
 export interface ImportPolitiesDialogProps {
-  /** Whether it is open — Entités politiques › Importer des pays… opens it. */
+  /** Whether it is open — Territoires › Importer des territoires… opens it. */
   picker: DialogueOpener
   /** The store: the CMS's territories and their suzerains, the map, the paste of polities. */
   store: CartographerStoreHook

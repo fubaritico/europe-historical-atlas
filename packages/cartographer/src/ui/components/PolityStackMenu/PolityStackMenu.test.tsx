@@ -74,7 +74,7 @@ describe('PolityStackMenu', () => {
 
       expect(rows.slice(1, 5)).toEqual([
         ['Synchronize with the CMS…', null, false],
-        ['Copy polity', '⌘C', false],
+        ['Copy territory', '⌘C', false],
         ['Copy sheet', '⇧⌘C', false],
         ['Paste', '⌘V', true],
       ])

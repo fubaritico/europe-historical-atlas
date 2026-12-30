@@ -848,7 +848,7 @@ describe('the tool keys and the cursor', () => {
           colour: null,
           wikidata: null,
         },
-        { kind: 'create-polity', label: 'create polity' }
+        { kind: 'create-polity', label: 'create territory' }
       )
 
       store.getState().aimAt('aquitaine')
@@ -973,7 +973,7 @@ const FRANCE_IDENTITY = {
 }
 
 /**
- * Create a polity and aim the Pen at it, as `[+ New polity]`'s OK does.
+ * Create a polity and aim the Pen at it, as `[+ New territory]`'s OK does.
  * @param store - the store
  */
 function aimAtFrance(store: CartographerStoreHook): void {
@@ -1382,7 +1382,7 @@ describe('the tools on the canvas', () => {
       const { node, store, acted, dispose } = attach()
       node.dispatchEvent(keyEvent('p'))
       node.dispatchEvent(pointerEvent('pointermove', { offsetX: 300, offsetY: 200 }))
-      expect(acted).toHaveBeenLastCalledWith('Select a polity to draw in')
+      expect(acted).toHaveBeenLastCalledWith('Select a territory to draw in')
       for (const at of CANVAS_TRIANGLE) click(node, at)
       node.dispatchEvent(keyEvent('Enter'))
       expect(store.getState().document.claims).toEqual([])

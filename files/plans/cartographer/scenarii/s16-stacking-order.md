@@ -102,7 +102,7 @@ Scenario: the menu shows the keys
 Scenario: what the keys refuse, said
   Given no polity is selected
   When I press ‹cmd+↑›
-  Then nothing moves, and the result zone reads "Select a polity to bring forward"
+  Then nothing moves, and the result zone reads "Select a territory to bring forward"
   Given "Kingdom of France" is the top-level group at the front
   When I select it and press ‹cmd+↑›
   Then nothing moves, and the result zone reads "Bring Forward — Kingdom of France: already in place"
@@ -121,7 +121,7 @@ Scenario: what the keys refuse, said
 ```gherkin
 Scenario: a new polity is created just above the one selected, in its group
   Given "Reaume de France" is selected, with "Sacrum Imperium" above it in {Polities}
-  When I press [New polity], name it "Bourgogne" and validate, owing the same suzerain as France — nobody
+  When I press [New territory], name it "Bourgogne" and validate, owing the same suzerain as France — nobody
   Then {Polities} reads, top to bottom: Sacrum Imperium · Bourgogne · Reaume de France
   When I press ‹ctrl+z›
   Then Bourgogne is gone and the order is as it was, in one undo step

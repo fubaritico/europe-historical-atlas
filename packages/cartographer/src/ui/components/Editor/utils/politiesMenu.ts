@@ -96,7 +96,7 @@ function stackEntries(parts: Parts): MenuEntry[] {
 }
 
 /**
- * The *Entités politiques* menu (CARTO-795; the dev, 2026-12-23: *« les entités sont un thème en eux-mêmes »*): everything
+ * The *Territoires* menu (CARTO-795; the dev, 2026-12-23: *« les entités sont un thème en eux-mêmes »*): everything
  * done to a polity from anywhere in the editor, in one place — bring one in, its sheet, the clipboard, its place in the
  * stack, take it away. The same labels and keys as the contextual menu of `{Polities}`, whose commands it repeats for
  * the polity selected.

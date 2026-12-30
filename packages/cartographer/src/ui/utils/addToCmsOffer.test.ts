@@ -141,12 +141,12 @@ describe('addToCmsOffer', () => {
 
 describe('asksEnglishName', () => {
   it.each([
-    ['a polity with no item', NO_ITEM, NOTHING_READ, true],
+    ['a territory with no item', NO_ITEM, NOTHING_READ, true],
     ['an item with no English name', DRAFT, found({ labels: { en: null, fr: 'x' } }), true],
     ['an item with one', DRAFT, found(), false],
     ['an item still being read', DRAFT, { kind: 'reading', id: 'Q272033' }, false],
-    ['a polity named in English on the map', { ...NO_ITEM, nameEn: 'x' }, NOTHING_READ, false],
-    ['a polity already tied', { ...NO_ITEM, territory: '42' }, NOTHING_READ, false],
+    ['a territory named in English on the map', { ...NO_ITEM, nameEn: 'x' }, NOTHING_READ, false],
+    ['a territory already tied', { ...NO_ITEM, territory: '42' }, NOTHING_READ, false],
   ] as const)('%s', (_case, draft, view, asked) => {
     expect(asksEnglishName(draft, view)).toBe(asked)
   })

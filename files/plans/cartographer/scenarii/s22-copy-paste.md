@@ -36,7 +36,7 @@ Scenario: copying replaces what was copied
 Scenario: nothing selected, nothing copied
   Given no polity is selected
   When I press ‹ctrl+C›
-  Then the status bar reads « Sélectionnez une entité politique ou un tronçon à copier »
+  Then the status bar reads « Sélectionnez un territoire ou un tronçon à copier »
   And the clipboard keeps what it held
 
 Scenario: select several polities in {Polities}
@@ -57,7 +57,7 @@ Scenario: the menu says what can be pasted
   Given the clipboard holds a stretch
   When I open Édition
   Then « Coller le tronçon sur … » is active when one polity is selected, greyed otherwise
-  And « Coller les entités » and « Coller la fiche… » are greyed
+  And « Coller les territoires » and « Coller la fiche… » are greyed
   And every item shows its shortcut, ⌘ on a Mac, Ctrl elsewhere
   # « Coller le tracé… » struck 2026-11-05 — the dev: there is no outline replacement; a whole outline is a stretch
 
@@ -138,7 +138,7 @@ Scenario: paste a polity whose name is already in the map
   Given <target map> already has a polity named as <copied polity>
   When I press ‹ctrl+V›
   Then nothing is pasted, and the history gains no step
-  And a dialogue reads « Ce pays est déjà dans cette carte » — two polities cannot bear the same name
+  And a dialogue reads « Ce territoire est déjà dans cette carte » — two polities cannot bear the same name
   And it explains how to carry only the outline over: in <source map>, select every point of <copied polity>'s
     outline and copy them; here, select <copied polity> in {Polities} — after deleting its outline, if it is to be
     replaced — and press ‹ctrl+V›
@@ -181,13 +181,13 @@ Scenario: select every point of a polity
 Scenario: select all with no polity selected
   Given no polity is selected
   Then Édition › Tout sélectionner is greyed
-  And ‹ctrl+A› selects nothing, and the status bar reads « Sélectionnez d’abord une entité : tout sélectionner prend tous ses points »
+  And ‹ctrl+A› selects nothing, and the status bar reads « Sélectionnez d’abord un territoire : tout sélectionner prend tous ses points »
 
 Scenario: copy points
   When I select two points or more of <copied polity> and press ‹ctrl+C›
   Then the clipboard holds the points, sorted into pieces: every outline selected whole is a closed piece, every run of
     points that follow one another is a piece of its own
-  And the status bar reads « Copié : <n> points de <copied polity>, de <source map> — sélectionnez une entité, puis ⌘V »
+  And the status bar reads « Copié : <n> points de <copied polity>, de <source map> — sélectionnez un territoire, puis ⌘V »
 
 Scenario: a point selected alone is left out, and said
   Given a selected point none of whose neighbours along an outline is selected
@@ -253,12 +253,12 @@ Scenario: a polity's menu offers the clipboard
   Then its menu reads « Modifier les propriétés… », « Copier » ‹⌘C›, « Copier la fiche » ‹⇧⌘C›, the paste, then the four
     stacking commands
   And the paste is named after what the clipboard holds — « Coller la fiche de <copied polity> sur <this polity>… »,
-    « Coller les points de … sur … », « Coller les entités » — greyed « Coller » when it holds nothing
+    « Coller les points de … sur … », « Coller les territoires » — greyed « Coller » when it holds nothing
 
 Scenario: copy a polity's sheet alone
   When I select <copied polity> and press ‹shift+cmd+C›, or choose « Copier la fiche »
   Then the clipboard holds its sheet, not its outline
-  And the status bar reads « Copié : la fiche de <copied polity>, de <source map> — sélectionnez une entité, puis ⌘V »
+  And the status bar reads « Copié : la fiche de <copied polity>, de <source map> — sélectionnez un territoire, puis ⌘V »
 
 Scenario: paste a sheet, field by field
   Given a sheet is copied from <source map>
@@ -322,7 +322,7 @@ Scenario: Édition names what it would undo and what it pastes onto
   Given the last gesture was « Créer France » and « Kingdom of Poland » is selected
   When I open « Édition »
   Then it reads « Annuler Créer France ⌘Z », « Rétablir ⇧⌘Z » greyed, a hairline, « Copier ⌘C », a hairline,
-    « Coller les entités ⌘V », « Coller le tronçon sur Kingdom of Poland ⌘V »,
+    « Coller les territoires ⌘V », « Coller le tronçon sur Kingdom of Poland ⌘V »,
     « Coller la fiche sur Kingdom of Poland… ⇧⌘V »
   # « Coller le tracé sur … ⌥⌘V » struck 2026-11-05 (the dev: no outline replacement)
   And with no polity selected the pastes read « … sur l’entité sélectionnée »

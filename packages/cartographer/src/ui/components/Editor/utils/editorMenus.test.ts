@@ -94,12 +94,8 @@ function find(all: MenuDefinition[], id: string): MenuCommand {
 
 describe('editorMenus', () => {
   describe('happy path', () => {
-    it('gives Fichier, Édition and Entités politiques, left to right', () => {
-      expect(menus().map((menu) => menu.label)).toEqual([
-        'Fichier',
-        'Édition',
-        'Entités politiques',
-      ])
+    it('gives Fichier, Édition and Territoires, left to right', () => {
+      expect(menus().map((menu) => menu.label)).toEqual(['Fichier', 'Édition', 'Territoires'])
     })
 
     it('shows each command of Fichier with its keys, in Illustrator’s order', () => {
@@ -144,7 +140,7 @@ describe('editorMenus', () => {
       expect(to.onOpenImage).toHaveBeenCalledOnce()
     })
 
-    it('runs « Importer des pays… » through its gesture (CARTO-736)', () => {
+    it('runs « Importer des territoires… » through its gesture (CARTO-736)', () => {
       const to = gestures()
       find(menus({}, to), 'importPolities').onChoose()
 

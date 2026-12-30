@@ -1,6 +1,6 @@
 {
   "title": "Trait",
-  "hint": "Sélectionnez un tronçon de l’entité politique visée avec la flèche blanche pour en régler le trait.",
+  "hint": "Sélectionnez un tronçon du territoire visé avec la flèche blanche pour en régler le trait.",
   "scope": "Sélection",
   "thisStretch": "Ce tronçon",
   "wholeBorder": "Toute la frontière",

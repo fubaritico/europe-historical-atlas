@@ -310,9 +310,9 @@ Scenario: generate the texture of a map saved
   Given the map 1200 is open, saved
   When I choose Fichier › Générer la texture
   Then a window « Génération de la texture de 1200 » opens over a veil, the page behind inert
-  And it reads « Démarrage du calcul… », then « Étape 1 sur 4 : Les noms des pays » as the server starts it
-  And it lists the four steps in their order — « Les noms des pays », « Les hachures des terres partagées »,
-    « L’année calculée et ses tribus », « Les pays en images, par tuile » — the done ones, the one under way, the rest
+  And it reads « Démarrage du calcul… », then « Étape 1 sur 4 : Les noms des territoires » as the server starts it
+  And it lists the four steps in their order — « Les noms des territoires », « Les hachures des terres partagées »,
+    « L’année calculée et ses tribus », « Les territoires en images, par tuile » — the done ones, the one under way, the rest
   And once the last step ends the window closes by itself
   And the bar says « texture de 1200 générée en 37 s : l’atlas la charge sans la recalculer »
 

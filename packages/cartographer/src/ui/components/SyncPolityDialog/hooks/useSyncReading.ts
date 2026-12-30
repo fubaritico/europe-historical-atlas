@@ -9,7 +9,7 @@ import type { SideRead, SyncPhase } from '../utils/readSide'
 import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 
 /**
- * The CMS's side of « Synchronize polity »: read when the dialogue opens, and again for the territory the author chooses.
+ * The CMS's side of « Synchronize territory »: read when the dialogue opens, and again for the territory the author chooses.
  * A failure closes the dialogue and is said on screen (`useSyncFailure`); an answer that arrives after the dialogue
  * closed, or after a newer reading, is dropped.
  * @param store - the store the territories are written to

@@ -179,14 +179,14 @@ describe('Dock', () => {
     // CARTO-336, the dev: « en ouvrir un replie les autres »
     it('opens {Polities} alone, the other docked panels folded on their head, and opens another clicked on its title', () => {
       const store = mount()
-      expect([expanded('Polities'), expanded('Cities'), expanded('Layers')]).toEqual([
+      expect([expanded('Territories'), expanded('Cities'), expanded('Layers')]).toEqual([
         'true',
         'false',
         'false',
       ])
       expect(screen.queryByRole('button', { name: 'Hide borders' })).toBeNull()
       clickTitle('Layers')
-      expect([expanded('Polities'), expanded('Layers')]).toEqual(['false', 'true'])
+      expect([expanded('Territories'), expanded('Layers')]).toEqual(['false', 'true'])
       expect(screen.getByRole('button', { name: 'Hide borders' })).toBeTruthy()
       expect(store.getState().openPanel).toBe('layers')
       expect(store.getState().panelLayout.docked).toContain('layers')
@@ -245,7 +245,7 @@ describe('Dock', () => {
       expect(first).toBe('line')
       expect(expanded('Line')).toBe('true')
       // The floating {Polities} has no fold: its title opens nothing
-      expect(titleOf('Polities').getAttribute('aria-expanded')).toBeNull()
+      expect(titleOf('Territories').getAttribute('aria-expanded')).toBeNull()
     })
 
     it('floats {Cities} dragged over the canvas, where it is dropped, out of the column', () => {
@@ -432,11 +432,11 @@ describe('Dock', () => {
       const store = floatTwo()
       const before = store.getState().panelLayout
       act(() => {
-        fireEvent.pointerDown(frameOf('Polities'), { button: 0, clientX: 1000, clientY: 50 })
+        fireEvent.pointerDown(frameOf('Territories'), { button: 0, clientX: 1000, clientY: 50 })
       })
       expect(store.getState().panelLayout).toBe(before)
       expect(store.getState().panelFront).toEqual(['cities', 'layers'])
-      expect(frameOf('Polities').style.zIndex).toBe('')
+      expect(frameOf('Territories').style.zIndex).toBe('')
     })
   })
 

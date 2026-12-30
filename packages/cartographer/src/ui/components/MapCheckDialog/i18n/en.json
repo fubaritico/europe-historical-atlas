@@ -25,7 +25,7 @@
   "cmsRefused": "The CMS refused: {reason}. Nothing changed on the map.",
   "cmsSignedOut": "Your CMS session has expired: sign in again, then try again.",
   "alignRefused": "The map refused the alignment: nothing changed.",
-  "alignStep": "{count, plural, one {align {name} on the CMS} other {align # polities on the CMS}}",
+  "alignStep": "{count, plural, one {align {name} on the CMS} other {align # territories on the CMS}}",
   "synchronizeMap": "Synchronize the map…",
   "close": "Close"
 }

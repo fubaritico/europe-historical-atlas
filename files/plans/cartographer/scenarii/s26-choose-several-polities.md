@@ -74,43 +74,43 @@ Feature: deleting the choice
 Scenario: delete several polities in one step
   Given "Duchy of Brittany", "County of Anjou" and "County of Maine" are chosen
   And "County of Blois" owes homage to "County of Anjou"
-  When I press [Delete polity]
-  Then a dialogue asks "Delete 3 polities?" and names the three
+  When I press [Delete territory]
+  Then a dialogue asks "Delete 3 territories?" and names the three
   And it says their rings go, and that 1 vassal becomes sovereign
   And [Cancel] has the focus
   When I press [Delete]
-  Then the three polities and their outlines are gone, in one undo step named "delete 3 polities"
+  Then the three polities and their outlines are gone, in one undo step named "delete 3 territories"
   And the anchors they shared with a neighbour stay
   And "County of Blois" owes homage to nobody
-  And nothing is chosen any more, so [Delete polity] is disabled again
+  And nothing is chosen any more, so [Delete territory] is disabled again
   When I press ‹ctrl+z›
   Then the three come back with their outlines, and "County of Blois" owes homage to "County of Anjou" again
 
 Scenario: a vassal deleted with its suzerain is not counted as made sovereign
   Given "County of Anjou" and its vassal "County of Blois" are chosen
-  When I press [Delete polity]
+  When I press [Delete territory]
   Then the dialogue names the two, and says no vassal becomes sovereign
 
 Scenario: a polity an undo takes out leaves the choice
   Given "Duchy of Brittany" and "County of Maine" are chosen
   When an undo takes "County of Maine" out of the year
   Then it leaves the choice, and "Duchy of Brittany", alone, is the target
-  When I press [Delete polity]
+  When I press [Delete territory]
   Then the dialogue asks "Delete Duchy of Brittany?", as `s07` writes it
 
 Scenario: a choice that can no longer be deleted is said in the error dialogue
-  Given "Duchy of Brittany" and "County of Maine" are chosen, and I press [Delete polity]
+  Given "Duchy of Brittany" and "County of Maine" are chosen, and I press [Delete territory]
   When an undo takes "County of Maine" out of the year while the question is open
   And I press [Delete]
   Then nothing is deleted
   And the error dialogue opens under the error sign, and reads
-    "You cannot delete these 2 polities: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list."
-  And in French « Impossible de supprimer ces 2 entités politiques : l’une d’elles n’est plus dans l’année — un retour en arrière l’a retirée après votre choix. Choisissez-les de nouveau dans la liste. »
+    "You cannot delete these 2 territories: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list."
+  And in French « Impossible de supprimer ces 2 territoires : l’un d’eux n’est plus dans l’année — un retour en arrière l’a retiré après votre choix. Choisissez-les de nouveau dans la liste. »
   And the console logs which polities were chosen
 
 Scenario: one polity chosen is deleted as before
   Given "Duchy of Normandy" alone is chosen
-  When I press [Delete polity]
+  When I press [Delete territory]
   Then the dialogue asks "Delete Duchy of Normandy?", as `s07` writes it
 ```
 
@@ -132,7 +132,7 @@ Scenario: a polity the paste refuses is said in the warning dialogue
   When I press ‹cmd+V›
   Then "Duchy of Brittany" is pasted
   And the warning dialogue opens, and reads
-    « County of Maine est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé »
+    « County of Maine est déjà dans cette carte : deux territoires ne peuvent pas porter le même nom — rien n’est collé »
   And the status bar's line says it too
 ```
 

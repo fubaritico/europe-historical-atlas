@@ -29,7 +29,7 @@ export interface OpenSyncProps {
 }
 
 /**
- * « Synchronize polity », open on a polity — mounted anew for each, so nothing ticked passes from one to the next.
+ * « Synchronize territory », open on a polity — mounted anew for each, so nothing ticked passes from one to the next.
  * @param props - the store, the CMS, the polity, Wikidata and the closing
  * @param props.store - the store
  * @param props.channel - the CMS

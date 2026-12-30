@@ -41,11 +41,11 @@ describe('importChosen', () => {
     it('pastes the polities in one step and says how many entered', () => {
       const paste = vi.fn(() => [pasted(), pasted()])
       expect(importChosen([copied('France'), copied('Toulouse', 'France')], paste, T)).toBe(
-        'Imported: 2 polities, without outline'
+        'Imported: 2 territories, without outline'
       )
       expect(paste).toHaveBeenCalledWith(expect.any(Array), {
         kind: 'import-polities',
-        label: 'Import 2 polities',
+        label: 'Import 2 territories',
       })
     })
   })
@@ -65,7 +65,7 @@ describe('importChosen', () => {
           T
         )
       ).toBe(
-        'Imported: Kalinga, without outline · Gupta is not imported: the map already has a polity of that name · Vatsa is not imported: under Gupta, the chain would go deeper than a map allows'
+        'Imported: Kalinga, without outline · Gupta is not imported: the map already has a territory of that name · Vatsa is not imported: under Gupta, the chain would go deeper than a map allows'
       )
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('[Cartographer] import:'))
       warn.mockRestore()

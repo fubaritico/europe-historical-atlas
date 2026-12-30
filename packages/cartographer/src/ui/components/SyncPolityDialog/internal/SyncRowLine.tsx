@@ -25,7 +25,7 @@ export interface SyncRowLineProps {
 }
 
 /**
- * A field of « Synchronize polity »: the map's box, the value kept, the CMS's box (the dev's mockup, 2026-12-23). A side
+ * A field of « Synchronize territory »: the map's box, the value kept, the CMS's box (the dev's mockup, 2026-12-23). A side
  * ticked greys the other; a side the other cannot name yet waits for what the row says.
  * @param props - the row
  * @param props.row

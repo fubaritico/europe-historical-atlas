@@ -205,7 +205,7 @@ export function copySheetOfSelection(
 }
 
 /**
- * A polity's menu's copy (the dev, 2026-11-05): « Copier l'entité » copies the polity whole — even with points
+ * A polity's menu's copy (the dev, 2026-11-05): « Copier le territoire » copies the polity whole — even with points
  * selected, which ‹cmd+C› would copy instead — « Copier la fiche » its sheet alone.
  * @param selection - the map, the polity — selected by the menu before this runs — and the points selected
  * @param what - the polity whole, or its sheet alone

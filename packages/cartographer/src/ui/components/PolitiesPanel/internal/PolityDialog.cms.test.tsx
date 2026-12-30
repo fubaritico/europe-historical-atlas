@@ -57,7 +57,7 @@ const TRIPOLI_ON_MAP: YearPolity = {
   wikidata: 'Q272033',
 }
 
-const STEP = { kind: 'create-polity', label: 'create polity' }
+const STEP = { kind: 'create-polity', label: 'create territory' }
 
 /**
  * The dialogue on Tripoli, on the author's machine, the CMS answering as asked.

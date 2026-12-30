@@ -1,5 +1,5 @@
 {
-  "title": "Synchroniser l’entité politique",
+  "title": "Synchroniser le territoire",
   "intro": "Pour synchroniser la carte et le CMS, choisissez des valeurs de chaque côté : le résultat sera le même dans la carte et dans le CMS. Seules les valeurs choisies sont synchronisées, les autres gardent leur valeur de départ.",
   "caution": "ATTENTION : cette action ne s’annule pas ; pour corriger une erreur, modifiez les valeurs, puis synchronisez de nouveau.",
   "map": "Carte",

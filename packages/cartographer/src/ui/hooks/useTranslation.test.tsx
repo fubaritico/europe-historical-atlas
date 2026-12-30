@@ -15,7 +15,10 @@ const CATALOGUE: Catalogue<'save' | 'saved'> = {
     save: 'Enregistrer',
     saved: '{count, plural, one {# pays enregistré} other {# pays enregistrés}}',
   },
-  en: { save: 'Save', saved: '{count, plural, one {# polity saved} other {# polities saved}}' },
+  en: {
+    save: 'Save',
+    saved: '{count, plural, one {# territory saved} other {# territories saved}}',
+  },
 }
 
 /** A wrapper providing a language. */
@@ -37,7 +40,7 @@ describe('useTranslation', () => {
   describe('variants', () => {
     it('speaks English to an English page', () => {
       const { result } = renderHook(() => useTranslation(CATALOGUE), { wrapper: inLocale('en') })
-      expect(result.current('saved', { count: 2 })).toBe('2 polities saved')
+      expect(result.current('saved', { count: 2 })).toBe('2 territories saved')
     })
 
     it('keeps the same translator across renders, while nothing changes', () => {

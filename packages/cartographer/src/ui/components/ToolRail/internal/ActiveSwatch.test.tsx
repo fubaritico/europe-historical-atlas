@@ -82,11 +82,11 @@ describe('ActiveSwatch', () => {
     it('refuses with nobody aimed at: struck through, says why, warns on a click', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { onColour, user } = mount(null)
-      const swatch = screen.getByRole('button', { name: 'Active polity — none selected' })
+      const swatch = screen.getByRole('button', { name: 'Active territory — none selected' })
 
       expect(swatch.getAttribute('data-empty')).toBe('true')
       expect(swatch.getAttribute('aria-disabled')).toBe('true')
-      expect(swatch.getAttribute('title')).toContain('select a polity')
+      expect(swatch.getAttribute('title')).toContain('select a territory')
       await user.click(swatch)
       expect(warn).toHaveBeenCalledOnce()
       expect(onColour).not.toHaveBeenCalled()

@@ -88,7 +88,7 @@ describe('BakeDialog', () => {
         generation.fail('Error: a distance is broken')
       })
       const alert = open().getByRole('alert')
-      expect(alert.textContent).toContain('l’étape « Les pays en images, par tuile »')
+      expect(alert.textContent).toContain('l’étape « Les territoires en images, par tuile »')
       expect(alert.textContent).toContain('Error: a distance is broken')
     })
 

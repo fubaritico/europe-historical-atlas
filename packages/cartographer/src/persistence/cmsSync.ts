@@ -11,7 +11,7 @@ import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncE
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /**
- * « Synchronize polity » from the page (CARTO-794): one territory of the CMS, read and written — or every one, read for a
+ * « Synchronize territory » from the page (CARTO-794): one territory of the CMS, read and written — or every one, read for a
  * whole map (CARTO-842) —, through the dev server's
  * endpoint (`devServer/cmsTerritorySync.ts`).
  */

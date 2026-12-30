@@ -17,7 +17,7 @@ import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 /** A Wikidata source that knows nothing — the form's panel stays quiet. */
 const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [] }) }
 
-const STEP = { kind: 'create-polity', label: 'create polity' }
+const STEP = { kind: 'create-polity', label: 'create territory' }
 
 const THURINGIA_CMS = { id: 42, name: 'Thuringe', wikidata: null }
 const MEISSEN_CMS = { id: 43, name: 'Marche de Misnie', wikidata: 'Q685' }

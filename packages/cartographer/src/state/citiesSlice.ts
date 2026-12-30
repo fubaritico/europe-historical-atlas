@@ -85,7 +85,7 @@ export interface CitiesState {
   territories: readonly ContentTerritory[]
   /**
    * The territories each territory answers to at the map's year, by the CMS's links (`core/content/territorySuzerains`,
-   * CARTO-736) — what « Importer des pays » lays the territories out by; empty until the export is read, and for a year
+   * CARTO-736) — what « Importer des territoires » lays the territories out by; empty until the export is read, and for a year
    * the CMS holds no link of (500, 2026-12-16).
    */
   territorySuzerains: ReadonlyMap<number, readonly number[]>

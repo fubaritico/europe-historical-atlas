@@ -584,11 +584,11 @@ export interface PlacePeriod {
    */
   holderPerson?: (number | null) | Person;
   /**
-   * Le pays qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au pays dessiné sous la ville.
+   * Le territoire qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au territoire dessiné sous la ville.
    */
   holderName?: string | null;
   /**
-   * Celui du pays, pas de la ville — par exemple : Q4948 pour Venise. Facultatif : un pays qui n’en a pas se saisit par son nom seul. Vérifiez-le sur Wikidata : les cartes importées en portent de faux.
+   * Celui du territoire, pas de la ville — par exemple : Q4948 pour Venise. Facultatif : un territoire qui n’en a pas se saisit par son nom seul. Vérifiez-le sur Wikidata : les cartes importées en portent de faux.
    */
   holderQid?: string | null;
   /**
@@ -621,14 +621,14 @@ export interface PlacePeriod {
          */
         source: number | Source;
         /**
-         * De quoi parle la source : la population, l’importance, une raison, le pays qui tient la ville, ou une communauté religieuse qui y vit.
+         * De quoi parle la source : la population, l’importance, une raison, le territoire qui tient la ville, ou une communauté religieuse qui y vit.
          */
         subject: 'population' | 'importance' | 'reason' | 'holder' | 'community';
         population?: number | null;
         importance?: ('capital' | 'large-city' | 'city') | null;
         reason?: (number | null) | ImportanceReason;
         /**
-         * Le pays qui tient la ville selon cette source, par son nom.
+         * Le territoire qui tient la ville selon cette source, par son nom.
          */
         holderName?: string | null;
         /**

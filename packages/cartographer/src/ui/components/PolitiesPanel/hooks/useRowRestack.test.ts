@@ -12,7 +12,7 @@ import { useRowRestack } from './useRowRestack'
 
 import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 
-const STEP = { kind: 'create-polity', label: 'create polity' }
+const STEP = { kind: 'create-polity', label: 'create territory' }
 
 /**
  * A polity owing a suzerain, or nobody.

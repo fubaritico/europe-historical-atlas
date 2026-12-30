@@ -120,7 +120,7 @@ function ReferenceRows() {
         <td style={{ paddingRight: 24 }}>header + (design system, 12 px)</td>
         <td style={{ textAlign: 'center' }}>
           <div className="panel__head">
-            <IconButton icon="Plus" aria-label="New polity" />
+            <IconButton icon="Plus" aria-label="New territory" />
           </div>
         </td>
         <td />

@@ -78,7 +78,7 @@ function savedYear() {
     {
       'index.json': listed,
       '1100/registry.json': 'registry on disk',
-      '1100/polities.json': 'polities on disk',
+      '1100/polities.json': 'territories on disk',
       '1100/borders.json': 'borders on disk',
     },
     {
@@ -92,7 +92,7 @@ function savedYear() {
 /** The fingerprint of {@link savedYear}'s files, as the page that opened them holds it. */
 const OPENED_STAMP = yearStamp({
   registry: 'registry on disk',
-  polities: 'polities on disk',
+  polities: 'territories on disk',
   borders: 'borders on disk',
 })
 
@@ -281,7 +281,7 @@ describe('handleYearWrite, conditional on the year the page opened (CARTO-238, r
       const response = handleYearWrite(saveRequest(), folder)
 
       expect(response.status).toBe(200)
-      expect(files.get('1100/polities.json')).not.toBe('polities on disk')
+      expect(files.get('1100/polities.json')).not.toBe('territories on disk')
     })
 
     it('accepts the stamp a first save answered as the If-Match of a second save', () => {
@@ -304,7 +304,7 @@ describe('handleYearWrite, conditional on the year the page opened (CARTO-238, r
       expect(log).toEqual([])
       expect([...files.keys()].some((path) => path.endsWith('.tmp'))).toBe(false)
       expect(files.get('1100/registry.json')).toBe('registry on disk')
-      expect(files.get('1100/polities.json')).toBe('polities on disk')
+      expect(files.get('1100/polities.json')).toBe('territories on disk')
       expect(files.get('1100/borders.json')).toBe('borders on disk')
     })
 

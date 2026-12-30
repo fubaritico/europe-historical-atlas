@@ -494,7 +494,7 @@ describe('editionSlice', () => {
 })
 
 /** The gesture `s02` creates with — its own, because `{History}`'s icon table is keyed on `kind`. */
-const CREATE: HistoryStep = { kind: 'create-polity', label: 'create polity' }
+const CREATE: HistoryStep = { kind: 'create-polity', label: 'create territory' }
 
 describe('editionSlice.createPolity', () => {
   describe('happy path', () => {
@@ -508,7 +508,7 @@ describe('editionSlice.createPolity', () => {
       expect(state.document.polities.map((polity) => polity.id)).toContain('aquitaine')
       expect(state.document.claims.some((claim) => claim.polity === 'aquitaine')).toBe(false)
       expect(state.rows).toHaveLength(rowsBefore + 1)
-      expect(state.undoLabel).toBe('create polity')
+      expect(state.undoLabel).toBe('create territory')
     })
   })
 
@@ -896,7 +896,7 @@ function both(store: ReturnType<typeof openStore>['store']) {
 }
 
 describe('editionSlice.editPolities', () => {
-  const ALIGN: HistoryStep = { kind: 'align-on-cms', label: 'align 2 polities on the CMS' }
+  const ALIGN: HistoryStep = { kind: 'align-on-cms', label: 'align 2 territories on the CMS' }
 
   describe('happy path', () => {
     it('changes several polities as one step, and one undo puts them all back', () => {
@@ -916,7 +916,7 @@ describe('editionSlice.editPolities', () => {
         'royaume de France'
       )
       expect(store.getState().document.polities[1]?.territory).toBe(5)
-      expect(store.getState().undoLabel).toBe('align 2 polities on the CMS')
+      expect(store.getState().undoLabel).toBe('align 2 territories on the CMS')
       store.getState().undo()
       expect(store.getState().document.polities[0]?.name).toBe(france.name)
       expect(store.getState().document.polities[1]?.territory).toBeUndefined()
@@ -1057,7 +1057,7 @@ describe('editionSlice.deletePolity', () => {
   })
 })
 
-const REMOVE_SEVERAL: HistoryStep = { kind: 'delete-polity', label: 'delete 2 polities' }
+const REMOVE_SEVERAL: HistoryStep = { kind: 'delete-polity', label: 'delete 2 territories' }
 
 describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
   describe('happy path', () => {
@@ -1069,7 +1069,7 @@ describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
       expect(reports?.map((report) => report.rings)).toEqual([1, 1])
       expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['aquitaine'])
       expect(store.getState().document.claims).toEqual([])
-      expect(store.getState().undoLabel).toBe('delete 2 polities')
+      expect(store.getState().undoLabel).toBe('delete 2 territories')
     })
 
     it('gives all of them back with one undo', () => {

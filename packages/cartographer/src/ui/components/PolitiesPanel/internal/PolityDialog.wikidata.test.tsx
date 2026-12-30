@@ -237,7 +237,7 @@ describe('WikidataPanel', () => {
       />
     )
     expect(
-      screen.getByText('Q25167513 is a Wikipedia category, not a polity — check the id')
+      screen.getByText('Q25167513 is a Wikipedia category, not a territory — check the id')
     ).toBeTruthy()
   })
 
@@ -254,7 +254,7 @@ describe('WikidataPanel', () => {
         onUse={() => undefined}
       />
     )
-    expect(screen.getByText('Q822270 is a person, not a polity — check the id')).toBeTruthy()
+    expect(screen.getByText('Q822270 is a person, not a territory — check the id')).toBeTruthy()
   })
 
   it('says the item calls itself a vassal state, and says nothing of it otherwise', () => {

@@ -205,7 +205,7 @@ describe('pasteClipboard', () => {
       expect(ids).toEqual(['fr-couronne', 'hre'])
       expect(store.getState().target).toBe('hre')
       expect(said).toEqual([
-        'Collé : 2 entités politiques, de 1100-backup — 8 points, dont 2 soudés aux voisins',
+        'Collé : 2 territoires, de 1100-backup — 8 points, dont 2 soudés aux voisins',
       ])
       store.getState().undo()
       expect(store.getState().document.polities).toEqual([])
@@ -222,11 +222,11 @@ describe('pasteClipboard', () => {
       expect(ids).toEqual(['hre'])
       expect(store.getState().target).toBe('hre')
       expect(said).toEqual([
-        'Collé : Sacrum Imperium, de 1100-backup — 4 points, dont 2 soudés aux voisins · Reaume de France est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé',
+        'Collé : Sacrum Imperium, de 1100-backup — 4 points, dont 2 soudés aux voisins · Reaume de France est déjà dans cette carte : deux territoires ne peuvent pas porter le même nom — rien n’est collé',
       ])
       // CARTO-769, the dev, 2026-12-21: the status bar's line goes unseen — the refusal opens the warning dialogue too.
       expect(store.getState().warning?.text).toBe(
-        'Reaume de France est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé'
+        'Reaume de France est déjà dans cette carte : deux territoires ne peuvent pas porter le même nom — rien n’est collé'
       )
     })
   })
@@ -239,7 +239,7 @@ describe('pasteClipboard', () => {
       expect(ids).toEqual([])
       expect(store.getState().canUndo).toBe(false)
       expect(said).toEqual([
-        'Sacrum Imperium est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé',
+        'Sacrum Imperium est déjà dans cette carte : deux territoires ne peuvent pas porter le même nom — rien n’est collé',
       ])
       expect(store.getState().warning?.text).toBe(said[0])
     })
@@ -279,7 +279,7 @@ describe('pasteClipboard', () => {
       const { said } = paste(store, null)
 
       expect(said).toEqual([
-        'Le presse-papier est vide : copiez d’abord une entité politique ou des points',
+        'Le presse-papier est vide : copiez d’abord un territoire ou des points',
       ])
       expect(store.getState().canUndo).toBe(false)
       expect(warn).toHaveBeenCalledOnce()
@@ -290,7 +290,7 @@ describe('pasteClipboard', () => {
       const store = storeOn(sharedBorderDocument())
       const { said } = paste(store, WEST_BULGE)
 
-      expect(said).toEqual(['Sélectionnez l’entité sur laquelle coller les points, puis ⌘V'])
+      expect(said).toEqual(['Sélectionnez le territoire sur lequel coller les points, puis ⌘V'])
       expect(store.getState().canUndo).toBe(false)
     })
 
@@ -349,7 +349,7 @@ describe('pasteClipboard', () => {
       const store = storeOn(sharedBorderDocument())
       const { said } = paste(store, copySheet(sharedBorderDocument(), 'hre', '1100'))
 
-      expect(said).toEqual(['Sélectionnez l’entité sur laquelle coller la fiche, puis ⌘V'])
+      expect(said).toEqual(['Sélectionnez le territoire sur lequel coller la fiche, puis ⌘V'])
       expect(store.getState().sheetPasteFor).toBeNull()
     })
   })

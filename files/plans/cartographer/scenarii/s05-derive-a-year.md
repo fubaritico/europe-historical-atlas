@@ -120,7 +120,7 @@ Scenario: the registry warns before I do
 ```gherkin
 Scenario: a polity appears
   Given the County of Portugal becomes a kingdom in 1139
-  When I press [+ New polity] in year 1140
+  When I press [+ New territory] in year 1140
   Then it exists in that file, and in no other
 ```
 
@@ -200,7 +200,7 @@ Scenario: what {Polities} shows the moment 1110 opens
 Scenario: where the polities that BEGAN between the two years come from
   Given the County of Portugal begins in 1109 and is in no year I have authored
   Then it is NOT in the list, because nothing in 1100's folder could know about it
-  When I press [Find polities beginning by 1110…]
+  When I press [Find territories beginning by 1110…]
   Then the catalogue and the OHM cache are searched for that window
   And I am offered them one by one, with their dates and Wikidata ids
   And each one I accept is created with no territory
@@ -391,7 +391,7 @@ Scenario: the year I am saving to already exists
   When I press [Save as…] and type 1110
   Then I am warned before anything is written
   And the warning says what would be lost, not merely that a file exists:
-    "1110 already exists — 52 polities, 17 104 anchors, last modified 3 days ago"
+    "1110 already exists — 52 territories, 17 104 anchors, last modified 3 days ago"
   And I am offered: replace · choose another year · cancel
   And cancelling writes nothing at all
 ```

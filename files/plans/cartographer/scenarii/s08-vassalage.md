@@ -92,7 +92,7 @@ Scenario: an untouched box writes nothing
 ```gherkin
 Scenario: create a vassal by creating it inside its lord
   Given "Kingdom of France" is in {Polities}
-  When I select it and press [+ New polity inside]
+  When I select it and press [+ New territory inside]
   Then the form opens with its suzerain already set to "Kingdom of France", not editable as a blank
   And on validation the new polity appears nested under France in the list
   And the branch reads "owes Kingdom of France"
@@ -125,7 +125,7 @@ Scenario: a vassal drawn outside its lord stays a vassal
 
 ### Changing homage by dragging a row — not built (CARTO-188, ergonomics, Backlog)
 
-> **Where it stands, 2026-11-06** (checked in the code): {Polities} has no drag and no `[+ New polity inside]`. A
+> **Where it stands, 2026-11-06** (checked in the code): {Polities} has no drag and no `[+ New territory inside]`. A
 > suzerain is changed in the polity's form, field « Suzerain » — which already leaves out every polity that would close
 > a loop of homage or seat it deeper than `MAX_HOMAGE_DEPTH` (`core/data/paintOrder.ts`) — or by pasting a sheet. The
 > stacking order is changed by the four Arrange commands (`ui/utils/arrange.ts`), never by dragging. **The dev,
@@ -161,7 +161,7 @@ Scenario: no geometry moves
 
 Scenario: create a vassal inside its lord from the tree
   Given "Kingdom of France" is selected in {Polities}
-  When I press [+ New polity inside]
+  When I press [+ New territory inside]
   Then the form opens with « Suzerain » set to "Kingdom of France"
 ```
 
@@ -387,7 +387,7 @@ Scenario: a suzerain with no ring of its own
   Given "Kingdom of France" holds no ring, and its vassals hold theirs
   When I aim at France
   Then its extent outline is stroked around its vassals
-  And it is not marked "no territory"
+  And it is not marked "no outline"
 ```
 
 > **The dev, 2026-10-15** — point 3 of the note at the top of this file, now a contract: a vassal's limit

@@ -102,7 +102,7 @@ export function toLoadedCity(city: ContentCity): LoadedCity {
 
 /**
  * Say the suzerains the year's links name that the export does not list among its territories — a defect of the
- * export, which writes every title's territory; « Importer des pays » shows them by their number. Said once per load,
+ * export, which writes every title's territory; « Importer des territoires » shows them by their number. Said once per load,
  * never at each render of the dialogue.
  * @param suzerains - by territory, the territories it answers to at the year
  * @param territories - the territories the export lists

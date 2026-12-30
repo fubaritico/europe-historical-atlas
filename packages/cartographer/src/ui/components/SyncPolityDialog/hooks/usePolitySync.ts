@@ -20,7 +20,7 @@ import type {
 } from '@europe-historical-atlas/core/data/politySync'
 import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 
-/** What « Synchronize polity » shows and does. */
+/** What « Synchronize territory » shows and does. */
 export interface PolitySync {
   /** Where the CMS's side stands. */
   phase: SyncPhase
@@ -62,7 +62,7 @@ export interface PolitySync {
 }
 
 /**
- * « Synchronize polity » wired to the store and the CMS (CARTO-794).
+ * « Synchronize territory » wired to the store and the CMS (CARTO-794).
  * @param store - the store
  * @param channel - the CMS
  * @param polity - the polity

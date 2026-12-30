@@ -7,7 +7,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * A message of {@link POLITY_FORM_MESSAGES}. Its buttons — cancel, close — are the shared actions'.
  *
  * Its messages, and the values they take:
- * - `editTitle` — The title when editing a polity; creating one is titled by the shared action « New polity
+ * - `editTitle` — The title when editing a polity; creating one is titled by the shared action « New territory
  *   ».
  * - `name`, `shortName`, `nameEn`, `shortNameEn`, `id`, `rank`, `status`, `existsFrom`, `existsTo`, `suzerain`, `colour`, `wikidata` — The
  *   fields' labels.

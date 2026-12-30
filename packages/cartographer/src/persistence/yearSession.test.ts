@@ -135,7 +135,7 @@ describe('createYearSession', () => {
 
       expect(state.document.polities.map((polity) => polity.id)).toEqual(['fr-couronne', 'hre'])
       expect(yearSession.phase()).toBe('ready')
-      expect(reports).toEqual(['opened 1100 · 2 polities · 6 vertices'])
+      expect(reports).toEqual(['opened 1100 · 2 territories · 6 vertices'])
       expect(tones).toEqual(['success/year'])
     })
 
@@ -145,7 +145,7 @@ describe('createYearSession', () => {
       await yearSession.save()
 
       expect(archive.save).toHaveBeenCalledWith(state.document, '1100', { overwrite: false })
-      expect(reports.at(-1)).toBe('saved 1100 · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
       expect(tones.at(-1)).toBe('success/year')
     })
 
@@ -197,7 +197,7 @@ describe('createYearSession', () => {
       expect(tones.at(-1)).toBe('alarm/year')
       confirm?.({ map: '1100', polities: 2, vertices: 6 })
       expect(await saving).toBe(true)
-      expect(reports.at(-1)).toBe('saved 1100 · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
       expect(tones.at(-1)).toBe('success/year')
     })
 
@@ -206,7 +206,7 @@ describe('createYearSession', () => {
       await yearSession.openOnStartup()
       await yearSession.save()
       elapse(10_000)
-      expect(reports.at(-1)).toBe('saved 1100 · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
     })
   })
 
@@ -340,7 +340,7 @@ describe('createYearSession', () => {
       await yearSession.save()
       await yearSession.save()
 
-      expect(reports.at(-1)).toBe('saved 1100 · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
     })
   })
 
@@ -393,7 +393,7 @@ describe('createYearSession, a save over a year changed on disk (CARTO-238, rung
 
       expect(save).toHaveBeenCalledTimes(2)
       expect(save).toHaveBeenLastCalledWith(state.document, '1100', { overwrite: true })
-      expect(reports.at(-1)).toBe('saved 1100 · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
       expect(saved).toBe(true)
     })
   })
@@ -567,7 +567,7 @@ describe('createYearSession, a map saved as another', () => {
       const saved = vi.mocked(archive.save).mock.calls.map(([, map]) => map)
       expect(saved).toEqual(['1100', '1100-essai'])
       expect([yearSession.map(), onMapChanged.mock.calls]).toEqual(['1100-essai', [['1100-essai']]])
-      expect(reports.at(-1)).toBe('saved 1100-essai · 2 polities · 6 vertices')
+      expect(reports.at(-1)).toBe('saved 1100-essai · 2 territories · 6 vertices')
     })
 
     it('saves the next ‹ctrl+S› as the new map, never as the one it started from', async () => {
@@ -797,15 +797,17 @@ describe('createYearSession, the map saved silently', () => {
 
 describe('describeYearContents', () => {
   it('names the counts in the singular for one, and groups thousands', () => {
-    expect(describeYearContents({ polities: 1, vertices: 1 }, EN_WORDS)).toBe('1 polity · 1 vertex')
+    expect(describeYearContents({ polities: 1, vertices: 1 }, EN_WORDS)).toBe(
+      '1 territory · 1 vertex'
+    )
     expect(describeYearContents({ polities: 52, vertices: 17104 }, EN_WORDS)).toBe(
-      '52 polities · 17,104 vertices'
+      '52 territories · 17,104 vertices'
     )
   })
 
   it('writes the counts the French way on a French page', () => {
     expect(describeYearContents({ polities: 52, vertices: 17104 }, persistenceWords('fr'))).toBe(
-      '52 entités politiques · 17\u202f104 sommets'
+      '52 territoires · 17\u202f104 sommets'
     )
   })
 })

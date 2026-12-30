@@ -16,7 +16,7 @@ export interface PolityDialogProps {
   /** The store the polity is created or changed in, and the Pen aimed through. */
   store: CartographerStoreHook
   /**
-   * The polity to change — `s07`'s *[Edit properties…]* — or `null` for `[+ New polity]`. Read when the
+   * The polity to change — `s07`'s *[Edit properties…]* — or `null` for `[+ New territory]`. Read when the
    * dialogue mounts: the caller mounts one per polity edited.
    */
   editing: YearPolity | null
@@ -29,7 +29,7 @@ export interface PolityDialogProps {
 }
 
 /**
- * The polity's dialogue — `[+ New polity]` (`s02`'s *"create a polity from nothing"*, *"validating the
+ * The polity's dialogue — `[+ New territory]` (`s02`'s *"create a polity from nothing"*, *"validating the
  * form hands me the Pen"*) and *[Edit properties…]* (`s07`'s *"the same form as creation opens, filled
  * with its current values"*, the id kept). Only the dialogue: the form's binding, which reads the store,
  * is `BoundPolityForm`.

@@ -1,5 +1,5 @@
 {
-  "title": "Synchronize polity",
+  "title": "Synchronize territory",
   "intro": "To synchronize the map and the CMS, select values on each side: the result will be the same in the map and the CMS. Only selected values will be synchronized, the others will keep their initial value.",
   "caution": "CAUTION: this action is not cancellable, you’ll have to edit values and resynchronize to correct mistakes.",
   "map": "Map",

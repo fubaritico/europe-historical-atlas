@@ -77,7 +77,7 @@ async function editCommand(user: ReturnType<typeof userEvent.setup>, name: RegEx
 }
 
 const titles = () =>
-  ['File', 'Edit', 'Polities'].map((name) =>
+  ['File', 'Edit', 'Territories'].map((name) =>
     screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')
   )
 
@@ -136,7 +136,7 @@ describe('MenuBarPanel', () => {
       const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100-backup')
       if (copied === null) throw new Error('fixture: nothing copied')
       const { user, onPaste } = mount(store(), copied)
-      await user.click(await editCommand(user, /^Paste polities/))
+      await user.click(await editCommand(user, /^Paste territories/))
 
       expect(onPaste).toHaveBeenCalledOnce()
     })
@@ -166,7 +166,7 @@ describe('MenuBarPanel', () => {
       expect(shared.getState().keepAutosaveCopies).toBe(false)
     })
 
-    it('lights Paste polities as soon as a copy is held, with no other change in the store', async () => {
+    it('lights Paste territories as soon as a copy is held, with no other change in the store', async () => {
       const shared = store()
       const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100')
       if (copied === null) throw new Error('fixture: nothing copied')
@@ -175,7 +175,7 @@ describe('MenuBarPanel', () => {
         shared.getState().setHeld(summariseClipboard(copied))
       })
 
-      expect((await editCommand(user, /^Paste polities/)).getAttribute('aria-disabled')).toBe(
+      expect((await editCommand(user, /^Paste territories/)).getAttribute('aria-disabled')).toBe(
         'false'
       )
     })
@@ -270,7 +270,7 @@ async function choose(name: RegExp, shared = store()) {
     shared.getState().chooseTarget('fr-couronne')
   })
   const { user, onCopy } = mount(shared)
-  await user.click(screen.getByRole('menuitem', { name: 'Polities' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Territories' }))
   await user.click(screen.getByRole('menuitem', { name }))
   return { shared, onCopy }
 }
@@ -286,12 +286,12 @@ describe('MenuBarPanel — the polities’ menu', () => {
 
   describe('variants', () => {
     it('opens a new polity’s dialogue', async () => {
-      const { shared } = await choose(/^New polity/)
+      const { shared } = await choose(/^New territory/)
       expect(shared.getState().newPolity).toEqual({ open: true, opening: 1 })
     })
 
     it('asks to delete, never deletes at once', async () => {
-      const { shared } = await choose(/^Delete polity/)
+      const { shared } = await choose(/^Delete territory/)
       expect(shared.getState().deletionAsked).toBe(1)
       expect(shared.getState().document.polities.some(({ id }) => id === 'fr-couronne')).toBe(true)
     })
@@ -301,7 +301,7 @@ describe('MenuBarPanel — the polities’ menu', () => {
       act(() => {
         shared.getState().setSelectedAnchors([0, 1])
       })
-      const { onCopy } = await choose(/^Copy polity/, shared)
+      const { onCopy } = await choose(/^Copy territory/, shared)
       expect(shared.getState().copyAsked).toEqual({ polity: 'fr-couronne', what: 'all' })
       expect(onCopy).not.toHaveBeenCalled()
     })

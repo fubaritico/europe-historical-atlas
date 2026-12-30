@@ -60,7 +60,7 @@ export interface PolityStackMenuProps {
  * @param props.moves - which stacking commands would change anything; the others are disabled
  * @param props.onChoose - applies the stacking command chosen
  * @param props.onEdit - opens the polity's dialogue, after the menu has closed
- * @param props.onSync - opens « Synchronize polity », after the menu has closed; `null` greys it
+ * @param props.onSync - opens « Synchronize territory », after the menu has closed; `null` greys it
  * @param props.onCopy - copies this polity whole, after the menu has closed
  * @param props.onCopySheet - copies this polity's sheet alone, after the menu has closed
  * @param props.paste - the paste onto this polity, named after what the clipboard holds

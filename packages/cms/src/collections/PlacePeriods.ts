@@ -268,16 +268,16 @@ export const PlacePeriods: CollectionConfig = {
       label: 'Tenue par',
       admin: {
         description:
-          'Le pays qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au pays dessiné sous la ville.',
+          'Le territoire qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au territoire dessiné sous la ville.',
       },
     },
     {
       name: 'holderQid',
       type: 'text',
-      label: 'Identifiant Wikidata du pays',
+      label: 'Identifiant Wikidata du territoire',
       admin: {
         description:
-          'Celui du pays, pas de la ville — par exemple : Q4948 pour Venise. Facultatif : un pays qui n’en a pas se saisit par son nom seul. Vérifiez-le sur Wikidata : les cartes importées en portent de faux.',
+          'Celui du territoire, pas de la ville — par exemple : Q4948 pour Venise. Facultatif : un territoire qui n’en a pas se saisit par son nom seul. Vérifiez-le sur Wikidata : les cartes importées en portent de faux.',
       },
     },
     // CMS-433: an added array with its own table, so the push mode adds it without a question (CMS-276), and every
@@ -349,7 +349,7 @@ export const PlacePeriods: CollectionConfig = {
           options: TESTIMONY_SUBJECTS.map((value) => ({ value, label: SUBJECT_LABELS[value] })),
           admin: {
             description:
-              'De quoi parle la source : la population, l’importance, une raison, le pays qui tient la ville, ou une communauté religieuse qui y vit.',
+              'De quoi parle la source : la population, l’importance, une raison, le territoire qui tient la ville, ou une communauté religieuse qui y vit.',
           },
         },
         // One value a line, the one its subject names — required, so a « population » line cannot be saved without its
@@ -384,17 +384,17 @@ export const PlacePeriods: CollectionConfig = {
         {
           name: 'holderName',
           type: 'text',
-          label: 'Pays',
+          label: 'Territoire qui la tient',
           required: true,
           admin: {
             condition: (_data, sibling) => sibling.subject === 'holder',
-            description: 'Le pays qui tient la ville selon cette source, par son nom.',
+            description: 'Le territoire qui tient la ville selon cette source, par son nom.',
           },
         },
         {
           name: 'holderQid',
           type: 'text',
-          label: 'Identifiant Wikidata du pays',
+          label: 'Identifiant Wikidata du territoire',
           admin: {
             condition: (_data, sibling) => sibling.subject === 'holder',
             description: 'Facultatif — par exemple : Q4948.',

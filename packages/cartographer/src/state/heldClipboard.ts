@@ -2,7 +2,7 @@ import type { ClipboardContent } from '@europe-historical-atlas/core/editor/clip
 
 /**
  * What the clipboard holds, where the page can read it and hear it change (CARTO-345): ‹cmd+V› reads it, and the
- * *Édition* menu lights « Coller les entités » from it.
+ * *Édition* menu lights « Coller les territoires » from it.
  *
  * **One writer for both homes**: the tab's storage keeps the copy across the maps (`persistence/clipboardStorage.ts`,
  * injected as `keep`), this holds it for the page — and {@link HeldClipboard.hold} writes the storage first, then the

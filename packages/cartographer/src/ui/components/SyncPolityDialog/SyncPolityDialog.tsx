@@ -6,7 +6,7 @@ import type { CartographerStoreHook } from '../../../state/store'
 import type { WikidataSource } from '../../../wikidata/wikidataSource'
 
 /**
- * « Synchronize polity » (CARTO-794; the dev's mockup, 2026-12-23): a polity of the map and its territory of the CMS, side
+ * « Synchronize territory » (CARTO-794; the dev's mockup, 2026-12-23): a polity of the map and its territory of the CMS, side
  * by side, the value picked for each field written on both. Open while the store names a polity to synchronise; nothing
  * online, where the chrome reaches no CMS.
  * @param props - the store and Wikidata

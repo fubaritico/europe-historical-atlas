@@ -126,21 +126,21 @@ describe('PolitiesPanel', () => {
     it('reads the CMS at each opening, never before, and forgets the English name typed', async () => {
       const { list, user } = mountOffline()
       expect(list).not.toHaveBeenCalled()
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       expect(list).toHaveBeenCalledTimes(1)
       await user.type(english(), 'Thuringia')
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       expect(list).toHaveBeenCalledTimes(2)
       expect(english().value).toBe('')
     })
   })
 
   describe('happy path', () => {
-    it('opens the form on [+ New polity]', async () => {
+    it('opens the form on [+ New territory]', async () => {
       const { user } = mount()
       expect(dialog()?.hasAttribute('open')).toBe(false)
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       expect(dialog()?.hasAttribute('open')).toBe(true)
     })
   })
@@ -149,20 +149,20 @@ describe('PolitiesPanel', () => {
     // The dialogue opens ready to type: the cursor in Name, not on the close cross that comes first.
     it('opens with the focus in Name', async () => {
       const { user } = mount()
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       expect(document.activeElement).toBe(screen.getByLabelText('French name'))
     })
 
     it('closes it again on Cancel', async () => {
       const { user } = mount()
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
       expect(dialog()?.hasAttribute('open')).toBe(false)
     })
 
     it('closes it once the polity is created', async () => {
       const { store, user } = mount()
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       await user.type(screen.getByLabelText('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(dialog()?.hasAttribute('open')).toBe(false)
@@ -176,14 +176,14 @@ describe('PolitiesPanel', () => {
   describe('edge cases', () => {
     it('names its region, so a screen reader can reach it', () => {
       mount()
-      expect(screen.getByRole('region', { name: 'Polities' })).toBeTruthy()
+      expect(screen.getByRole('region', { name: 'Territories' })).toBeTruthy()
     })
   })
 
   describe('the list', () => {
     it('says the year is empty while it holds no polity', () => {
       mount()
-      expect(screen.getByText('No polity in this year yet.')).toBeDefined()
+      expect(screen.getByText('No territory in this year yet.')).toBeDefined()
       expect(screen.getByText('Drawn at 1100')).toBeDefined()
     })
 
@@ -192,7 +192,7 @@ describe('PolitiesPanel', () => {
       const { store } = mount()
       create(store, 'fr', 'Reaume de France')
       const option = screen.getByRole('option', { name: /Reaume de France/ })
-      expect(option.textContent).toContain('no territory')
+      expect(option.textContent).toContain('no outline')
       expect(option.textContent).toContain('kingdom')
       expect(option.textContent).toContain('987–')
     })
@@ -239,7 +239,7 @@ describe('PolitiesPanel', () => {
       const { store, user } = mount()
       create(store, 'b', 'Bohemia')
       create(store, 'a', 'Aragon')
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
       expect(store.getState().target).toBe('b')
     })
@@ -248,7 +248,7 @@ describe('PolitiesPanel', () => {
       const { store, user } = mount()
       create(store, 'b', 'Bohemia')
       create(store, 'a', 'Aragon')
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{ArrowDown}{Meta>}{ArrowDown}{/Meta}{Enter}')
       expect(store.getState().target).toBe('a')
     })
@@ -258,10 +258,10 @@ describe('PolitiesPanel', () => {
     it('keeps the keys on the same polity when another is added above it', async () => {
       const { store, user } = mount()
       create(store, 'm', 'Moravia')
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{ArrowDown}')
       create(store, 'a', 'Aragon')
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{Enter}')
       expect(store.getState().target).toBe('m')
     })
@@ -326,7 +326,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
       act(() => {
         store.getState().chooseTarget('fr')
       })
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       expect(rowNames()).toEqual(['Sacrum Imperium', 'Bourgogne', 'Reaume de France'])
@@ -336,7 +336,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
   describe('variants', () => {
     it('creates it at the top when nothing is selected, as before', async () => {
       const { user } = mountTwo()
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       expect(rowNames()).toEqual(['Bourgogne', 'Sacrum Imperium', 'Reaume de France'])
@@ -351,7 +351,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
       act(() => {
         store.getState().chooseTarget('fr')
       })
-      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      await user.click(screen.getByRole('button', { name: 'New territory' }))
       await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       act(() => {
@@ -472,7 +472,7 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
       act(() => {
         store.getState().chooseTarget('fr')
       })
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{Shift>}{F10}{/Shift}')
       const menu = screen.getByRole('listbox', { name: 'Actions for Reaume de France' })
       expect(document.activeElement).toBe(menu)
@@ -485,7 +485,7 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
       act(() => {
         store.getState().chooseTarget('hre')
       })
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{ContextMenu}')
       expect(screen.getByRole('listbox', { name: 'Actions for Sacrum Imperium' })).toBeDefined()
     })
@@ -496,7 +496,7 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
       await user.keyboard('{Escape}')
       expect(screen.queryByRole('listbox', { name: 'Actions for Reaume de France' })).toBeNull()
       expect(order(store)).toEqual(['fr', 'hre'])
-      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Polities' }))
+      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Territories' }))
     })
 
     it('closes when Tab takes the focus out of it', async () => {
@@ -526,7 +526,7 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
       expect(screen.queryByRole('listbox', { name: 'Actions for Sacrum Imperium' })).toBeNull()
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('"hre" is gone'))
-      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Polities' }))
+      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Territories' }))
       // A redo brings the Empire back; its menu does not reopen by itself (ARCH-002).
       act(() => {
         store.getState().redo()
@@ -540,7 +540,7 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
     it('warns, and opens nothing, with shift+F10 and no row to arrange', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { user } = mountTwo()
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{Shift>}{F10}{/Shift}')
       expect(screen.queryAllByRole('listbox')).toHaveLength(1)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('no polity to arrange'))
@@ -627,7 +627,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       const { user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
       await user.type(open().getByRole('combobox', { name: 'Suzerain' }), 'norm')
-      expect(await screen.findByText('No polity matches')).toBeTruthy()
+      expect(await screen.findByText('No territory of the map matches')).toBeTruthy()
     })
 
     it('moves Normandie out of France’s group when its suzerain is cleared', async () => {
@@ -643,7 +643,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       const { user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
       // A browser gives the focus to nothing behind an open dialogue, which jsdom does not know (seen 2026-12-29).
-      const list = screen.getByRole('listbox', { name: 'Polities', hidden: true })
+      const list = screen.getByRole('listbox', { name: 'Territories', hidden: true })
       let openThen: Element | null | undefined
       list.addEventListener('focus', () => {
         openThen = document.querySelector('dialog[open]')
@@ -664,7 +664,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
 
     it('chooses a polity with the arrows and ‹enter›, then opens it with a second ‹enter›', async () => {
       const { store, user } = mountGroup()
-      screen.getByRole('listbox', { name: 'Polities' }).focus()
+      screen.getByRole('listbox', { name: 'Territories' }).focus()
       await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
       expect(document.querySelector('dialog[open]')).toBeNull()
       const chosen = store.getState().target
@@ -753,7 +753,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       const { store, user } = mountGroup()
       act(() => {
         const france = store.getState().document.polities[0]
-        if (france === undefined) throw new Error('no polity')
+        if (france === undefined) throw new Error('no outline')
         store.getState().editPolity({ ...france, shortName: 'France' }, { kind: 'c', label: 'c' })
       })
       await user.dblClick(screen.getByText('Reaume de France'))
@@ -913,13 +913,13 @@ function confirmation(): HTMLElement {
 }
 
 /** The bar's trash. */
-const trash = () => screen.getByRole('button', { name: 'Delete polity' })
+const trash = () => screen.getByRole('button', { name: 'Delete territory' })
 
 describe('PolitiesPanel — the action bar (s07)', () => {
   describe('happy path', () => {
     it('asks before deleting the polity aimed at, then deletes it as one step and says so', async () => {
       const { store, results, user } = mountFranceAimed()
-      await user.click(screen.getByRole('button', { name: 'Delete polity' }))
+      await user.click(screen.getByRole('button', { name: 'Delete territory' }))
       expect(confirmation().textContent).toContain(
         'Delete Reaume de France? Its 1 vassal becomes sovereign.'
       )
@@ -931,26 +931,26 @@ describe('PolitiesPanel — the action bar (s07)', () => {
       )
       expect(openDialog()).toBeNull()
       // The trash is disabled by now: the focus goes to the list, not to the body.
-      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Polities' }))
+      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Territories' }))
     })
   })
 
   describe('variants', () => {
     it('holds [+] and the trash at the foot, and nothing in the head', () => {
       mount()
-      const bar = screen.getByRole('toolbar', { name: 'Polity actions' })
+      const bar = screen.getByRole('toolbar', { name: 'Territory actions' })
       expect(
         within(bar)
           .getAllByRole('button')
           .map((button) => button.getAttribute('aria-label'))
-      ).toEqual(['New polity', 'Delete polity'])
+      ).toEqual(['New territory', 'Delete territory'])
       expect(document.querySelector('.panel__head button')).toBeNull()
     })
 
     it('disables the trash while no polity is aimed at, and says why', () => {
       mount()
       expect(trash().hasAttribute('disabled')).toBe(true)
-      expect(trash().getAttribute('title')).toBe('Select a polity to delete')
+      expect(trash().getAttribute('title')).toBe('Select a territory to delete')
     })
 
     it('enables the trash once a polity is aimed at, and disables it again when undo takes it', () => {
@@ -965,7 +965,7 @@ describe('PolitiesPanel — the action bar (s07)', () => {
 
     it('gives the polity and its vassal back on undo', async () => {
       const { store, user } = mountFranceAimed()
-      await user.click(screen.getByRole('button', { name: 'Delete polity' }))
+      await user.click(screen.getByRole('button', { name: 'Delete territory' }))
       await user.click(within(confirmation()).getByRole('button', { name: 'Delete' }))
       act(() => {
         store.getState().undo()
@@ -979,13 +979,13 @@ describe('PolitiesPanel — the action bar (s07)', () => {
   describe('managed errors', () => {
     it('keeps the polity on Cancel, which holds the focus when the question opens', async () => {
       const { store, user } = mountFranceAimed()
-      await user.click(screen.getByRole('button', { name: 'Delete polity' }))
+      await user.click(screen.getByRole('button', { name: 'Delete territory' }))
       const cancel = within(confirmation()).getByRole('button', { name: 'Cancel' })
       expect(cancel.hasAttribute('autofocus')).toBe(true)
       await user.click(cancel)
       expect(order(store)).toEqual(['fr', 'no'])
       expect(openDialog()).toBeNull()
-      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Polities' }))
+      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Territories' }))
     })
   })
 
@@ -994,7 +994,7 @@ describe('PolitiesPanel — the action bar (s07)', () => {
     it('deletes nothing when an undo took the polity away first, and says so', async () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const { store, results, user } = mountFranceAimed()
-      await user.click(screen.getByRole('button', { name: 'Delete polity' }))
+      await user.click(screen.getByRole('button', { name: 'Delete territory' }))
       act(() => {
         store.getState().undo()
         store.getState().undo()
@@ -1066,7 +1066,7 @@ describe('PolitiesPanel — choosing several polities and deleting them (CARTO-7
       expect(selectedNames()).toEqual(['County of Maine', 'Duchy of Brittany'])
       expect(store.getState().target).toBeNull()
       expect(
-        screen.getByRole('listbox', { name: 'Polities' }).getAttribute('aria-multiselectable')
+        screen.getByRole('listbox', { name: 'Territories' }).getAttribute('aria-multiselectable')
       ).toBe('true')
     })
 
@@ -1080,13 +1080,13 @@ describe('PolitiesPanel — choosing several polities and deleting them (CARTO-7
       ).toBe(true)
 
       expect(confirmation().textContent).toContain(
-        'Delete 2 polities: County of Anjou, Duchy of Brittany? 1 vassal becomes sovereign.'
+        'Delete 2 territories: County of Anjou, Duchy of Brittany? 1 vassal becomes sovereign.'
       )
       await user.click(within(confirmation()).getByRole('button', { name: 'Delete' }))
       expect(order(store).sort()).toEqual(['blois', 'maine'])
-      expect(store.getState().rows.at(-1)?.label).toBe('delete 2 polities')
+      expect(store.getState().rows.at(-1)?.label).toBe('delete 2 territories')
       expect(results.at(-1)).toBe(
-        'deleted 2 polities — 0 rings, 1 vassal now sovereign · ctrl+Z brings them back'
+        'deleted 2 territories — 0 rings, 1 vassal now sovereign · ctrl+Z brings them back'
       )
       expect(trash().hasAttribute('disabled')).toBe(true)
       const blois = () => store.getState().document.polities.find((held) => held.id === 'blois')
@@ -1150,7 +1150,7 @@ describe('PolitiesPanel — choosing several polities and deleting them (CARTO-7
       await user.click(within(confirmation()).getByRole('button', { name: 'Delete' }))
 
       expect(store.getState().error?.text).toBe(
-        'You cannot delete these 2 polities: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list.'
+        'You cannot delete these 2 territories: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list.'
       )
       expect(error).toHaveBeenCalledWith(
         '[Cartographer] one of the polities chosen is no longer in the year (maine, brittany); nothing was deleted.'
@@ -1167,7 +1167,7 @@ describe('PolitiesPanel — choosing several polities and deleting them (CARTO-7
       const { store, user } = mountCounties()
       await user.click(row('Duchy of Brittany'))
       await clickWith(user, 'Control', 'County of Maine', 'County of Anjou')
-      await user.type(screen.getByLabelText('Filter the polities'), 'County')
+      await user.type(screen.getByLabelText('Filter the territories'), 'County')
 
       expect([...store.getState().choice].sort()).toEqual(['anjou', 'maine'])
     })

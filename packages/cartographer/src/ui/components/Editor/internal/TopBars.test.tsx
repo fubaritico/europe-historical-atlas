@@ -124,7 +124,7 @@ describe('top bars, bound', () => {
 })
 
 describe('the bar of the map open, with its import (CARTO-736)', () => {
-  it('opens « Import polities… » from Polities, and says the import in the status bar', async () => {
+  it('opens « Import territories… » from Polities, and says the import in the status bar', async () => {
     const shared = store()
     shared
       .getState()
@@ -153,8 +153,8 @@ describe('the bar of the map open, with its import (CARTO-736)', () => {
       />
     )
     expect(document.querySelector('dialog[open]')).toBeNull()
-    await user.click(screen.getByRole('menuitem', { name: 'Polities' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Import polities/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Territories' }))
+    await user.click(screen.getByRole('menuitem', { name: /^Import territories/ }))
     expect(document.querySelector('dialog[open]')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Import' }))
     expect(onResult).toHaveBeenCalledWith('Imported: royaume de Hongrie, without outline')
@@ -167,7 +167,7 @@ describe('the bar of the map open, with its import (CARTO-736)', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     importWithoutMap()
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('[Cartographer] « Importer des pays » declined')
+      expect.stringContaining('[Cartographer] « Importer des territoires » declined')
     )
     warn.mockRestore()
   })

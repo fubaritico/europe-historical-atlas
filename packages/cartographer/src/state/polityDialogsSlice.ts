@@ -15,7 +15,7 @@ export interface PolityDialogsState {
    * the document no longer holds (an undo): nothing opens then.
    */
   polityForm: string | null
-  /** The polity whose « Synchronize polity » is open (CARTO-794), or `null`. */
+  /** The polity whose « Synchronize territory » is open (CARTO-794), or `null`. */
   politySync: string | null
   /** Whether the whole map's synchronisation is open (CARTO-842). */
   mapSync: boolean
@@ -44,11 +44,11 @@ export interface PolityDialogsActions {
   /** Close the form — validated or cancelled. */
   closePolityForm: () => void
   /**
-   * Open « Synchronize polity » on a polity, or on its suzerain from it (CARTO-794).
+   * Open « Synchronize territory » on a polity, or on its suzerain from it (CARTO-794).
    * @param polityId - whose
    */
   openPolitySync: (polityId: string) => void
-  /** Close « Synchronize polity ». */
+  /** Close « Synchronize territory ». */
   closePolitySync: () => void
   /** Open the whole map's synchronisation (CARTO-842). */
   openMapSync: () => void

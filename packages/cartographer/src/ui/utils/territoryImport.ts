@@ -5,7 +5,7 @@ import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 import type { CopiedPolity } from '@europe-historical-atlas/core/editor/clipboard'
 
 /**
- * « Importer des pays » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS laid out as their chains of
+ * « Importer des territoires » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS laid out as their chains of
  * vassalage at the map's year, each vassal under its suzerain, for the author to tick the ones the map takes in — by
  * the research's rules of a chain (REPO-765, `core/content/territorySuzerains`): a homage says a dependence, an
  * effective subjection reinforces it, an independent territory is at the top, a contested one shows both readings. The

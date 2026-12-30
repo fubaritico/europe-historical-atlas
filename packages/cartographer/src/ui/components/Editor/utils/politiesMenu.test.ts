@@ -72,13 +72,13 @@ describe('politiesMenu', () => {
         entry.kind === 'command' ? [entry.label, entry.keys?.shown ?? null] : entry.kind
       )
       expect(lines).toEqual([
-        ['Nouvelle entité politique', null],
-        ['Importer des pays…', null],
+        ['Nouveau territoire', null],
+        ['Importer des territoires…', null],
         'separator',
         ['Propriétés…', null],
         ['Synchroniser avec le CMS…', null],
         'separator',
-        ['Copier l’entité', '⌘C'],
+        ['Copier le territoire', '⌘C'],
         ['Copier la fiche', '⇧⌘C'],
         ['Coller', '⌘V'],
         'separator',
@@ -87,7 +87,7 @@ describe('politiesMenu', () => {
         ['En arrière', '⌘↓'],
         ['Arrière-plan', '⇧⌘↓'],
         'separator',
-        ['Supprimer l’entité politique', null],
+        ['Supprimer le territoire', null],
       ])
     })
   })
@@ -123,7 +123,7 @@ describe('politiesMenu', () => {
     it('copies and deletes a choice of several, and says how many', () => {
       const menu = open({ selected: null, chosen: 3 })
       expect(menu.enabled).toEqual(['newPolity', 'importPolities', 'copyPolity', 'deletePolity'])
-      expect(menu.find('deletePolity').label).toBe('Supprimer les 3 entités politiques')
+      expect(menu.find('deletePolity').label).toBe('Supprimer les 3 territoires')
       expect(menu.find('copyPolity').label).toBe('Copier')
     })
   })

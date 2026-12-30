@@ -51,7 +51,7 @@ Scenario: open the GPL map beside it as a reference
 ```gherkin
 Scenario: take a fact from the reference
   Given the reference shows a polity our CC0 payload lacks
-  When I press [Create polity from reference…]
+  When I press [Create territory from reference…]
   Then a new empty polity is created
   And its name, rank and dates are copied
   And **no geometry is copied**

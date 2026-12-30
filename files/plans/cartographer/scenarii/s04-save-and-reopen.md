@@ -11,7 +11,7 @@ Scenario: save the work
   When I press ‹ctrl+s›
   Then the file is written
   And the title bar drops its modified marker
-  And a green toast reads "saved · 52 polities · 17 104 vertices"
+  And a green toast reads "saved · 52 territories · 17 104 vertices"
 ```
 
 > **Where the year on disk speaks** — the dev's call, 2026-10-24: the status bar is the tool's (*« ça me sert à

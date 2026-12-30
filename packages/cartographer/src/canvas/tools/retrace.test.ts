@@ -284,7 +284,7 @@ describe('retrace', () => {
       )
       state.chooseTarget('lor')
       expect(retraceView(context, { id: 'lor', name: 'Lotharingia' }, [301, 101]).sentence).toBe(
-        'Take the territory of Lotharingia — start on this point'
+        'Take the ground of Lotharingia — start on this point'
       )
       retraceClick(context, [301, 101])
       expect(context.session.outline.map((point) => point.anchor)).toEqual([1])
@@ -303,7 +303,7 @@ describe('retrace', () => {
       expect(retraceView(context, { id: 'lor', name: 'Lotharingia' }, [250, 250])).toEqual({
         replaced: null,
         sentence: null,
-        toEnd: 'Take the territory of Lotharingia — click a point of a border to end',
+        toEnd: 'Take the ground of Lotharingia — click a point of a border to end',
       })
     })
   })
