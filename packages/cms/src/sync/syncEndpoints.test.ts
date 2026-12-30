@@ -287,6 +287,74 @@ describe('the Cartographer’s synchronisation', () => {
       expect(body.shortNameEn).toBeNull()
     })
 
+    // CMS-832: Moscow's principalities, brown under the Horde in 1400, green in 1500
+    it('gives the period in force another colour, the territory’s own and the other years left as they were', async () => {
+      await payload.update({
+        collection: 'territories',
+        id: sicily,
+        data: { colour: '#0768f0' },
+      })
+      for (const year of [1130, 1450])
+        await payload.create({
+          collection: 'authority-elements',
+          data: { territory: sicily, answersTo: 'sovereign', date: { start: { year } } } as never,
+        })
+      const { body } = await write(sicily, { values: { colour: '#7a1f3d' } })
+      expect(body.colour).toBe('#7a1f3d')
+      const before = await readSyncHandler(request(sicily, { query: { year: '1400' } }))
+      expect(await before.json()).toMatchObject({ colour: '#0768f0' })
+      const { colour } = await payload.findByID({ collection: 'territories', id: sicily })
+      expect(colour).toBe('#0768f0')
+      // Its own again: the period carries none
+      expect((await write(sicily, { values: { colour: '#0768f0' } })).body.colour).toBe('#0768f0')
+      const { docs } = await payload.find({
+        collection: 'authority-elements',
+        where: { territory: { equals: sicily } },
+      })
+      expect(docs.map((doc) => doc.colour ?? null)).toEqual([null, null])
+    })
+
+    it('gives the colour to the element the map’s suzerain enters in the same write, « no colour » too', async () => {
+      await payload.update({ collection: 'territories', id: sicily, data: { colour: '#0768f0' } })
+      const { body } = await write(sicily, {
+        values: { suzerain: aragon, colour: 'none' },
+        above: [{ territory: aragon, above: 'sovereign' }],
+      })
+      expect(body).toMatchObject({ suzerain: aragon, colour: 'none' })
+      const { colour } = await payload.findByID({ collection: 'territories', id: sicily })
+      expect(colour).toBe('#0768f0')
+    })
+
+    it('keeps the colour worn that year when the suzerain alone is picked', async () => {
+      await payload.update({ collection: 'territories', id: sicily, data: { colour: '#0768f0' } })
+      await write(sicily, { values: { suzerain: 'sovereign' } })
+      await write(sicily, { values: { colour: '#7a1f3d' } })
+      const { body } = await write(sicily, {
+        values: { suzerain: aragon },
+        above: [{ territory: aragon, above: 'sovereign' }],
+      })
+      expect(body).toMatchObject({ suzerain: aragon, colour: '#7a1f3d' })
+    })
+
+    it('takes the period’s colour off for a map with none, never the territory’s own', async () => {
+      await payload.update({ collection: 'territories', id: sicily, data: { colour: '#0768f0' } })
+      await write(sicily, { values: { suzerain: 'sovereign' } })
+      await write(sicily, { values: { colour: '#7a1f3d' } })
+      expect((await write(sicily, { values: { colour: null } })).body.colour).toBe('#0768f0')
+      const again = await write(sicily, { values: { colour: null } })
+      expect(again.status).toBe(400)
+      expect(JSON.stringify(again.body)).toContain('couleur par défaut')
+      const { colour } = await payload.findByID({ collection: 'territories', id: sicily })
+      expect(colour).toBe('#0768f0')
+    })
+
+    it('gives the colour to the territory when it has none yet, its element left without one', async () => {
+      await write(sicily, { values: { suzerain: 'sovereign' } })
+      await write(sicily, { values: { colour: '#0768f0' } })
+      const { colour } = await payload.findByID({ collection: 'territories', id: sicily })
+      expect(colour).toBe('#0768f0')
+    })
+
     it('empties a value', async () => {
       await write(sicily, { values: { existsTo: 1816, colour: '#0768f0' } })
       const { body } = await write(sicily, { values: { existsTo: null, colour: null } })
@@ -337,6 +405,17 @@ describe('the Cartographer’s synchronisation', () => {
       })
       expect(status).toBe(400)
       expect(await elementsOf(sicily)).toEqual([])
+    })
+
+    it('takes the period’s colour back when the record is refused after it', async () => {
+      await payload.update({ collection: 'territories', id: sicily, data: { colour: '#0768f0' } })
+      await write(sicily, { values: { suzerain: 'sovereign' } })
+      const { status } = await write(sicily, {
+        values: { colour: '#7a1f3d', rank: 'no such kind' },
+      })
+      expect(status).toBe(400)
+      const read = await readSyncHandler(request(sicily, { query: { year: '1500' } }))
+      expect(await read.json()).toMatchObject({ colour: '#0768f0' })
     })
 
     it('takes an element out of the bin again when the rest is refused', async () => {

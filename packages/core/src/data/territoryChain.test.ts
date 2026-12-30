@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   authorityElementIndex,
+  colourInForce,
   elementsInForce,
   lastYearInForce,
   territoryChain,
@@ -310,6 +311,23 @@ describe('territoryChain', () => {
 function years(start: number, end: number | null = null, nature: LinkNature = 'effective') {
   return { nature, start, end }
 }
+
+// CMS-832: a territory keeps its own colour, and wears another over a period
+describe('colourInForce', () => {
+  it('gives the colour of the element in force, « no colour » included', () => {
+    expect(colourInForce([{ colour: '#7a1f3d' }], '#0768f0')).toBe('#7a1f3d')
+    expect(colourInForce([{ colour: 'none' }], '#0768f0')).toBe('none')
+  })
+
+  it('gives its own where no element gives one, or none is in force', () => {
+    expect(colourInForce([{}], '#0768f0')).toBe('#0768f0')
+    expect(colourInForce([], null)).toBeNull()
+  })
+
+  it('gives the first colour given where the readings divide', () => {
+    expect(colourInForce([{}, { colour: '#7a1f3d' }], '#0768f0')).toBe('#7a1f3d')
+  })
+})
 
 describe('lastYearInForce', () => {
   it('ends the year before the next element of its nature, its end entered never past it', () => {

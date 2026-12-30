@@ -2,7 +2,7 @@ import { ANSWERS_TO } from '@europe-historical-atlas/core/data/contentFormat'
 import { LINK_NATURES } from '@europe-historical-atlas/core/data/linkNature'
 import { isDateRefusal } from '@europe-historical-atlas/core/time/historicalDate'
 
-import { authorityElementOf } from '../fields/authorityElementOf'
+import { authorityElementOf, colourOf } from '../fields/authorityElementOf'
 import { describeDateRefusalFr, toHistoricalDate } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
 
@@ -174,6 +174,7 @@ function toElement(
     nature: element.nature,
     date,
     persons: personsOf(element, register, where),
+    ...colourOf(element.colour),
     lines: (element.lines ?? []).map((line) => toLine(line, sources, where)),
   }
 }

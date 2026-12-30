@@ -64,12 +64,12 @@ export interface SyncRow {
 }
 
 /** A territory of the CMS, with what the dialogue compares beyond the export's shape. */
-export interface SyncTerritory extends ContentTerritory {
+export interface SyncTerritory extends Omit<ContentTerritory, 'colour'> {
   /** Its French short name, or `null`. */
   readonly shortName: string | null
   /** Its English short name, or `null` (CARTO-840). */
   readonly shortNameEn: string | null
-  /** Its colour as a map holds one — a hex string, or « no colour » —, or `null`. */
+  /** The colour it wears in the map's year (CMS-832), as a map holds one — a hex string, or « no colour » —, or `null`. */
   readonly colour: string | null
   /** The number of its suzerain in the map's year, « sovereign », or `null` when the CMS does not know. */
   readonly suzerain: number | 'sovereign' | null

@@ -286,6 +286,7 @@ erDiagram
     checkbox date_end_circa "Vers (année estimée)"
     number date_end_margin "Marge (± ans)"
     select date_end_calendar "Calendrier du jour"
+    text colour "Couleur sur cette période"
     checkbox proposed "Proposé, à vérifier"
     text proposedBy "La carte qui le propose"
     array lines "Ce que disent les sources"

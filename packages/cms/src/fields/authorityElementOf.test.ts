@@ -59,6 +59,11 @@ describe('authorityElementOf', () => {
       expect(authorityElementOf({ ...BRETON, proposed: false })).not.toHaveProperty('proposed')
     })
 
+    it('reads the colour worn over it, and none for one left empty (CMS-832)', () => {
+      expect(authorityElementOf({ ...BRETON, colour: '#7a1f3d' })?.colour).toBe('#7a1f3d')
+      expect(authorityElementOf({ ...BRETON, colour: '' })).not.toHaveProperty('colour')
+    })
+
     it('reads populated relations as their ids', () => {
       const read = authorityElementOf({ ...BRETON, territory: { id: 2 }, suzerain: { id: 3 } })
       expect(read).toMatchObject({ territory: 2, suzerain: 3 })

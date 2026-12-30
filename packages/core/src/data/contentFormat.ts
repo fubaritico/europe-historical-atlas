@@ -28,6 +28,7 @@ import { LINK_NATURES } from './linkNature'
 import { NAME_LANGUAGES } from './periodName'
 import { SIEGE_ENGINES } from './siegeEngines'
 import { WIKIDATA_ID } from './wikidataId'
+import { mapColourSchema } from './yearFormat'
 
 import type { ChainEnd } from './chainEnd'
 import type { CommunityWeight } from './cityCommunity'
@@ -474,6 +475,8 @@ export interface ContentAuthorityElement {
   date: HistoricalDate
   /** The persons holding the territory over it — a bonus. */
   persons: ContentPerson[]
+  /** The colour the territory wears over it, where it is not its own (CMS-832); absent when it is. */
+  colour?: string
   /** What the sources say, one line a source — empty for an element entered without one. */
   lines: ContentLinkLine[]
 }
@@ -488,6 +491,7 @@ const authorityElementSchema: z.ZodMiniType<ContentAuthorityElement> = z
     nature: z.enum(LINK_NATURES),
     date: historicalDateSchema,
     persons: z.array(personSchema),
+    colour: z.exactOptional(mapColourSchema),
     lines: z.array(linkLineSchema),
   })
   .check(
@@ -527,6 +531,11 @@ export interface ContentTerritory {
    * when the CMS holds none, and from an export written before it.
    */
   shortNames?: NameForm[]
+  /**
+   * Its own colour, as a map holds one (CMS-832) — what it wears in a year is `territoryChain.colourInForce`'s, the
+   * element's in force first. Absent when the CMS gives none, and from an export written before it.
+   */
+  colour?: string
 }
 
 /** {@link ContentTerritory}. */
@@ -539,6 +548,7 @@ const territorySchema: z.ZodMiniType<ContentTerritory> = z.strictObject({
   existsTo: z.exactOptional(z.nullable(z.int())),
   names: z.exactOptional(z.array(nameFormSchema)),
   shortNames: z.exactOptional(z.array(nameFormSchema)),
+  colour: z.exactOptional(mapColourSchema),
 })
 
 /** A list of the CMS's territories. */

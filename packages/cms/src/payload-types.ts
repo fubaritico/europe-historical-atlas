@@ -819,7 +819,7 @@ export interface Territory {
    */
   wikidata?: string | null;
   /**
-   * La couleur de ce territoire sur les cartes, la même d’une carte à l’autre. Elle se synchronise dans le Cartographe.
+   * La couleur par défaut de ce territoire sur les cartes. Sur une période où il en porte une autre, elle se choisit dans l’élément « sous l’autorité de » de cette période.
    */
   colour?: string | null;
   /**
@@ -936,6 +936,10 @@ export interface AuthorityElement {
       calendar?: ('julian' | 'gregorian') | null;
     };
   };
+  /**
+   * Facultative : la couleur du territoire pendant cette durée, quand ce n’est pas la sienne. « Automatique » : il garde sa couleur par défaut. Pour changer de couleur sans changer de suzerain, ajoutez un second élément sous le même suzerain, à la date du changement.
+   */
+  colour?: string | null;
   /**
    * Coché : le suzerain vient d’une carte, aucune lecture ne le dit encore. À décocher quand une source le confirme.
    */
@@ -1545,6 +1549,7 @@ export interface AuthorityElementsSelect<T extends boolean = true> {
               calendar?: T;
             };
       };
+  colour?: T;
   proposed?: T;
   proposedBy?: T;
   lines?:

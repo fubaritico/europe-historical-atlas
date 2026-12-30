@@ -1,7 +1,7 @@
 /**
  * The chain of territories at a year — never entered, computed from the **“under the authority of” elements** (CORE-774, epic CMS-772;
  * the dev, 2026-12-22). A city at a year is *under the authority of* a territory; each territory carries its elements,
- * one per suzerain (never one per person): the duchy of Brittany, sovereign, then under the kingdom of France, is two
+ * one per suzerain (never one per person; a second under the same suzerain only where its colour changes, CMS-832): the duchy of Brittany, sovereign, then under the kingdom of France, is two
  * elements whatever the number of its dukes. From the city's territory, the elements in force in the year are followed,
  * territory after territory, up to one that answers to no one — Nantes → duchy of Brittany → kingdom of France.
  *
@@ -56,6 +56,8 @@ interface AuthorityElementBase {
   readonly persons: readonly AuthorityElementPerson[]
   /** Proposed by a map, to be checked by the historian (CARTO-793); absent or `false` — an element read. */
   readonly proposed?: boolean
+  /** The colour the territory wears over the element, where it is not its own (CMS-832); absent when it is. */
+  readonly colour?: string
 }
 
 /**
@@ -186,6 +188,21 @@ export function elementsInForce(
     own.filter((element) => element.proposed === true),
     year
   )
+}
+
+/**
+ * The colour a territory wears in a year (CMS-832, the dev, 2026-12-29: it keeps its own by default, and wears another
+ * over a period, when it is a vassal and not in its own): the one of the element in force, else its own.
+ * @param inForce - its elements in force that year ({@link elementsInForce}); where the readings divide, the first that
+ *   gives a colour answers
+ * @param own - its own colour, `null` when it has none
+ * @returns the colour, as a map holds one — a hex string, or « no colour » —, or `null`
+ */
+export function colourInForce(
+  inForce: readonly Pick<AuthorityElement, 'colour'>[],
+  own: string | null
+): string | null {
+  return inForce.find(({ colour }) => colour !== undefined)?.colour ?? own
 }
 
 /** One territory of the chain, and what lies above it. */

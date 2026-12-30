@@ -27,6 +27,7 @@ import * as migration_20261222_154228_titles_removed from './20261222_154228_tit
 import * as migration_20261223_162453_territory_sync_fields from './20261223_162453_territory_sync_fields';
 import * as migration_20261225_134000_territory_cms_name from './20261225_134000_territory_cms_name';
 import * as migration_20261230_020458_territory_short_names from './20261230_020458_territory_short_names';
+import * as migration_20261230_022357_element_colour from './20261230_022357_element_colour';
 
 export const migrations = [
   {
@@ -172,6 +173,11 @@ export const migrations = [
   {
     up: migration_20261230_020458_territory_short_names.up,
     down: migration_20261230_020458_territory_short_names.down,
-    name: '20261230_020458_territory_short_names'
+    name: '20261230_020458_territory_short_names',
+  },
+  {
+    up: migration_20261230_022357_element_colour.up,
+    down: migration_20261230_022357_element_colour.down,
+    name: '20261230_022357_element_colour'
   },
 ];

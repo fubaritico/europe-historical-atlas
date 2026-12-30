@@ -3,10 +3,12 @@ import { APIError } from 'payload'
 import { formIn } from '@europe-historical-atlas/core/data/periodName'
 import {
   authorityElementIndex,
+  colourInForce,
   elementsInForce,
 } from '@europe-historical-atlas/core/data/territoryChain'
 
 import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
+import { colourOf } from '../fields/authorityElementOf'
 import { FOLLOWED_NATURE } from '../fields/linkNature'
 import { shortNameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
@@ -56,16 +58,13 @@ function recordAt(req: SyncBase, id: number) {
 /**
  * Whom a territory is under in a year.
  * @param req - the request
- * @param id - its number
- * @param year - the year
+ * @param element - its element in force that year, or nothing
  * @returns its suzerain's number and name — « sovereign » when an element says so, `null` when the CMS does not know
  */
 async function suzerainAt(
   req: SyncBase,
-  id: number,
-  year: number
+  element: AuthorityElement | undefined
 ): Promise<Pick<SyncTerritory, 'suzerain' | 'suzerainName'>> {
-  const [element] = await elementsAt(req, id, year)
   if (element?.answersTo === 'sovereign') return { suzerain: 'sovereign', suzerainName: null }
   if (element?.answersTo !== 'suzerain') return { suzerain: null, suzerainName: null }
   return {
@@ -87,6 +86,7 @@ export async function readSyncTerritory(
   year: number
 ): Promise<SyncTerritory> {
   const doc = await recordAt(req, id)
+  const inForce = await elementsAt(req, id, year)
   return {
     id,
     name: doc.name,
@@ -96,9 +96,9 @@ export async function readSyncTerritory(
     existsTo: doc.existsTo?.year ?? null,
     shortName: doc.shortName ?? null,
     shortNameEn: formIn(shortNameForms(null, doc.otherNames), 'en'),
-    // A colour emptied by a batch may be stored as an empty text, which a map refuses
-    colour: doc.colour === '' ? null : (doc.colour ?? null),
-    ...(await suzerainAt(req, id, year)),
+    // What it wears that year: the element's colour, else its own (CMS-832)
+    colour: colourInForce(inForce, colourOf(doc.colour).colour ?? null),
+    ...(await suzerainAt(req, inForce[0])),
   }
 }
 
@@ -113,7 +113,8 @@ function momentOf(year: unknown): Record<string, unknown> {
 
 /**
  * The fields of the territory's record the values write — its suzerain is an element of its own, its number the base's,
- * its English short name a line of its table ({@link withEnglishShortName}).
+ * its English short name a line of its table ({@link withEnglishShortName}), its colour its own or a period's
+ * ({@link writeColour}).
  * @param values - the values picked
  * @returns the fields, by the names the collection gives them
  */
@@ -122,6 +123,7 @@ export function recordOf(values: SyncValues): Record<string, unknown> {
     suzerain: _element,
     territory: _number,
     shortNameEn: _line,
+    colour: _worn,
     rank,
     existsFrom,
     existsTo,
@@ -199,7 +201,9 @@ async function takeBack(back: WayBack): Promise<void> {
  * @param above - what lies above it
  * @param from - the map
  * @param back - the way back, this write added
- * @param end - the last year, the map's own unless another reading ran past it
+ * @param stretch - what the element it replaces leaves it
+ * @param stretch.end - the last year, the map's own unless another reading ran past it
+ * @param stretch.colour - the colour worn over it, `null` for the territory's own (CMS-832)
  */
 async function enter(
   req: SyncBase,
@@ -207,7 +211,7 @@ async function enter(
   above: MapAbove,
   from: FromMap,
   back: WayBack,
-  end: number | null = from.year
+  { end, colour }: { end: number | null; colour: string | null } = { end: from.year, colour: null }
 ): Promise<void> {
   const { id } = await req.payload.create({
     collection: 'authority-elements',
@@ -216,6 +220,7 @@ async function enter(
       nature: FOLLOWED_NATURE,
       date: { start: { year: from.year }, ...(end === null ? {} : { end: { year: end } }) },
       ...proposal(above, from.map),
+      colour,
     } as never,
     req,
   })
@@ -268,7 +273,8 @@ async function setAside(
  *
  * With nothing known that year, the map's word is entered for that year alone. **Over what is in force already, it takes
  * its place**, to where that one ended: every element in force is set aside, the ones hidden behind it too — an older
- * reading, a homage —, for a reading always passes before a proposal (`elementsInForce`).
+ * reading, a homage —, for a reading always passes before a proposal (`elementsInForce`). **The colour worn that year
+ * stays** (CMS-832): the author picked the suzerain, not the colour.
  * @param req - the request
  * @param territory - the territory
  * @param above - what lies above it
@@ -288,7 +294,56 @@ async function putUnder(
   // Each pass takes at least one element out of the year, so it ends
   for (let held = replaced; held.length > 0; held = await elementsAt(req, territory, from.year))
     for (const element of held) await setAside(req, element, from.year, back)
-  await enter(req, territory, above, from, back, Number.isFinite(end) ? end : null)
+  await enter(req, territory, above, from, back, {
+    end: Number.isFinite(end) ? end : null,
+    colour: colourInForce(replaced, null),
+  })
+}
+
+/**
+ * Write the colour a map gives a territory in its year (CMS-832). **Its own colour is never replaced where an element is
+ * in force**: the maps of the other years wear it. So the colour goes to the element of the map's year — taken off it when
+ * it is the territory's own again, or when the map has none — and to the territory itself when it has no colour yet, or
+ * when nothing is in force that year.
+ * @param req - the request
+ * @param id - the territory's number
+ * @param year - the map's year
+ * @param colour - the colour, `null` for none
+ * @param back - the way back, this write added
+ * @throws {APIError} when the map has no colour and the period none of its own to take off: only the territory's own is
+ *   left, which the other maps wear — said to the author, nothing written
+ */
+async function writeColour(
+  req: SyncBase,
+  id: number,
+  year: number,
+  colour: string | null,
+  back: WayBack
+): Promise<void> {
+  const own = colourOf((await recordAt(req, id)).colour).colour ?? null
+  const inForce = await elementsAt(req, id, year)
+  const worn = inForce.find((element) => element.colour !== undefined)
+  if (colour === null && own !== null && worn === undefined && inForce.length > 0)
+    throw new APIError(
+      'La carte n’a pas de couleur, et celle du CMS est la couleur par défaut du territoire, que portent aussi les autres cartes : elle n’est pas effacée. Pour l’enlever partout, videz-la sur sa fiche.',
+      400
+    )
+  const element = worn ?? (own === null ? undefined : inForce[0])
+  const write = (collection: 'authority-elements' | 'territories', record: number) => {
+    const held = collection === 'territories' ? own : (element?.colour ?? null)
+    const save = (value: string | null) =>
+      req.payload.update({
+        collection,
+        id: record,
+        data: { colour: value },
+        locale: 'fr',
+        depth: 0,
+        req,
+      })
+    back.push(() => save(held))
+    return save(collection === 'territories' || colour !== own ? colour : null)
+  }
+  await (element === undefined ? write('territories', id) : write('authority-elements', element.id))
 }
 
 /**
@@ -304,7 +359,7 @@ async function writePicked(
   asked: SyncRequest,
   back: WayBack
 ): Promise<void> {
-  const { suzerain, shortNameEn } = asked.values
+  const { suzerain, shortNameEn, colour } = asked.values
   if (suzerain !== undefined) {
     // The suzerain's own place in the year, from the highest down: an element is refused under a territory that has none
     for (const link of asked.above)
@@ -312,6 +367,9 @@ async function writePicked(
         await enter(req, link.territory, link.above, asked, back)
     await putUnder(req, id, typeof suzerain === 'number' ? suzerain : 'sovereign', asked, back)
   }
+  // After the suzerain: the element it entered is the one in force
+  if (colour !== undefined)
+    await writeColour(req, id, asked.year, colour === null ? null : String(colour), back)
   const data = {
     ...recordOf(asked.values),
     ...(shortNameEn === undefined

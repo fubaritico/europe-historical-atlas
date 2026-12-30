@@ -2,6 +2,7 @@ import { authorityEndpoints } from '../authorityElements/authorityEndpoints'
 import { coveredAt, startYear, territoriesAtStart } from '../authorityElements/coverage'
 import { ELEMENT_ANSWERS } from '../fields/authorityElementOf'
 import { claimLines } from '../fields/claimLines'
+import { periodColourField } from '../fields/colour'
 import { historicalDateField } from '../fields/historicalDate'
 import { FOLLOWED_NATURE, LINK_NATURES } from '../fields/linkNature'
 import { relationId } from '../fields/relationId'
@@ -56,7 +57,7 @@ export const validateElementSuzerain: Validate = async (value, { data, siblingDa
 /**
  * An “under the authority of” element (CMS-775, epic CMS-772; the dev, 2026-12-22) — **a stretch of a territory's life under one
  * suzerain**: what is above it (a suzerain territory · no one, it is sovereign · unknown), a start, an end when a source
- * gives one, a nature, and the persons holding it as a bonus. **One element per suzerain, never one per person**: the
+ * gives one, a nature, and the persons holding it as a bonus. **One element per suzerain, never one per person** (a second one under the same suzerain only where its colour changes, CMS-832): the
  * duché de Bretagne, sovereign, then under the royaume de France, is two elements whatever the number of its dukes.
  * **Without an end, an element lasts until the next one of its nature starts**; an end before it leaves a gap — an
  * interregnum. The chain of a city is read from these, from the territory it is under up (`core/data/territoryChain`).
@@ -138,6 +139,7 @@ export const AuthorityElements: CollectionConfig = {
       description:
         'La durée datée : le début, obligatoire ; la fin quand une source la donne — sans elle, l’élément dure jusqu’au début du suivant.',
     }),
+    periodColourField,
     // CARTO-794 (the dev, 2026-12-23): a suzerain drawn on a map enters as a proposal — followed by the chain only where no
     // element read is in force (`core/data/territoryChain`)
     {

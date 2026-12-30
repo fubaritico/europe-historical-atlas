@@ -37,6 +37,8 @@ export interface StoredElement {
   readonly persons?: readonly { readonly person?: unknown }[] | null
   /** Whether a map proposed it, no source giving it yet (CARTO-794). */
   readonly proposed?: boolean | null
+  /** The colour the territory wears over it, or nothing (CMS-832). */
+  readonly colour?: string | null
 }
 
 /**
@@ -70,12 +72,22 @@ export function authorityElementOf(element: StoredElement): AuthorityElement | n
     ...dates,
     persons: personsOf(element.persons),
     ...(element.proposed === true ? { proposed: true } : {}),
+    ...colourOf(element.colour),
   }
   if (element.answersTo === 'sovereign' || element.answersTo === 'unknown')
     return { ...base, answersTo: element.answersTo }
   if (element.answersTo !== 'suzerain') return null
   const suzerain = relationId(element.suzerain)
   return typeof suzerain === 'number' ? { ...base, answersTo: 'suzerain', suzerain } : null
+}
+
+/**
+ * A stored colour, as `core` reads it: a colour emptied by a file of `cms:batch` may be stored as an empty text.
+ * @param colour - the stored colour
+ * @returns the field, absent when there is none
+ */
+export function colourOf(colour: string | null | undefined): { colour?: string } {
+  return typeof colour === 'string' && colour !== '' ? { colour } : {}
 }
 
 /**

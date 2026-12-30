@@ -50,6 +50,13 @@ describe('toContentElements', () => {
   })
 
   describe('variants', () => {
+    it('writes the colour worn over an element, and no key where there is none (CMS-832)', () => {
+      const elements = [{ ...DUCHY, colour: '#7a1f3d' }, DUCHY]
+      const [worn, own] = toContentElements(elements, REGISTER, SOURCES)
+      expect(worn?.colour).toBe('#7a1f3d')
+      expect(own).not.toHaveProperty('colour')
+    })
+
     it('writes a sovereign and an unknown element with no suzerain, an end entered as an interval', () => {
       const written = toContentElements(
         [

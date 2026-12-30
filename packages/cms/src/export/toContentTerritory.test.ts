@@ -88,6 +88,16 @@ describe('toContentTerritories', () => {
       ])
     })
 
+    it('gives its own colour, and none for one left empty (CMS-832)', () => {
+      const land = { id: 130, name: 'comté de Champagne', kind: 'county' }
+      const [blue, empty] = toContentTerritories([
+        { ...land, colour: '#0768f0' },
+        { ...land, colour: '' },
+      ])
+      expect(blue?.colour).toBe('#0768f0')
+      expect(empty).not.toHaveProperty('colour')
+    })
+
     it('reads a Wikidata id left out as none', () => {
       expect(toContentTerritories([{ id: 42, name: 'Thuringe', kind: 'county' }])).toEqual([
         {
