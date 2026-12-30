@@ -20,6 +20,7 @@
     "dev:cartographer": "pnpm --filter @europe-historical-atlas/cartographer dev",
     "dev:cms": "pnpm --filter @europe-historical-atlas/cms dev",
     "dev:storybook": "pnpm --filter @europe-historical-atlas/storybook storybook",
+    "dev:n8n": "pnpm --filter @europe-historical-atlas/n8n start",
     "dev:site": "ATLAS_DEV_OPEN=false pnpm --parallel --filter @europe-historical-atlas/atlas --filter @europe-historical-atlas/site dev",
     "preview": "pnpm --filter @europe-historical-atlas/atlas preview",
     "preview:site": "turbo build --filter=@europe-historical-atlas/atlas --filter=@europe-historical-atlas/site && pnpm assemble:site && pnpm serve:site",

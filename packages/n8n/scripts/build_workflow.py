@@ -1,6 +1,6 @@
 """Write the n8n workflow of the map flowchart: one « Execute Command » node a box of `flow.py`, one « If » a gate.
 
-  <the disk>/outils/py build_workflow.py     → ../assets/map-flowchart.n8n.json
+  <the disk>/outils/py build_workflow.py     → ../workflows/map-flowchart.n8n.json
 
 The file is generated, never edited by hand: change the boxes or the wiring here, run this, import the file in n8n
 (`n8n import:workflow --input=<file>`). The year and its starting year are read from two files beside n8n,
@@ -11,7 +11,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'assets', 'map-flowchart.n8n.json')
+OUT = os.path.join(HERE, '..', 'workflows', 'map-flowchart.n8n.json')
 WORKFLOW_ID = 'mapFlowchart0001'
 # The places come from the environment `run_flow.sh` starts n8n with: the file holds no path of a machine.
 FLOW = '"$FLOW_PY" "$FLOW_SCRIPTS/flow.py"'

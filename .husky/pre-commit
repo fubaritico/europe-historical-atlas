@@ -10,7 +10,7 @@ pnpm exec turbo test --concurrency=1
 node --test '.claude/*.test.mjs' '.claude/hooks/*.test.mjs' 'scripts/skills/*.test.mjs'
 # The skills' check (REPO-787), when a staged file is a skill's or the check's own: the structure and the scripts'
 # tests. `skills:ruff` joins it once the skills' code passes it (files/plans/skills-quality/system.md, step 4).
-if git diff --cached --name-only | grep -qE '^(\.claude/skills/|scripts/skills/|ruff\.toml$)'; then
+if git diff --cached --name-only | grep -qE '^(\.claude/skills/|packages/n8n/|scripts/skills/|ruff\.toml$)'; then
   pnpm -s skills:structure
   pnpm -s skills:test
 fi

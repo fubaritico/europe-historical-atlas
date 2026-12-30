@@ -1,0 +1,12 @@
+{
+  "name": "@europe-historical-atlas/n8n",
+  "version": "1.0.0",
+  "description": "The n8n project of the atlas: the flowchart that builds the map of a year from the map of its neighbour, and the scripts of its boxes.",
+  "private": true,
+  "scripts": {
+    "start": "bash scripts/open.sh",
+    "stop": "lsof -ti tcp:5678 -sTCP:LISTEN | xargs kill",
+    "flow": "bash scripts/run_flow.sh",
+    "workflow": "python3 -I scripts/build_workflow.py"
+  }
+}

@@ -47,16 +47,16 @@ The details are in [references/details.md](references/details.md): read only the
 
 Since 2026-12-30 (REPO-847, `files/plans/cartographer/maps-by-transition.md`) a map is **declined from its neighbour**: a
 copy of the nearest map, changed only where the maps of the year show a change, the books afterwards. One pass:
-`scripts/run_flow.sh <year> <starting year>` (n8n in the disk image on Acer, nobody at the keyboard).
+`packages/n8n/scripts/run_flow.sh <year> <starting year>` (n8n in the disk image on Acer, nobody at the keyboard).
 
 | script | does |
 | --- | --- |
-| `scripts/flow.py <box> <year>` | one box; prints `{"ok": …}`; the pass's state is `draw-from-plate/<year>/organigramme/etat.json` |
-| `scripts/count_maps.py <year>` | boxes 2 and 3: the maps a region, and the gate (two general maps by different authors, one a region) |
-| `assets/synthesis-regions.json`, `assets/synthesis-brief.md` | box 5: the five regions, one agent each, and the brief they follow; `flow.py synthese` prepares `draw-from-plate/<year>/` (the starting map, its tree, the list of maps, `synthese/CONSIGNE.md`) |
-| `scripts/apply_synthesis.py` | box 6: the regions' actions → `trace.txt` and `fiches.json` for the year's `dess.py`, then the registry completed |
-| `scripts/cms_sheets.py plan\|record\|numbers <year> …` | box 11, the CMS's part: from the historian's tables in `<year>/validation/` (`identifiants.tsv`, `renommes.tsv`, `noms.tsv`), the sheets to create or link and the elements dated of the year, as `<year>/cms/lot.json` for `pnpm cms:batch`; `record` after `ecrire` (a second `plan` creates nothing twice); `numbers` writes them in the drawn map's registry. A linked sheet that does not cover the year is said |
-| `scripts/build_workflow.py` | writes `assets/map-flowchart.n8n.json` — generated, never edited by hand |
+| `packages/n8n/scripts/flow.py <box> <year>` | one box; prints `{"ok": …}`; the pass's state is `draw-from-plate/<year>/organigramme/etat.json` |
+| `packages/n8n/scripts/count_maps.py <year>` | boxes 2 and 3: the maps a region, and the gate (two general maps by different authors, one a region) |
+| `packages/n8n/assets/synthesis-regions.json`, `packages/n8n/assets/synthesis-brief.md` | box 5: the five regions, one agent each, and the brief they follow; `flow.py synthese` prepares `draw-from-plate/<year>/` (the starting map, its tree, the list of maps, `synthese/CONSIGNE.md`) |
+| `packages/n8n/scripts/apply_synthesis.py` | box 6: the regions' actions → `trace.txt` and `fiches.json` for the year's `dess.py`, then the registry completed |
+| `packages/n8n/scripts/cms_sheets.py plan\|record\|numbers <year> …` | box 11, the CMS's part: from the historian's tables in `<year>/validation/` (`identifiants.tsv`, `renommes.tsv`, `noms.tsv`), the sheets to create or link and the elements dated of the year, as `<year>/cms/lot.json` for `pnpm cms:batch`; `record` after `ecrire` (a second `plan` creates nothing twice); `numbers` writes them in the drawn map's registry. A linked sheet that does not cover the year is said |
+| `packages/n8n/scripts/build_workflow.py` | writes `packages/n8n/workflows/map-flowchart.n8n.json` — generated, never edited by hand |
 
 The boxes that draw, check, date, validate and install are the year's own scripts, `organigramme/<box>.sh`: copy those of
 900 (`draw-from-plate/900/organigramme/`) and change the year.

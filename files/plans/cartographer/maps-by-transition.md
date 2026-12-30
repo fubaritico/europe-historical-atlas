@@ -51,8 +51,10 @@ today; an intermediate date there is a ticket of its own.
 
 - **In the image on Acer** (`/Volumes/Acer/n8n-rag.sparseimage`, 10 GB at most): n8n itself, its base, its run history.
 - **On Acer, with the oracle's models**: the free reading model (Ollama).
-- **In the repository**: the flowchart's file and its scripts, beside the skill `cartographer-draw-year-from-maps`. Not a
-  package: `packages/` is the applications' code.
+- **In the repository, the package `packages/n8n`** (the dev's order, 2026-12-30: an n8n project in `packages/`, that one
+  can open and understand): the flowchart, the scripts of its boxes, the brief of the synthesis, and a README that says
+  what each box does. A project of classic structure — a manifest, `npm start` and `npm stop` — that runs on the n8n of
+  the mountable image above. `pnpm dev:n8n` from the root opens it in n8n's editor.
 - **On the Mac**: nothing. The trial project of 2026-12-27 (`~/n8n`, 2.5 GB) is not a base; it is deleted on the dev's
   word, once its one map missing from the cartothèque (Muscovy 1390–1525) is filed.
 - The flowchart only runs with Acer plugged in and the image mounted, as the oracle does.

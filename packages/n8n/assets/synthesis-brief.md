@@ -21,7 +21,7 @@ knowledge serves to read a map and to name things, never to add a territory or a
 - `{work}/cartes-de-{year}.md` — the maps of the cartothèque that
   show about {year}, by zone, nearest date first: `dates | level | size | author | title | path`. Paths are relative to
   `{disk}/`. Each image has a `.txt` sheet beside it (same name).
-{existing}- Python with Pillow, numpy, shapely: `{disk}/outils/py <script.py>` (or `-c '<code>'`). Write
+  {existing}- Python with Pillow, numpy, shapely: `{disk}/outils/py <script.py>` (or `-c '<code>'`). Write
   every temporary script and crop under `{disk}/TMP/synthese-{year}/<your region>/`, nowhere else.
 
 ## How to work

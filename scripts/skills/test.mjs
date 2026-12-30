@@ -59,7 +59,7 @@ export function commandFor(root, test) {
 export function listTests(root, filter = '') {
   const out = execFileSync(
     'git',
-    ['-C', root, 'ls-files', '-z', '--', '.claude/skills/*.test.py'],
+    ['-C', root, 'ls-files', '-z', '--', '.claude/skills/*.test.py', 'packages/n8n/*.test.py'],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
   )
   return out

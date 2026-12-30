@@ -578,6 +578,8 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.1)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/n8n: {}
+
   packages/site:
     dependencies:
       '@europe-historical-atlas/core':

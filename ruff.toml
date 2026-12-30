@@ -6,7 +6,7 @@
 # The Mac's Python (rules/known-issues/tooling.md): `X | None` in an executed annotation fails there.
 target-version = "py39"
 line-length = 120
-include = [".claude/skills/**/*.py"]
+include = [".claude/skills/**/*.py", "packages/n8n/**/*.py"]
 extend-exclude = [".claude/worktrees"]
 
 [lint]

@@ -11,7 +11,9 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '_lib'))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '.claude', 'skills', '_lib')
+)
 from places import ARCHIVE  # noqa: E402
 
 REGISTER = f'{ARCHIVE}/cartes/cartotheque/registre-des-cartes.tsv'
