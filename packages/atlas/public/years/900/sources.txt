@@ -274,3 +274,5 @@ Chaque changement est écrit dans les fichiers de synthèse, région par région
 - slaves-de-pannonie: no map looked at shows who holds Lower Pannonia in 900; kept as in 800.
 - the north-west corner of the 800 « armenie » (Karin, 40–41.5° E) is given to the Kaysite emirate that cut it off: no map looked at says who holds it in 900.
 
+
+Les limites de terre restées droites sur plus de 25 km après la synthèse des cartes ont été adoucies le long du relief (assouplir.py), leurs deux bouts inchangés : un adoucissement, pas une source.
